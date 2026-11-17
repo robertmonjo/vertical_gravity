@@ -1,21 +1,9 @@
-"""Cylindrical axisymmetric Poisson solver.
+"""Axisymmetric solver on a uniform cylindrical (R, z) grid with Dirichlet boundaries.
 
-Solves (∇² − μ²) φ = rhs on a uniform (R, z) grid with Dirichlet boundary
-conditions.  The operator is ∂²/∂R² + (1/R)∂/∂R + ∂²/∂z².
-
-Typical usage
--------------
->>> grid = make_grid(r_min=0.0, r_max=40.0, z_max=20.0, nR=121, nz=121)
->>> phi  = solve_axisymmetric(grid, 4*pi*G*rho, boundary, mu=0.0)
->>> gR, gz = gradients(grid, phi)
->>> phi_obs = interp2(grid, phi, R_obs, z_obs)
-
-High-level helpers
-------------------
->>> boundary = monopole_boundary(grid, mass)
->>> mass, phi = solve_newtonian(grid, rho)
->>> vc = radial_speed(grid, phi, radii)
->>> phi_diff = phi_difference(grid, phi, rv, zv)
+solve_axisymmetric    (nabla^2 - mu^2) phi = rhs
+axisymmetric_operator nabla.(eps nabla phi) - mu^2 phi = rhs, factorised once
+solve_newtonian       Newtonian potential of a density, monopole boundary
+radial_speed, radial_v2, phi_difference, blend_outer: quantities at the data points
 """
 from __future__ import annotations
 
@@ -47,18 +35,9 @@ class CylGrid:
         return float(self.z[1] - self.z[0])
 
 
-def make_grid(
-    r_min: float = 0.0,
-    r_max: float = 40.0,
-    z_max: float = 20.0,
-    nR: int = 121,
-    nz: int = 121,
-) -> CylGrid:
-    """Create a uniform cylindrical grid."""
-    return CylGrid(
-        R=np.linspace(r_min, r_max, nR),
-        z=np.linspace(-z_max, z_max, nz),
-    )
+def make_grid(r_min: float, r_max: float, z_max: float, nR: int, nz: int) -> CylGrid:
+    """Uniform grid with R in [r_min, r_max] and z in [-z_max, z_max]."""
+    return CylGrid(R=np.linspace(r_min, r_max, nR), z=np.linspace(-z_max, z_max, nz))
 
 
 def solve_axisymmetric(
@@ -344,24 +323,13 @@ def phi_difference(
     return interp2(grid, phi, rv, zv) - interp2(grid, phi, rv, np.zeros_like(zv))
 
 
-def blend_outer(
-    radii: np.ndarray,
-    inner: np.ndarray,
-    outer: np.ndarray,
-    r_blend_start: float = 55.0,
-    r_solve_max: float = 60.0,
-) -> np.ndarray:
-    """Smoothly transition from inner (solver) to outer (monopole) solution.
-
-    Beyond r_solve_max the cylindrical Poisson solver is inaccurate because
-    the boundary condition dominates.  This blends between the two solutions
-    over [r_blend_start, r_solve_max] using a smooth cubic.
-    """
+def blend_outer(radii: np.ndarray, inner: np.ndarray, outer: np.ndarray, r_start: float, r_end: float) -> np.ndarray:
+    """inner inside r_start, outer beyond r_end, and a smoothstep transition in between."""
     result = np.asarray(inner, dtype=float).copy()
-    outer_mask = radii >= r_solve_max
+    outer_mask = radii >= r_end
     result[outer_mask] = np.asarray(outer, dtype=float)[outer_mask]
-    mid = (radii > r_blend_start) & (radii < r_solve_max)
-    t = (radii[mid] - r_blend_start) / (r_solve_max - r_blend_start)
+    mid = (radii > r_start) & (radii < r_end)
+    t = (radii[mid] - r_start) / (r_end - r_start)
     smooth = 3.0 * t * t - 2.0 * t * t * t
     result[mid] = (1.0 - smooth) * result[mid] + smooth * np.asarray(outer, dtype=float)[mid]
     return result

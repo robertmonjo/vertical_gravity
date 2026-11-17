@@ -1,8 +1,5 @@
-
-*.egg-info/
-outputs/bc_fig2_nbar*/
-figs/fig2_bc_nbar4.png
-figs/fig2_internal_nbar1.png
 __pycache__/
-outputs/fig2_physical/
-outputs/nbar*/build.log
+*.egg-info/
+*.log
+outputs/ensembles/all/ensemble2/model_*
+outputs/ensembles/all/ensemble3/model_*

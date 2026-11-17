@@ -1,0 +1,891 @@
+{
+  "_description": "Every non-universal number used by the analysis. Each entry gives its value, unit and source: a reference for values taken from the literature, or the section of the paper (Monjo & Sasi) where an analysis choice is described. Universal constants and unit conversions are in vgrav/_constants.py.",
+  "galaxy": {
+    "R_sun": {
+      "value": 8.178,
+      "unit": "kpc",
+      "source": "Wang et al. (2026), following Ou et al. (2024)"
+    },
+    "vertical_density_profile_floor_hz": {
+      "value": 0.01,
+      "unit": "kpc",
+      "source": "analysis choice: lower limit of the scale height of the Imig et al. (2025) populations at small R, where their linear flaring would become negative"
+    }
+  },
+  "cosmology": {
+    "H0": {
+      "value": 70.0,
+      "unit": "km s^-1 Mpc^-1",
+      "source": "analysis choice (paper, App. B, QUMOND and VEG): sets a_EG = c H0 / 6 and a0 = c H0 of the apparent dark matter of Verlinde (2016)"
+    },
+    "t0": {
+      "value": 13.8,
+      "unit": "Gyr",
+      "source": "age of the Universe (Planck Collaboration 2020); sets the HMG scales v_H = r / t0 and c / t0"
+    }
+  },
+  "mond": {
+    "a0": {
+      "value": 1.2e-10,
+      "unit": "m s^-2",
+      "source": "McGaugh et al. (2016); Wang et al. (2026)"
+    }
+  },
+  "observations": {
+    "sigma_v_floor": {
+      "value": 3.0,
+      "unit": "km s^-1",
+      "source": "analysis choice (paper, Sect. Kinematic data): minimum radial uncertainty of the model-independent rotation-curve points"
+    },
+    "phi_systematic_fraction": {
+      "value": 0.05,
+      "unit": "",
+      "source": "Wang et al. (2026): systematic uncertainty of the vertical potential"
+    },
+    "vc_systematic_fraction_range": {
+      "value": [
+        0.05,
+        0.2
+      ],
+      "unit": "",
+      "source": "Wang et al. (2026): systematic uncertainty of the rotation curve, from 5 to 20 per cent depending on R; obtained per radius from their sigma_total and sigma_obs"
+    },
+    "overlap_error_inflation": {
+      "value": 1.4142135623730951,
+      "unit": "",
+      "source": "definition of the radial data vector 'overlap_correlated' (paper, Sect. Kinematic data): sqrt(2) for fully correlated Wang and Eilers points over their common radii"
+    }
+  },
+  "local_densities": {
+    "rho_thin": {
+      "value": [
+        0.045,
+        0.003
+      ],
+      "unit": "Msun pc^-3",
+      "source": "Wang et al. (2026): measured local thin-disc density and uncertainty"
+    },
+    "rho_thick": {
+      "value": [
+        0.00525,
+        0.0006
+      ],
+      "unit": "Msun pc^-3",
+      "source": "Wang et al. (2026): measured local thick-disc density and uncertainty"
+    }
+  },
+  "wang_lian_disc": {
+    "_source": "Wang et al. (2026), stellar discs of Lian et al. (2022): broken-exponential surface density with a flat inner profile and flaring scale height",
+    "thin": {
+      "value": {
+        "rho_sun": 0.045,
+        "R_b": 7.46,
+        "h_outer": 2.08,
+        "h_z_sun": 0.39,
+        "A_flare": 0.027
+      },
+      "unit": "Msun pc^-3, kpc, kpc, kpc, kpc^-1",
+      "source": "Wang et al. (2026)"
+    },
+    "thick": {
+      "value": {
+        "rho_sun": 0.00525,
+        "R_b": 7.31,
+        "h_outer": 1.47,
+        "h_z_sun": 0.85,
+        "A_flare": 0.057
+      },
+      "unit": "Msun pc^-3, kpc, kpc, kpc, kpc^-1",
+      "source": "Wang et al. (2026)"
+    }
+  },
+  "gas": {
+    "_source": "McMillan (2017), as adopted by Wang et al. (2026): Sigma0/(4 z_d) exp(-R_m/R - R/R_d) sech^2(z/(2 z_d))",
+    "HI": {
+      "value": {
+        "Sigma0": 53.1,
+        "R_d": 7.0,
+        "R_m": 4.0,
+        "z_d": 0.085
+      },
+      "unit": "Msun pc^-2, kpc, kpc, kpc",
+      "source": "McMillan (2017)"
+    },
+    "H2": {
+      "value": {
+        "Sigma0": 2180.0,
+        "R_d": 1.5,
+        "R_m": 12.0,
+        "z_d": 0.045
+      },
+      "unit": "Msun pc^-2, kpc, kpc, kpc",
+      "source": "McMillan (2017)"
+    }
+  },
+  "bulge": {
+    "gaussians": {
+      "value": [
+        [
+          6500000000.0,
+          0.5
+        ],
+        [
+          14800000000.0,
+          1.4
+        ]
+      ],
+      "unit": "Msun, kpc",
+      "source": "Wang et al. (2026): two-component spherical multi-Gaussian bulge (M_i, sigma_i)"
+    }
+  },
+  "mcgaugh_imig": {
+    "_source": "McGaugh (2018, 2019) projected surface densities (data/MW2018modelWSD.dat) inside 25 kpc, blended into the Imig et al. (2025) stellar density with the gas and bulge above",
+    "imig_R_sun": {
+      "value": 8.122,
+      "unit": "kpc",
+      "source": "Imig et al. (2025): solar radius at which their population profiles are normalised"
+    },
+    "imig_taper": {
+      "value": [
+        20.0,
+        30.0
+      ],
+      "unit": "kpc",
+      "source": "analysis choice (paper, Sect. Baryonic-model dependence): the Imig et al. (2025) stellar density is tapered to zero with a cosine between the outer edge of the APOGEE data (20 kpc) and 30 kpc"
+    },
+    "mcgaugh_blend": {
+      "value": [
+        25.0,
+        45.0
+      ],
+      "unit": "kpc",
+      "source": "analysis choice (paper, Sect. Baryonic-model dependence): radii over which the McGaugh surface densities are blended into the Imig-based density (smoothstep)"
+    }
+  },
+  "mcmillan2017": {
+    "_source": "McMillan (2017), best-fitting model, baryons only",
+    "discs": {
+      "value": [
+        [
+          896.0,
+          2.5,
+          0.3
+        ],
+        [
+          183.0,
+          3.02,
+          0.9
+        ]
+      ],
+      "unit": "Msun pc^-2, kpc, kpc",
+      "source": "McMillan (2017): thin and thick stellar discs (Sigma0, R_d, z_d)"
+    },
+    "bulge": {
+      "value": {
+        "rho0": 98400000000.0,
+        "r0": 0.075,
+        "alpha": 1.8,
+        "r_cut": 2.1,
+        "q": 0.5
+      },
+      "unit": "Msun kpc^-3, kpc, -, kpc, -",
+      "source": "McMillan (2017)"
+    }
+  },
+  "desalas2019_b2": {
+    "_source": "de Salas et al. (2019), baryonic model B2",
+    "bulge": {
+      "value": [
+        15500000000.0,
+        0.7
+      ],
+      "unit": "Msun, kpc",
+      "source": "de Salas et al. (2019): Hernquist bulge (M, a)"
+    },
+    "discs": {
+      "value": [
+        [
+          36500000000.0,
+          2.35,
+          0.14
+        ],
+        [
+          70000000.0,
+          5.0,
+          0.1
+        ],
+        [
+          220000.0,
+          3.3,
+          0.09
+        ],
+        [
+          1300000000.0,
+          2.57,
+          0.08
+        ]
+      ],
+      "unit": "Msun, kpc, kpc",
+      "source": "de Salas et al. (2019): double-exponential discs (M, R_d, z_d)"
+    },
+    "HI": {
+      "value": {
+        "M": 8200000000.0,
+        "R_d": 18.24,
+        "z_d": 0.52,
+        "R_t": 2.75
+      },
+      "unit": "Msun, kpc, kpc, kpc",
+      "source": "de Salas et al. (2019)"
+    }
+  },
+  "barros2016_mi": {
+    "_source": "Barros et al. (2016), observation-based disc with the MI bulge",
+    "R0": {
+      "value": 8.0,
+      "unit": "kpc",
+      "source": "Barros et al. (2016)"
+    },
+    "bulge": {
+      "value": [
+        26100000000.0,
+        0.44
+      ],
+      "unit": "Msun, kpc",
+      "source": "Barros et al. (2016): Hernquist bulge (M, a)"
+    },
+    "stellar": {
+      "value": [
+        [
+          2.12,
+          2.07,
+          0.205,
+          30.2
+        ],
+        [
+          3.05,
+          0.0,
+          0.64,
+          7.0
+        ]
+      ],
+      "unit": "kpc, kpc, kpc, Msun pc^-2",
+      "source": "Barros et al. (2016): (r_d, r_ch, h_z, Sigma_sun)"
+    },
+    "gas": {
+      "value": [
+        [
+          9.5,
+          1.9,
+          0.18,
+          17.0,
+          1.5
+        ],
+        [
+          1.48,
+          4.2,
+          0.1,
+          3.0,
+          1.0
+        ]
+      ],
+      "unit": "kpc, kpc, kpc, Msun pc^-2, -",
+      "source": "Barros et al. (2016): (r_d, r_ch, z_half, Sigma_sun, power)"
+    }
+  },
+  "reconstructions": {
+    "order": {
+      "value": [
+        "McGaugh2018_Imig2025",
+        "Wang2026_Lian2022",
+        "deSalas2019_B2",
+        "McMillan2017"
+      ],
+      "unit": "",
+      "source": "paper, Sect. Baryonic-model dependence: ensemble n combines the first n reconstructions (MI, LW, B2, MM)"
+    },
+    "labels": {
+      "value": {
+        "McGaugh2018_Imig2025": "MI",
+        "Wang2026_Lian2022": "LW",
+        "deSalas2019_B2": "B2",
+        "McMillan2017": "MM",
+        "Barros2016_MI": "Barros"
+      },
+      "unit": "",
+      "source": "notation of the paper"
+    },
+    "fractional_sigma": {
+      "value": {
+        "McGaugh2018_Imig2025": [
+          0.025,
+          0.18
+        ],
+        "Wang2026_Lian2022": [
+          0.035,
+          0.22
+        ],
+        "deSalas2019_B2": [
+          0.05,
+          0.28
+        ],
+        "McMillan2017": [
+          0.04,
+          0.24
+        ]
+      },
+      "unit": "",
+      "source": "analysis choice (paper, Sect. Baryonic-model dependence): fractional uncertainty of the circular speed of each reconstruction inside and outside the stellar disc"
+    },
+    "fractional_sigma_ramp": {
+      "value": [
+        15.0,
+        100.0
+      ],
+      "unit": "kpc",
+      "source": "analysis choice (paper, Sect. Baryonic-model dependence): radii between which the fractional uncertainty rises from its inner to its outer value (smoothstep)"
+    },
+    "weight_kernel_sigma_lnR": {
+      "value": 0.5,
+      "unit": "",
+      "source": "analysis choice (paper, Sect. Baryonic-model dependence): width in ln R of the Gaussian kernel of the local weights w_i(R) proportional to 1/chi2_local,i(R)"
+    },
+    "radial_grid": {
+      "value": [
+        [
+          1.0,
+          5.0,
+          520
+        ],
+        [
+          5.0,
+          10.0,
+          260
+        ],
+        [
+          10.0,
+          800.0,
+          260
+        ]
+      ],
+      "unit": "kpc, kpc, points",
+      "source": "numerical setting: logarithmic segments of the radial grid of the baryonic curves"
+    }
+  },
+  "calibration": {
+    "_source": "analysis choice (paper, Sect. Baryonic-model dependence): the Imig-based stellar density is multiplied by a smooth radial correction so that its Newtonian circular speed matches a target curve",
+    "control_radii": {
+      "value": [
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        "R_sun",
+        10.0,
+        14.0,
+        20.0,
+        30.0,
+        45.0,
+        60.0,
+        70.0
+      ],
+      "unit": "kpc",
+      "source": "knots of the piecewise-linear correction"
+    },
+    "fit_radii": {
+      "value": [
+        1.0,
+        60.0,
+        140
+      ],
+      "unit": "kpc, kpc, points",
+      "source": "logarithmic radii at which the target curve is matched"
+    },
+    "sigma_target": {
+      "value": 2.5,
+      "unit": "km s^-1",
+      "source": "tolerance on the target circular speed"
+    },
+    "sigma_solar": {
+      "value": 0.25,
+      "unit": "",
+      "source": "tolerance of the condition correction = 1 at R_sun"
+    },
+    "sigma_outer": {
+      "value": 0.45,
+      "unit": "",
+      "source": "tolerance of the conditions correction = 1 at 60 and 70 kpc"
+    },
+    "anchor_radii": {
+      "value": [
+        60.0,
+        70.0
+      ],
+      "unit": "kpc",
+      "source": "outer radii where the correction is anchored to 1"
+    },
+    "smoothness": {
+      "value": 2.0,
+      "unit": "",
+      "source": "weight of the second-difference smoothness rows"
+    },
+    "correction_bounds": {
+      "value": [
+        0.15,
+        5.0
+      ],
+      "unit": "",
+      "source": "bounds of the correction"
+    }
+  },
+  "monte_carlo": {
+    "_source": "analysis choice (paper, Sect. Baryonic-model dependence): 100 realisations of the circular speed of the baryons drawn from the weighted band with a Gaussian-process copula",
+    "n_draws": {
+      "value": 100,
+      "unit": "",
+      "source": "MC100"
+    },
+    "seed": {
+      "value": 20260607,
+      "unit": "",
+      "source": "random seed"
+    },
+    "knot_radii": {
+      "value": [
+        1.0,
+        1.6,
+        2.5,
+        4.0,
+        6.5,
+        10.0,
+        16.0,
+        25.0,
+        40.0,
+        65.0,
+        100.0,
+        160.0,
+        250.0,
+        400.0
+      ],
+      "unit": "kpc",
+      "source": "knots of the Gaussian process"
+    },
+    "lnR_correlation_length": {
+      "value": 0.72,
+      "unit": "",
+      "source": "correlation length of the Gaussian process in ln R"
+    },
+    "global_shift_sigma": {
+      "value": 1.0,
+      "unit": "",
+      "source": "the global level of the realisations is stratified between -1 and +1 standard deviations"
+    },
+    "shape_amplitude": {
+      "value": 0.2,
+      "unit": "",
+      "source": "amplitude of the radial shape perturbation in quantile units"
+    },
+    "quantile_clip": {
+      "value": [
+        0.12,
+        0.88
+      ],
+      "unit": "",
+      "source": "quantile range of the band to which the realisations are confined"
+    },
+    "output_radii": {
+      "value": [
+        1.0,
+        800.0,
+        300
+      ],
+      "unit": "kpc, kpc, points",
+      "source": "numerical setting: logarithmic radii (numpy.logspace) of the circular speed of the realisations, merged with the radii of the 152 model-independent points"
+    }
+  },
+  "grid": {
+    "cylindrical": {
+      "value": {
+        "R_max": 70.0,
+        "z_max": 20.0,
+        "n_R": 281,
+        "n_z": 641
+      },
+      "unit": "kpc, kpc, nodes, nodes",
+      "source": "numerical setting: axisymmetric grid of the Newtonian, QUMOND, STVG and refracted-gravity potentials"
+    },
+    "newtonian_blend": {
+      "value": [
+        55.0,
+        60.0
+      ],
+      "unit": "kpc",
+      "source": "numerical setting: beyond these radii the circular speed solved on the grid is replaced by that of the enclosed mass (smoothstep), since the grid edge is at 70 kpc"
+    },
+    "qumond_blend": {
+      "value": [
+        48.0,
+        60.0
+      ],
+      "unit": "kpc",
+      "source": "numerical setting: transition from the QUMOND grid solution to the spherical QUMOND speed of the enclosed mass (linear)"
+    },
+    "refracted_outer_grid": {
+      "value": {
+        "extent": 400.0,
+        "step": 1.0
+      },
+      "unit": "kpc, kpc",
+      "source": "numerical setting: outer grid of refracted gravity, where the far-field condition is imposed"
+    },
+    "refracted_blend_inner": {
+      "value": [
+        55.0,
+        65.0
+      ],
+      "unit": "kpc",
+      "source": "numerical setting: transition from the inner to the outer refracted-gravity grid"
+    },
+    "refracted_blend_far": {
+      "value": [
+        0.85,
+        0.9
+      ],
+      "unit": "fraction of the outer extent",
+      "source": "numerical setting: transition from the outer grid to the far field"
+    },
+    "spherical_mass_grid": {
+      "value": [
+        0.05,
+        400.0,
+        800
+      ],
+      "unit": "kpc, kpc, points",
+      "source": "numerical setting: radii of the enclosed baryonic mass used for the apparent dark matter of Verlinde (2016)"
+    }
+  },
+  "likelihood": {
+    "disc_factor_bound_sigmas": {
+      "value": 10.0,
+      "unit": "standard deviations",
+      "source": "analysis choice (paper, Sect. Goodness of fit): the disc factors range over the measured local densities +- 10 standard deviations"
+    },
+    "thick_disc_factor_floor": {
+      "value": 0.05,
+      "unit": "",
+      "source": "analysis choice: lower limit of the thick-disc factor"
+    },
+    "disc_grid_coarse": {
+      "value": [
+        -8,
+        -6,
+        -4,
+        -2,
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "unit": "standard deviations",
+      "source": "numerical setting: disc factors of the grid search for the models solved on the grid with no free gravity parameter"
+    },
+    "disc_grid_fine": {
+      "value": [
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0
+      ],
+      "unit": "standard deviations",
+      "source": "numerical setting: refinement around the best coarse point"
+    }
+  },
+  "models": {
+    "stvg_universal": {
+      "value": {
+        "alpha": 8.89,
+        "mu": 0.042
+      },
+      "unit": "-, kpc^-1",
+      "source": "Moffat & Rahvar (2013): alpha = 8.89 +- 0.34, mu = 0.042 +- 0.004 kpc^-1"
+    },
+    "stvg_free_mu_grid": {
+      "value": [
+        0.003,
+        3.0,
+        19
+      ],
+      "unit": "kpc^-1, kpc^-1, points",
+      "source": "numerical setting: logarithmic grid on which mu is profiled when alpha and mu are free"
+    },
+    "stvg_free_alpha_bounds": {
+      "value": [
+        0.001,
+        1000.0
+      ],
+      "unit": "",
+      "source": "analysis choice: range of alpha when free"
+    },
+    "refracted_dms": {
+      "value": {
+        "eps0": 0.661,
+        "Q": 1.79,
+        "log10_rho_c": -24.54
+      },
+      "unit": "-, -, log10(g cm^-3)",
+      "source": "Cesare et al. (2020): joint fit of the 30 DiskMass Survey galaxies"
+    },
+    "refracted_bounds": {
+      "value": {
+        "eps0": [
+          0.1,
+          1.0
+        ],
+        "Q": [
+          0.01,
+          2.0
+        ],
+        "log10_rho_c": [
+          -27.0,
+          -23.0
+        ]
+      },
+      "unit": "-, -, log10(g cm^-3)",
+      "source": "Cesare et al. (2020): flat priors"
+    },
+    "fr_bounds": {
+      "value": {
+        "log10_delta_sc": [
+          -3.0,
+          -0.47712125471966244
+        ],
+        "log10_x_c": [
+          -3.0,
+          6.0
+        ]
+      },
+      "unit": "log10, log10",
+      "source": "analysis choice: delta_sc from 1e-3 up to the f(R) maximum 1/3; x_c (in units of a0) from 1e-3 to 1e6, which includes the unscreened limit for the accelerations of the Milky Way data"
+    },
+    "verlinde_a0_factor_range": {
+      "value": 30.0,
+      "unit": "",
+      "source": "analysis choice: when free, a0 of the apparent dark matter ranges over c H0 divided or multiplied by this factor"
+    },
+    "cdm_bounds": {
+      "value": {
+        "log10_rho_sun_GeV": [
+          -3.0,
+          1.0
+        ],
+        "log10_r_s": [
+          0.0,
+          2.3
+        ],
+        "alpha_einasto": [
+          0.1,
+          15.0
+        ]
+      },
+      "unit": "log10(GeV cm^-3), log10(kpc), -",
+      "source": "analysis choice: range of the halo parameters"
+    },
+    "hmg_s_bounds": {
+      "value": [
+        0.05,
+        300.0
+      ],
+      "unit": "",
+      "source": "analysis choice: range of the vicinity scale s"
+    },
+    "hmg_rc_min": {
+      "value": 2.0,
+      "unit": "kpc",
+      "source": "paper, App. B, Hyperconical modified gravity: inner limit of the clipped radius r_c(r) of sr_h- and s/r_h-HMG; it is also the lower limit of r_h, whose upper limit is the largest radius of the data that the model uses (beyond it r_c = r and r_h has no effect)"
+    },
+    "refracted_mcmc_start": {
+      "value": {
+        "eps0": 0.3,
+        "Q": 1.0,
+        "log10_rho_c": -24.0
+      },
+      "unit": "-, -, log10(g cm^-3)",
+      "source": "Cesare et al. (2020), Sect. 3: starting point of their MCMC chains for the refracted-gravity parameters"
+    },
+    "fr_unbounded_bounds": {
+      "value": {
+        "log10_delta_sc": [
+          -3.0,
+          2.0
+        ],
+        "log10_x_c": [
+          -3.0,
+          6.0
+        ]
+      },
+      "unit": "log10, log10",
+      "source": "analysis choice (paper, App. B, Screened modified gravity): the same prescription with delta_sc up to 100, fitted per reconstruction to show the enhancement the data require"
+    }
+  },
+  "figures": {
+    "fig2_smoothing": {
+      "value": {
+        "band": 6,
+        "models": 4
+      },
+      "unit": "grid points",
+      "source": "display: width of the Gaussian smoothing of the plotted bands and model medians of Fig. 2"
+    }
+  },
+  "spiral_arms": {
+    "_source": "Reid et al. (2019), Table 2: kinked logarithmic spirals ln(R/R_kink) = -(beta - beta_kink) tan(psi), psi below and above beta_kink; beta is the Galactocentric azimuth (0 towards the Sun, increasing in the direction of rotation)",
+    "arms": {
+      "value": {
+        "3-kpc": {
+          "beta": [
+            15,
+            18
+          ],
+          "beta_kink": 15,
+          "R_kink": 3.52,
+          "psi": [
+            -4.2,
+            -4.2
+          ]
+        },
+        "Norma": {
+          "beta": [
+            5,
+            54
+          ],
+          "beta_kink": 18,
+          "R_kink": 4.46,
+          "psi": [
+            -1.0,
+            19.5
+          ]
+        },
+        "Scutum-Centaurus": {
+          "beta": [
+            0,
+            104
+          ],
+          "beta_kink": 23,
+          "R_kink": 4.91,
+          "psi": [
+            14.1,
+            12.1
+          ]
+        },
+        "Sagittarius-Carina": {
+          "beta": [
+            2,
+            97
+          ],
+          "beta_kink": 24,
+          "R_kink": 6.04,
+          "psi": [
+            17.1,
+            1.0
+          ]
+        },
+        "Local": {
+          "beta": [
+            -8,
+            34
+          ],
+          "beta_kink": 9,
+          "R_kink": 8.26,
+          "psi": [
+            11.4,
+            11.4
+          ]
+        },
+        "Perseus": {
+          "beta": [
+            -23,
+            115
+          ],
+          "beta_kink": 40,
+          "R_kink": 8.87,
+          "psi": [
+            10.3,
+            8.7
+          ]
+        },
+        "Outer": {
+          "beta": [
+            -16,
+            71
+          ],
+          "beta_kink": 18,
+          "R_kink": 12.24,
+          "psi": [
+            3.0,
+            9.4
+          ]
+        }
+      },
+      "unit": "deg, deg, kpc, deg",
+      "source": "Reid et al. (2019), Table 2 (their R0 = 8.15 kpc)"
+    }
+  },
+  "optimisers": {
+    "_source": "numerical settings of scipy.optimize.minimize",
+    "L-BFGS-B": {
+      "value": {
+        "maxiter": 1500,
+        "ftol": 1e-12
+      },
+      "unit": "",
+      "source": "numerical setting"
+    },
+    "Nelder-Mead": {
+      "value": {
+        "maxiter": 4000,
+        "xatol": 1e-05,
+        "fatol": 1e-05
+      },
+      "unit": "",
+      "source": "numerical setting"
+    },
+    "refracted_free": {
+      "value": {
+        "maxfev": 400,
+        "xatol": 0.001,
+        "fatol": 0.001
+      },
+      "unit": "",
+      "source": "numerical setting: Nelder-Mead for refracted gravity with free parameters, whose every evaluation solves the field equation on two grids"
+    }
+  },
+  "quadrature": {
+    "_source": "numerical settings of the one-dimensional integrals",
+    "einasto_mass": {
+      "value": {
+        "points": 6000,
+        "r_min_extent": 30.0,
+        "margin": 1.02
+      },
+      "unit": "points, kpc, -",
+      "source": "enclosed mass of the Einasto halo integrated from 0 to max(margin x largest radius, r_min_extent)"
+    },
+    "spherical_potential": {
+      "value": {
+        "points": 160
+      },
+      "unit": "points",
+      "source": "Phi(R, z) - Phi(R, 0) of a spherical mass, integrated from r = R to r = sqrt(R^2 + z^2)"
+    },
+    "qumond_boundary": {
+      "value": {
+        "points": 4000,
+        "margin": 1.001
+      },
+      "unit": "points, -",
+      "source": "potential of the spherical QUMOND field of the enclosed mass on the grid boundary, integrated on logarithmic radii up to margin x the largest radius of the grid"
+    }
+  }
+}

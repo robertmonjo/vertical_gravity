@@ -4,26 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vgrav"
-version = "2.0.0"
+version = "2.1.0"
 description = "Radial-vertical gravity decoupling in the Milky Way: full-likelihood comparison of gravity models"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 keywords = ["astrophysics", "milky-way", "dark-matter", "modified-gravity"]
 dependencies = [
-    "numpy>=1.24",
+    "numpy>=2.0",
     "scipy>=1.10",
     "matplotlib>=3.7",
     "astropy>=5.0",
-    "pandas>=1.5",
 ]
-
-[project.optional-dependencies]
-dev = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["vgrav*"]
 
-[tool.setuptools.package-data]
-vgrav = ["../data/*.csv"]
