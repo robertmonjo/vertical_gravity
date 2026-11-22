@@ -1,11 +1,12 @@
-"""Model comparison over the four ensembles of 100 Monte Carlo baryonic realisations (MC100).
+"""Model comparison over the ensembles of 100 Monte Carlo baryonic realisations (MC100).
 
 Every gravity model is fitted to every realisation of every ensemble and every radial data
 vector, with the disc of the realisation fixed, by minimising -2 ln L of the kinematic
 data (vgrav.likelihood). BIC = -2 ln L_max + k ln N, with k the gravity parameters and N
 the kinematic points.
 
-For each realisation (outputs/baryons/ensemble<n>/):
+For each realisation (outputs/baryons/ensemble<n>/, or outputs/baryons/<label>/ for the
+ensemble of a single reconstruction):
   v_N      circular speed of the realisation drawn from the band (band.csv); used by the
            models built on the circular speed of the baryons (HMG, f(R), VEG, STVG);
   rho      Imig-based density calibrated to v_N; used by QUMOND, STVG, refracted gravity
@@ -13,13 +14,14 @@ For each realisation (outputs/baryons/ensemble<n>/):
   Phi_N    Newtonian potential of rho (mc100_baryonic_vertical.csv), and its circular speed
            (mc100_baryonic_radial.csv), used by the CDM haloes, which are added to it.
 
-Output, for each radial data vector V and ensemble n:
+Output, for each radial data vector V and ensemble n (<label> for a single reconstruction):
   outputs/ensembles/<V>/ensemble<n>/fits.csv      draw, model, k, N, m2lnL, chi2, BIC, parameters
   outputs/ensembles/all/ensemble<n>/model_<key>_{radial,vertical}.csv   curves of every draw
 
 Usage
 -----
-  python scripts/fit_ensembles.py --workers 24        (about 30 min on 32 cores)
+  python scripts/fit_ensembles.py --workers 24        (about 1 h on 32 cores)
+  python scripts/fit_ensembles.py --workers 24 --ensembles LW,B2,MM
 """
 from __future__ import annotations
 
@@ -47,6 +49,7 @@ from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, 
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
 from vgrav.registry import FITTING_METHOD, MODELS, gravity_space  # noqa: E402
+from vgrav.results import ensemble_dir  # noqa: E402
 from vgrav.solver import axisymmetric_operator, make_grid, monopole_boundary  # noqa: E402
 
 BARYONS = ROOT / "outputs" / "baryons"
@@ -70,7 +73,7 @@ def read_curves(path: Path):
 
 
 def load_ensemble(n: int, n_draws: int | None):
-    base = BARYONS / f"ensemble{n}"
+    base = BARYONS / ensemble_dir(n)
     r_coords, vc_poisson = read_curves(base / "mc100_baryonic_radial.csv")
     rz, phi_n = read_curves(base / "mc100_baryonic_vertical.csv")
     r_line, draws = build_mc100_draws(base / "band.csv")
@@ -209,7 +212,7 @@ def fit_draw(task):
 def write_fits(n, results):
     for variant in RADIAL_VARIANTS:
         n_points = len(STATE["radial"][variant][0]) + len(STATE["vertical"][0])
-        out = OUT / variant / f"ensemble{n}"
+        out = OUT / variant / ensemble_dir(n)
         out.mkdir(parents=True, exist_ok=True)
         with open(out / "fits.csv", "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh, lineterminator="\n")
@@ -227,7 +230,7 @@ def write_fits(n, results):
 
 def write_curves(n, curves):
     ens = STATE["ensembles"][n]
-    out = OUT / "all" / f"ensemble{n}"
+    out = OUT / "all" / ensemble_dir(n)
     draws = sorted(curves)
     labels = [f"b{i + 1}" for i in draws]
     for model in curves[draws[0]]:
@@ -246,10 +249,10 @@ def write_curves(n, curves):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--ensembles", default="1,2,3,4")
+    parser.add_argument("--ensembles", default="1,2,3,4", help="numbers (1-4) or labels of single reconstructions")
     parser.add_argument("--n-draws", type=int, default=None, help="first N realisations only (testing)")
     args = parser.parse_args()
-    ensembles = [int(x) for x in args.ensembles.split(",")]
+    ensembles = args.ensembles.split(",")
     t0 = time.time()
     build_state(ensembles, args.n_draws)
     print(f"State ready in {time.time() - t0:.0f} s", flush=True)

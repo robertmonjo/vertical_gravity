@@ -3,3 +3,6 @@ __pycache__/
 *.log
 outputs/ensembles/all/ensemble2/model_*
 outputs/ensembles/all/ensemble3/model_*
+outputs/ensembles/all/LW/model_*
+outputs/ensembles/all/B2/model_*
+outputs/ensembles/all/MM/model_*

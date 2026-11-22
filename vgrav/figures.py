@@ -17,21 +17,27 @@ from vgrav.parameters import r_sun, value
 
 BARYON_COLOR = "#6baed6"
 
-# colour, line style and width of each model in Fig. 2
-MODEL_STYLES: dict[str, tuple[str, str, float]] = {
-    "baryonic":          ("#6baed6", "--", 1.5),
-    "qumond_standard":   ("#28cae0", "-", 1.000),
-    "qumond_simple":     ("#285ee0", "-", 1.288),
-    "qumond_mls":        ("#2800e0", "-", 1.500),
-    "veg_verlinde_free": ("#7b28e0", "-", 1.431),
-    "reg_dms":           ("#c928e0", "-", 1.862),
-    "fr_bounded":        ("#e0288b", "-", 2.150),
-    "stvg_universal":    ("#e03028", "-", 2.438),
-    "cdm_nfw":           ("#e09c28", "-", 2.725),
-    "cdm_einasto":       ("#b8e028", "-", 3.012),
-    "hmg_s_rh":          ("#4de028", "-", 3.300),
-    "hmg_s_vertical_rh": ("#0b7a3e", "-", 2.800),
+# colour of each model in Fig. 2, in the order of the legend; the line width grows
+# linearly along this order from MODEL_WIDTH_RANGE[0] to MODEL_WIDTH_RANGE[1]
+MODEL_COLORS: dict[str, str] = {
+    "qumond_standard":   "#28cae0",
+    "qumond_simple":     "#285ee0",
+    "qumond_mls":        "#2800e0",
+    "veg_verlinde_free": "#7b28e0",
+    "reg_dms":           "#c928e0",
+    "fr_bounded":        "#e0288b",
+    "stvg_universal":    "#e03028",
+    "cdm_nfw":           "#e09c28",
+    "cdm_einasto":       "#b8e028",
+    "hmg_s_rh":          "#4de028",
+    "hmg_s_vertical_rh": "#0b7a3e",
 }
+MODEL_WIDTH_RANGE = (1.0, 3.3)
+# colour, line style and width of each model in Fig. 2
+MODEL_STYLES: dict[str, tuple[str, str, float]] = {"baryonic": ("#6baed6", "--", 1.5)} | {
+    key: (color, "-", float(width))
+    for (key, color), width in zip(MODEL_COLORS.items(), np.linspace(*MODEL_WIDTH_RANGE, len(MODEL_COLORS)))}
+# s-HMG of another ensemble, drawn as a thin line
 OVERLAY_COLOR = "#1a7a10"
 
 RECONSTRUCTION_STYLES: dict[str, tuple[str, str]] = {

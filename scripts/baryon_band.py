@@ -1,10 +1,11 @@
-"""Weighted band of the circular speed of the baryons for the ensemble of the first n reconstructions.
+"""Weighted band of the circular speed of the baryons for one ensemble.
 
 Ensemble n combines the first n reconstructions of reconstructions.order (MI, LW, B2,
-MM; outputs/baryons/reconstructions.csv). At each radius the reconstructions are
+MM; outputs/baryons/reconstructions.csv); an ensemble named by the label of one
+reconstruction (LW, B2, MM) contains that reconstruction alone. At each radius the reconstructions are
 weighted by w_i(R) proportional to 1/chi2_local,i(R), the chi2 of reconstruction i
 against the 152 model-independent points (published uncertainties, no systematic term)
-with a Gaussian kernel of width weight_kernel_sigma_lnR in ln R; for n = 1, w = 1.
+with a Gaussian kernel of width weight_kernel_sigma_lnR in ln R; for a single reconstruction, w = 1.
 Each reconstruction carries a fractional uncertainty that rises from its inner to its
 outer value (reconstructions.fractional_sigma, _ramp). The band has
   centre      sum_i w_i v_i
@@ -12,11 +13,13 @@ outer value (reconstructions.fractional_sigma, _ramp). The band has
               between = sum_i w_i (v_i - centre)^2
   p5, p95     envelope of v_i -+ Phi^-1(0.95) sigma_i over the reconstructions
 and is written to outputs/baryons/ensemble<n>/band.csv with the weights and the
-curve of each reconstruction.
+curve of each reconstruction (outputs/baryons/<label>/band.csv for a single
+reconstruction).
 
 Usage
 -----
-  python scripts/baryon_band.py --n 4
+  python scripts/baryon_band.py --ensemble 4
+  python scripts/baryon_band.py --ensemble LW
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from vgrav.observations import catalog_points  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
+from vgrav.results import ensemble_dir, ensemble_reconstructions  # noqa: E402
 
 CURVES = ROOT / "outputs" / "baryons" / "reconstructions.csv"
 
@@ -85,17 +89,17 @@ def band(names, r, centers, weights):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--n", type=int, required=True, choices=[1, 2, 3, 4], help="number of reconstructions")
+    parser.add_argument("--ensemble", required=True, help="number of reconstructions (1-4) or label of one reconstruction")
     args = parser.parse_args()
     order = value("reconstructions.order")
-    names = order[:args.n]
+    names = ensemble_reconstructions(args.ensemble)
     with open(CURVES, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     r = np.array([float(x["R_kpc"]) for x in rows])
     centers = {f: np.array([float(x[f"center_{f}"]) for x in rows]) for f in order}
-    weights = {names[0]: np.ones(len(r))} if args.n == 1 else kernel_weights(names, r, centers)
+    weights = {names[0]: np.ones(len(r))} if len(names) == 1 else kernel_weights(names, r, centers)
     center, p5, p16, p84, p95 = band(names, r, centers, weights)
-    out = ROOT / "outputs" / "baryons" / f"ensemble{args.n}" / "band.csv"
+    out = ROOT / "outputs" / "baryons" / ensemble_dir(args.ensemble) / "band.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")

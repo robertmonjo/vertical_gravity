@@ -62,13 +62,13 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 ### Baryons
 
 1. **Reconstructions** (`scripts/baryonic_reconstructions.py`, `vgrav/reconstructions.py`). The baryonic densities of McGaugh (2016; surface densities of `data/MW2018modelWSD.dat`) with the stars of Imig et al. (2025) (MI), of Wang et al. (2026) with the discs of Lian et al. (2022) (LW), of de Salas et al. (2019, model B2) (B2) and of McMillan (2017) (MM), and that of Barros et al. (2016) for comparison, are solved with the Poisson equation on an axisymmetric grid; their circular speeds are in `outputs/baryons/reconstructions.csv`.
-2. **Bands** (`scripts/baryon_band.py`). Ensemble n combines the first n reconstructions (MI, MI+LW, MI+LW+B2, MI+LW+B2+MM). At each radius the reconstructions are weighted by the inverse of their local chi2 against the 152 points, with a Gaussian kernel in ln R; each carries a fractional uncertainty that rises outwards. Output: `outputs/baryons/ensemble<n>/band.csv`.
+2. **Bands** (`scripts/baryon_band.py`). Ensemble n combines the first n reconstructions (MI, MI+LW, MI+LW+B2, MI+LW+B2+MM). Three more ensembles contain LW, B2 and MM alone (`outputs/baryons/<label>/`); MI alone is ensemble 1. At each radius the reconstructions are weighted by the inverse of their local chi2 against the 152 points, with a Gaussian kernel in ln R; each carries a fractional uncertainty that rises outwards. Output: `outputs/baryons/ensemble<n>/band.csv`.
 3. **Realisations** (`scripts/baryonic_realisations.py`). 100 circular-speed curves are drawn from each band with a Gaussian-process copula. For each one, the stellar density of Imig et al. (2025), with the gas and bulge of Wang et al. (2026), is multiplied by a smooth radial correction so that its Newtonian circular speed matches the curve, and its potential is solved on the grid. Output: `outputs/baryons/ensemble<n>/mc100_baryonic_{radial,vertical}.csv`.
 
 ### Two frameworks
 
 * **One fit per reconstruction** (`scripts/fit_reconstructions.py`). The Imig-based density is calibrated to the circular speed of each reconstruction, and the thin- and thick-disc factors are fitted with every model. Output: `outputs/reconstructions/fits.csv`.
-* **Monte Carlo ensembles** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `outputs/ensembles/<variant>/ensemble<n>/fits.csv`, and the curves of every realisation of ensembles 1 and 4 in `outputs/ensembles/all/`.
+* **Monte Carlo ensembles** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `outputs/ensembles/<variant>/ensemble<n>/fits.csv`, and the curves of every realisation of ensembles 1 and 4 in `outputs/ensembles/all/`. The ensembles of LW, B2 and MM alone (`outputs/ensembles/<variant>/<label>/`) give, with ensemble 1 (MI), the marginalised BIC of each reconstruction.
 
 `vgrav/marginal.py` gives the BIC marginalised over the reconstructions or realisations, `-2 ln[(1/N) sum_i exp(-BIC_i/2)]`, from the BIC of each one.
 

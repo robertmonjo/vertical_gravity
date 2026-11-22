@@ -1,9 +1,9 @@
 """Monte Carlo realisations of the baryons of one ensemble.
 
 For each of the realisations of the circular speed drawn from outputs/baryons/
-ensemble<n>/band.csv (vgrav.baryonic.build_mc100_draws), the Imig-based density is
+ensemble<n>/band.csv or outputs/baryons/<label>/band.csv (vgrav.baryonic.build_mc100_draws), the Imig-based density is
 calibrated to it and its Newtonian potential is solved on the axisymmetric grid. Written
-to outputs/baryons/ensemble<n>/:
+to the same directory:
 
   mc100_baryonic_radial.csv     R_kpc, b1 ... b100: circular speed in the plane
   mc100_baryonic_vertical.csv   R_kpc, z_kpc, b1 ... b100: Phi(R, z) - Phi(R, 0) at the
@@ -11,7 +11,7 @@ to outputs/baryons/ensemble<n>/:
 
 Usage
 -----
-  python scripts/baryonic_realisations.py --n 4     (about 4 min)
+  python scripts/baryonic_realisations.py --ensemble 4     (about 4 min)
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from vgrav._constants import G  # noqa: E402
 from vgrav.baryonic import build_mc100_draws, calibrate_imig_draw, imig_precompute  # noqa: E402
 from vgrav.observations import catalog_points, vertical_arrays  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
+from vgrav.results import ensemble_dir  # noqa: E402
 from vgrav.solver import blend_outer, make_grid, phi_difference, radial_speed  # noqa: E402
 
 
@@ -47,10 +48,10 @@ def write(path: Path, coords: np.ndarray, header: list[str], curves: list[np.nda
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--n", type=int, required=True, choices=[1, 2, 3, 4], help="ensemble")
+    parser.add_argument("--ensemble", required=True, help="number of reconstructions (1-4) or label of one reconstruction")
     parser.add_argument("--n-draws", type=int, default=None, help="first N realisations only (testing)")
     args = parser.parse_args()
-    out = ROOT / "outputs" / "baryons" / f"ensemble{args.n}"
+    out = ROOT / "outputs" / "baryons" / ensemble_dir(args.ensemble)
     rv, zv = vertical_arrays()[:2]
     r_line, draws = build_mc100_draws(out / "band.csv")
     draws = draws[:args.n_draws] if args.n_draws else draws
