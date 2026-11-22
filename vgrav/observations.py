@@ -22,7 +22,13 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CATALOG = DATA_DIR / "fig2_observational_catalog.csv"
 WANG_DATASET = "Wang2026_rotation_curve"
 EILERS_DATASET = "Eilers2019_McGaugh2019_adjusted"
-RADIAL_VARIANTS = ("all", "no_eilers", "no_wang", "overlap_correlated", "wang_only")
+RADIAL_VARIANTS = ("all", "no_eilers", "no_wang", "overlap_correlated", "wang_only", "bird_jeans", "fig2_all")
+# outer-halo constraints drawn in Fig. 2 and absent from the 152 model-independent points:
+# the Wang et al. (2020) compilation, the profiles of Bird et al. (2022) digitised from
+# their Fig. 6 (Jeans and tracer-mass estimator) and the enclosed masses of Watkins et al.
+# (2019) and Deason et al. (2021), as circular speeds
+TRACER_KINDS = ("wang2020_compilation_not_fit", "bird2022_digitized_fig6", "enclosed_mass")
+BIRD_JEANS_PREFIX = "Bird2022_digitized_"
 
 
 def _read(path: Path) -> list[dict]:
@@ -83,6 +89,8 @@ def radial_variant_arrays(variant: str = "all") -> tuple[np.ndarray, np.ndarray,
     overlap_correlated  all points, with the Wang and Eilers uncertainties multiplied by
                         sqrt(2) over their common radii (two fully correlated measurements)
     wang_only           the 34 points of Wang et al. (2026)
+    bird_jeans          the 152 points and the 16 Jeans profile points of Bird et al. (2022)
+    fig2_all            the 152 points and the 65 outer-halo constraints of Fig. 2 (TRACER_KINDS)
 
     Uncertainties have the floor observations.sigma_v_floor; points outside the Wang
     curve receive the Wang systematic fraction at their radius in quadrature (the Wang
@@ -90,8 +98,14 @@ def radial_variant_arrays(variant: str = "all") -> tuple[np.ndarray, np.ndarray,
     """
     if variant not in RADIAL_VARIANTS:
         raise ValueError(f"unknown radial variant {variant!r}")
-    rows = [r for r in _read(CATALOG) if r["kind"] == "direct_rotation" and r["used_in_fit"].lower() == "true"]
-    if variant == "no_eilers":
+    catalog = _read(CATALOG)
+    rows = [r for r in catalog if r["kind"] == "direct_rotation" and r["used_in_fit"].lower() == "true"]
+    tracers = [r for r in catalog if r["kind"] in TRACER_KINDS]
+    if variant == "bird_jeans":
+        rows += [r for r in tracers if r["dataset"].startswith(BIRD_JEANS_PREFIX) and "Jeans" in r["dataset"]]
+    elif variant == "fig2_all":
+        rows += tracers
+    elif variant == "no_eilers":
         rows = [r for r in rows if r["dataset"] != EILERS_DATASET]
     elif variant == "no_wang":
         rows = [r for r in rows if r["dataset"] != WANG_DATASET]
