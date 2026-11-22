@@ -9,9 +9,8 @@ import numpy as np
 from vgrav.parameters import value
 
 OUTPUTS = Path(__file__).resolve().parent.parent / "outputs"
-ENSEMBLES = (1, 2, 3, 4)
-# ensembles of a single reconstruction; that of MI is ensemble 1
-SINGLE_ENSEMBLES = ("LW", "B2", "MM")
+# ensembles of the paper: each reconstruction alone (that of MI is ensemble 1) and the four together (ensemble 4)
+ENSEMBLES = (1, "LW", "B2", "MM", 4)
 
 
 def ensemble_dir(name) -> str:

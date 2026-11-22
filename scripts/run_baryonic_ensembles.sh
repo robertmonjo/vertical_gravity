@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Baryonic inputs from the published mass models (about 20 min):
 #   outputs/baryons/reconstructions.csv                       circular speed of each reconstruction
-#   outputs/baryons/ensemble<n>/band.csv                      weighted band of the first n reconstructions
-#   outputs/baryons/ensemble<n>/mc100_baryonic_*.csv          its Monte Carlo realisations
+#   outputs/baryons/ensemble1/                                band and Monte Carlo realisations of MI
 #   outputs/baryons/<label>/                                  the same for LW, B2 and MM alone
-#                                                             (MI alone is ensemble 1)
+#   outputs/baryons/ensemble4/                                the same for the weighted band of the four
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ENSEMBLES="1 2 3 4 LW B2 MM"
+ENSEMBLES="1 LW B2 MM 4"
 python scripts/baryonic_reconstructions.py
 for e in $ENSEMBLES; do
   python scripts/baryon_band.py --ensemble $e

@@ -49,7 +49,7 @@ from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, 
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
 from vgrav.registry import FITTING_METHOD, MODELS, gravity_space  # noqa: E402
-from vgrav.results import ensemble_dir  # noqa: E402
+from vgrav.results import ENSEMBLES, ensemble_dir  # noqa: E402
 from vgrav.solver import axisymmetric_operator, make_grid, monopole_boundary  # noqa: E402
 
 BARYONS = ROOT / "outputs" / "baryons"
@@ -299,7 +299,8 @@ def write_curves(n, curves):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--ensembles", default="1,2,3,4", help="numbers (1-4) or labels of single reconstructions")
+    parser.add_argument("--ensembles", default=",".join(map(str, ENSEMBLES)),
+                        help="numbers of reconstructions (1-4) or labels of single reconstructions")
     parser.add_argument("--n-draws", type=int, default=None, help="first N realisations only (testing)")
     parser.add_argument("--models", default=",".join(DEFAULT_MODELS),
                         help="models to fit (default: all but reg_free); the rows of the others are kept")

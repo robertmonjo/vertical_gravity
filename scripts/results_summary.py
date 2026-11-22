@@ -15,7 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from vgrav.marginal import marginal_bic  # noqa: E402
+from vgrav.marginal import delta_marginal_bootstrap  # noqa: E402
 from vgrav.observations import RADIAL_VARIANTS  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
 from vgrav.registry import RECONSTRUCTIONS, TABLE_ENSEMBLES, TABLE_RECONSTRUCTIONS  # noqa: E402
@@ -64,15 +64,15 @@ def ensembles(variant: str) -> None:
         bic = ensemble_bic(variant, n, TABLE_ENSEMBLES)
         stack = np.vstack([bic[m] for m in TABLE_ENSEMBLES])
         low, arg = stack.min(axis=0), np.argmin(stack, axis=0)
-        marg = {m: marginal_bic(b)[0] for m, b in bic.items()}
-        best = min(marg.values())
+        marg = delta_marginal_bootstrap(bic)
         wins = {m: int(np.sum(arg == TABLE_ENSEMBLES.index(m))) for m in TABLE_ENSEMBLES}
         med = {m: float(np.median(bic[m] - low)) for m in TABLE_ENSEMBLES}
         hmg = wins["hmg_s"] + wins["hmg_s_vertical_rh"]
         print(f"  ensemble {n}: wins " + ", ".join(f"{m} {w}" for m, w in wins.items() if w)
               + f"; two HMG models {hmg}")
         print("    median Delta BIC: " + ", ".join(f"{m} {med[m]:.1f}" for m in TABLE_ENSEMBLES))
-        print("    Delta BIC marg:   " + ", ".join(f"{m} {marg[m] - best:.1f}" for m in TABLE_ENSEMBLES))
+        print("    Delta BIC marg [bootstrap p16, p84]: "
+              + ", ".join(f"{m} {d:.1f} [{lo:.1f}, {hi:.1f}]" for m, (d, lo, hi) in marg.items()))
         print(f"    lowest median among {', '.join(SOLVED_FIXED)}: {min(med[m] for m in SOLVED_FIXED):.1f}")
 
 

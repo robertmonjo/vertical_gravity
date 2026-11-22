@@ -450,6 +450,14 @@
       "unit": "",
       "source": "random seed"
     },
+    "bootstrap": {
+      "value": {
+        "n_resamples": 2000,
+        "seed": 20260607
+      },
+      "unit": "",
+      "source": "analysis choice (paper, Sect. Goodness of fit): interval of Delta BIC^marg from resampling the realisations of an ensemble with replacement"
+    },
     "knot_radii": {
       "value": [
         1.0,
