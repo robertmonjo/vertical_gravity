@@ -12,7 +12,8 @@ Ensembles (Table C1): k, then, for the ensembles of Table 2, the median Delta BI
 respect to the best model of each realisation with its 16th and 84th percentiles and, in
 brackets, the number of realisations in which the model has the lowest BIC.
 
-Delta BIC^marg carries the 16th-84th percentiles of its bootstrap over the realisations
+The last column of Table C1 gives Delta BIC^marg of the ensemble of the four
+reconstructions with the 16th-84th percentiles of its bootstrap over the realisations
 (vgrav.marginal.delta_marginal_bootstrap).
 
 Usage
@@ -65,14 +66,14 @@ def interval_cell(d: float, lo: float, hi: float) -> str:
     return f"${centre}^{{+{fmt(max(hi - d, 0.0))}}}_{{-{fmt(max(d - lo, 0.0))}}}$"
 
 
-def ensemble_marginal(variant: str) -> dict[str, dict[str, tuple[str, float]]]:
-    """(Delta BIC^marg cell with its bootstrap interval, median chi2_nu) of each model fitted
-    to the ensembles of table_ensembles_names."""
+def ensemble_marginal(variant: str) -> dict[str, dict[str, tuple[tuple[float, float, float], float]]]:
+    """((Delta BIC^marg, bootstrap 16th and 84th percentiles), median chi2_nu) of each model
+    fitted to the ensembles of table_ensembles_names."""
     out = {}
     for key, n in table_ensembles_names().items():
         models = [m for m in TABLE_RECONSTRUCTIONS if m in ensemble_models(variant, n)]
         marg = delta_marginal_bootstrap(ensemble_bic(variant, n, models))
-        out[key] = {m: (interval_cell(*marg[m]), ensemble_chi2_nu(variant, n, m)) for m in models}
+        out[key] = {m: (marg[m], ensemble_chi2_nu(variant, n, m)) for m in models}
     return out
 
 
@@ -93,7 +94,7 @@ def table_reconstructions(variant: str) -> list[str]:
             d = float(hit["BIC"]) - best[c]
             cells.append(f"{float(hit['chi2_nu']):.2f} & " + (r"\textbf{0}" if d == 0 else fmt(d)))
         cells.append(bic_cell(combined[model]))
-        cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.2f} & " + marg[c][model][0]
+        cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.2f} & " + bic_cell(marg[c][model][0][0])
                    for c in labels + ["all"]]
         out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells_m) + " &   & "
                    + f"{MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
@@ -111,7 +112,9 @@ def table_reconstructions(variant: str) -> list[str]:
 def table_ensembles(variant: str) -> list[str]:
     """Table C1: for the ensembles of Table 2, the median Delta BIC with respect to the best
     model of each realisation, its 16th-84th percentiles and the number of realisations in
-    which the model has the lowest BIC."""
+    which the model has the lowest BIC; then Delta BIC^marg of the ensemble of the four
+    reconstructions with its bootstrap interval."""
+    all_marg = ensemble_marginal(variant)["all"]
     data = {}
     for key, n in table_ensembles_names().items():
         models = [m for m in TABLE_RECONSTRUCTIONS if m in ensemble_models(variant, n)]
@@ -128,10 +131,12 @@ def table_ensembles(variant: str) -> list[str]:
             p16, p50, p84 = np.percentile(bic[model] - low, [16, 50, 84])
             cell = r"\textbf{0}" if p84 == 0 else f"${fmt(p50)}^{{+{fmt(p84 - p50)}}}_{{-{fmt(p50 - p16)}}}$"
             cells.append(cell + (rf"\ ({wins[model]})" if wins[model] else ""))
+        cells += [" ", interval_cell(*all_marg[model][0]) if model in all_marg else "--"]
         out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells) + r" \\")
         if model == "baryonic":
             out.append(r"\hline")
-    print(f"% ensembles, variant {variant}: median Delta BIC (p16, p84) and wins for " + ", ".join(table_ensembles_names()))
+    print(f"% ensembles, variant {variant}: median Delta BIC (p16, p84) and wins for " + ", ".join(table_ensembles_names())
+          + "; Delta BIC^marg of all with its bootstrap interval")
     print("\n".join(out))
     return out
 
