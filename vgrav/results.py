@@ -42,7 +42,25 @@ def reconstruction_fits(variant: str) -> list[dict]:
     return [r for r in _read(OUTPUTS / "reconstructions" / "fits.csv") if r["variant"] == variant]
 
 
-def ensemble_bic(variant: str, n: int, models) -> dict[str, np.ndarray]:
+def ensemble_rows(variant: str, n) -> list[dict]:
+    """Rows of outputs/ensembles/<variant>/<ensemble>/fits.csv."""
+    return _read(OUTPUTS / "ensembles" / variant / ensemble_dir(n) / "fits.csv")
+
+
+def ensemble_models(variant: str, n) -> list[str]:
+    """Models fitted to every realisation of an ensemble."""
+    rows = ensemble_rows(variant, n)
+    draws = {r["draw"] for r in rows}
+    return [m for m in dict.fromkeys(r["model"] for r in rows) if sum(r["model"] == m for r in rows) == len(draws)]
+
+
+def ensemble_chi2_nu(variant: str, n, model: str) -> float:
+    """Median over the realisations of chi2 / (N - k) of one model."""
+    rows = [r for r in ensemble_rows(variant, n) if r["model"] == model]
+    return float(np.median([float(r["chi2"]) / (int(r["N"]) - int(r["k"])) for r in rows]))
+
+
+def ensemble_bic(variant: str, n, models) -> dict[str, np.ndarray]:
     """BIC of each model for every realisation of ensemble n, in the order of the realisations."""
     rows = _read(OUTPUTS / "ensembles" / variant / ensemble_dir(n) / "fits.csv")
     table = {(r["model"], int(r["draw"])): float(r["BIC"]) for r in rows}

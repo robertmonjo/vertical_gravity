@@ -56,6 +56,10 @@ BARYONS = ROOT / "outputs" / "baryons"
 OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s", "hmg_s_rh", "hmg_s_vertical_rh")
+FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
+# refracted gravity with free parameters solves its field equation at every step of the
+# minimisation and is fitted only on request (--models reg_free)
+DEFAULT_MODELS = FIXED + FITTED
 OPTIONS = {method: value(f"optimisers.{method}") for method in ("L-BFGS-B", "Nelder-Mead")}
 STATE: dict = {}
 
@@ -148,41 +152,75 @@ def predict(model, ens, i, p):
     return hmg_rh_radial(v2_rad, r, v2_fn, s, params["r_h"]), vertical
 
 
-def fixed_predictions(ens, i):
-    """Models with no free gravity parameter."""
-    grid, pre = STATE["grid"], STATE["precomp"]
+def realisation_rho(ens, i):
+    return reconstruct_rho_from_weights(ens["weights"][i], STATE["precomp"].stellar, STATE["precomp"].fixed, STATE["grid"])
+
+
+def fixed_predictions(ens, i, models):
+    """Models with no free gravity parameter, among those requested."""
+    grid = STATE["grid"]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     if "poisson" not in STATE:   # factorised once per process
         STATE["poisson"] = axisymmetric_operator(grid)
         STATE["yukawa"] = axisymmetric_operator(grid, mu=value("models.stvg_universal")["mu"])
-    rho = reconstruct_rho_from_weights(ens["weights"][i], pre.stellar, pre.fixed, grid)
+    rho = realisation_rho(ens, i)
     mass = float(np.sum(rho * 2.0 * math.pi * grid.R[:, None] * grid.dR * grid.dz))
     boundary = monopole_boundary(grid, mass)
     out = {"baryonic": (ens["v_n"][i], ens["phi_n"][i])}
     for key, kind in QUMOND.items():
-        out[key] = predict_qumond(grid, rho, boundary, ens["r_grid"], rv, zv, kind, poisson=STATE["poisson"])
-    stvg = value("models.stvg_universal")
-    phi_grid = STATE["poisson"](4.0 * math.pi * G * rho, boundary)
-    dv2, dphi = stvg_grid_kernel(grid, rho, stvg["mu"], ens["r_grid"], rv, zv, phi_n_grid=phi_grid,
-                                 yukawa_solve=STATE["yukawa"])
-    out["stvg_universal"] = (np.sqrt(np.maximum(ens["v_n"][i] ** 2 + stvg["alpha"] * dv2, 0.0)),
-                             ens["phi_n"][i] + stvg["alpha"] * dphi)
-    reg = value("models.refracted_dms")
-    out["reg_dms"] = predict_refracted_gravity(grid, rho, ens["r_grid"], rv, zv, reg["eps0"], reg["Q"], reg["log10_rho_c"])
+        if key in models:
+            out[key] = predict_qumond(grid, rho, boundary, ens["r_grid"], rv, zv, kind, poisson=STATE["poisson"])
+    if "stvg_universal" in models:
+        stvg = value("models.stvg_universal")
+        phi_grid = STATE["poisson"](4.0 * math.pi * G * rho, boundary)
+        dv2, dphi = stvg_grid_kernel(grid, rho, stvg["mu"], ens["r_grid"], rv, zv, phi_n_grid=phi_grid,
+                                     yukawa_solve=STATE["yukawa"])
+        out["stvg_universal"] = (np.sqrt(np.maximum(ens["v_n"][i] ** 2 + stvg["alpha"] * dv2, 0.0)),
+                                 ens["phi_n"][i] + stvg["alpha"] * dphi)
+    if "reg_dms" in models:
+        reg = value("models.refracted_dms")
+        out["reg_dms"] = predict_refracted_gravity(grid, rho, ens["r_grid"], rv, zv, reg["eps0"], reg["Q"],
+                                                   reg["log10_rho_c"])
     m_enc = enclosed_mass(rho)
-    out["veg_verlinde"] = verlinde(ens, i, m_enc, a0_verlinde())
-    return out, m_enc
+    if "veg_verlinde" in models:
+        out["veg_verlinde"] = verlinde(ens, i, m_enc, a0_verlinde())
+    return {key: pred for key, pred in out.items() if key in models}, m_enc
+
+
+def fit_reg_free(ens, i, m2):
+    """Refracted gravity with eps0, Q and log10 rho_c free (Nelder-Mead from the starting
+    points of the fits per reconstruction): -2 ln L, parameters and prediction."""
+    rho = realisation_rho(ens, i)
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    b = value("models.refracted_bounds")
+    names = ("eps0", "Q", "log10_rho_c")
+    bounds = [tuple(b[n]) for n in names]
+
+    def solve(p):
+        return predict_refracted_gravity(STATE["grid"], rho, ens["r_grid"], rv, zv, *p)
+
+    def objective(p):
+        with np.errstate(all="ignore"):
+            t = m2(solve(p))[0]
+        return t if np.isfinite(t) else 1e12
+
+    dms, mcmc = value("models.refracted_dms"), value("models.refracted_mcmc_start")
+    starts = [np.array([dms[n] for n in names]), np.array([mcmc[n] for n in names]), interior_starts(bounds)[0]]
+    x = minimise(objective, starts, bounds, method="Nelder-Mead", options=value("optimisers.refracted_free")).x
+    pred = solve(x)
+    return pred, dict(zip(names, x))
 
 
 def fit_draw(task):
     """All models for one realisation and every radial data vector."""
     n, i = task
     ens = STATE["ensembles"][n]
-    fixed, m_enc = fixed_predictions(ens, i)
+    models = STATE["models"]
+    fixed, m_enc = fixed_predictions(ens, i, models)
     ens.setdefault("m_enc", {})[i] = m_enc
-    results = {v: {} for v in RADIAL_VARIANTS}
+    results = {v: {} for v in STATE["variants"]}
     curves = {key: pred for key, pred in fixed.items()}
-    for variant in RADIAL_VARIANTS:
+    for variant in STATE["variants"]:
         radial = STATE["radial"][variant]
 
         def m2(pred):
@@ -190,7 +228,12 @@ def fit_draw(task):
 
         for key, pred in fixed.items():
             results[variant][key] = m2(pred) + ({},)
-        for model in FITTED:
+        if "reg_free" in models:
+            pred, params = fit_reg_free(ens, i, m2)
+            results[variant]["reg_free"] = m2(pred) + (params,)
+            if variant == "all":
+                curves["reg_free"] = pred
+        for model in (m for m in FITTED if m in models):
             bounds, to_params = gravity_space(model, STATE["r_max"])
 
             def objective(p):
@@ -210,22 +253,29 @@ def fit_draw(task):
 # ── output ────────────────────────────────────────────────────────────────────
 
 def write_fits(n, results):
-    for variant in RADIAL_VARIANTS:
+    """fits.csv of each radial variant; rows of models not refitted in this run are kept."""
+    header = ["draw", "model", "k", "N", "m2lnL", "chi2", "BIC", "parameters"]
+    for variant in STATE["variants"]:
         n_points = len(STATE["radial"][variant][0]) + len(STATE["vertical"][0])
         out = OUT / variant / ensemble_dir(n)
         out.mkdir(parents=True, exist_ok=True)
+        rows = {}
+        if (out / "fits.csv").exists():
+            with open(out / "fits.csv", newline="", encoding="utf-8") as fh:
+                rows = {(int(r["draw"]), r["model"]): [r[h] for h in header] for r in csv.DictReader(fh)
+                        if r["model"] not in STATE["models"]}
+        for i in results:
+            for model, (m2lnl, chi2, params) in results[i][variant].items():
+                k = MODELS[model]["k"]
+                rows[(i + 1, model)] = [i + 1, model, k, n_points, f"{m2lnl:.4f}", f"{chi2:.4f}",
+                                        f"{m2lnl + k * math.log(n_points):.4f}",
+                                        json.dumps({p: round(float(v), 6) for p, v in params.items()})]
+        order = list(MODELS)
         with open(out / "fits.csv", "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh, lineterminator="\n")
-            w.writerow(["draw", "model", "k", "N", "m2lnL", "chi2", "BIC", "parameters"])
-            for i in sorted(results):
-                for model in MODELS:
-                    if model not in results[i][variant]:
-                        continue
-                    m2lnl, chi2, params = results[i][variant][model]
-                    k = MODELS[model]["k"]
-                    w.writerow([i + 1, model, k, n_points, f"{m2lnl:.4f}", f"{chi2:.4f}",
-                                f"{m2lnl + k * math.log(n_points):.4f}",
-                                json.dumps({p: round(float(v), 6) for p, v in params.items()})])
+            w.writerow(header)
+            for key in sorted(rows, key=lambda dm: (dm[0], order.index(dm[1]))):
+                w.writerow(rows[key])
 
 
 def write_curves(n, curves):
@@ -251,8 +301,16 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--ensembles", default="1,2,3,4", help="numbers (1-4) or labels of single reconstructions")
     parser.add_argument("--n-draws", type=int, default=None, help="first N realisations only (testing)")
+    parser.add_argument("--models", default=",".join(DEFAULT_MODELS),
+                        help="models to fit (default: all but reg_free); the rows of the others are kept")
+    parser.add_argument("--variants", default=",".join(RADIAL_VARIANTS), help="radial data vectors")
     args = parser.parse_args()
     ensembles = args.ensembles.split(",")
+    STATE["models"] = set(args.models.split(","))
+    STATE["variants"] = args.variants.split(",")
+    unknown = (STATE["models"] - set(MODELS)) | (set(STATE["variants"]) - set(RADIAL_VARIANTS))
+    if unknown:
+        raise ValueError(f"unknown models or variants: {sorted(unknown)}")
     t0 = time.time()
     build_state(ensembles, args.n_draws)
     print(f"State ready in {time.time() - t0:.0f} s", flush=True)
