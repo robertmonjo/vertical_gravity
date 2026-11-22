@@ -6,7 +6,7 @@ Code and data that reproduce the tables and figures of
 
 Archived on Zenodo: https://doi.org/10.5281/zenodo.21048437 (all versions).
 
-The package fits cold dark matter haloes and modified-gravity theories to a common Milky Way data vector, the 152 model-independent rotation-curve points listed below and the 44 vertical-potential measurements of Wang et al. (2026), and ranks them with the Bayesian information criterion (BIC). The baryons are taken from four published mass models of the Milky Way, either one at a time or through four ensembles of 100 Monte Carlo realisations of their circular speed.
+The package fits cold dark matter haloes and modified-gravity theories to a common Milky Way data vector, the 152 model-independent rotation-curve points listed below and the 44 vertical-potential measurements of Wang et al. (2026), and ranks them with the Bayesian information criterion (BIC). The baryons are taken from four published mass models of the Milky Way, either one at a time or through ensembles of 100 Monte Carlo realisations of their circular speed.
 
 ## Installation
 
@@ -22,8 +22,8 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 
 | Paper item | Command | Output | Time |
 |---|---|---|---|
-| Table 2, fits per reconstruction | `python scripts/bic_tables.py --rows-dir tables` | `tables/bic_reconstruction_rows.tex` | seconds |
-| Table 3, Monte Carlo ensembles | the same | `tables/bic_mc100_rows.tex` | seconds |
+| Table 2, model comparison per reconstruction: disc fixed (ensemble of each reconstruction alone and of the four) and disc fitted | `python scripts/bic_tables.py --rows-dir tables` | `tables/bic_reconstruction_rows.tex` | seconds |
+| Table C1, ensembles of the first 1 to 4 reconstructions | the same | `tables/bic_mc100_rows.tex` | seconds |
 | Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py` | standard output | seconds |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
 | Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |
@@ -32,14 +32,14 @@ These commands read the fits bundled in `outputs/`. The whole analysis is rebuil
 
 ```bash
 bash scripts/run_baryonic_ensembles.sh                   # baryonic inputs, about 20 min
-WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 2 h on 32 cores
+WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 25 h on 32 cores
 ```
 
 ## Method
 
 ### Data
 
-The rotation-curve vector contains the points of `data/fig2_observational_catalog.csv` with `kind = direct_rotation` and `used_in_fit = true`: 34 points of Wang et al. (2026), 38 points of Eilers et al. (2019) as rescaled by McGaugh (2019), 34 and 33 H I terminal-velocity points of McClure-Griffiths & Dickey (2007, 2016), 12 Cepheid speeds of Feng et al. (2026) and the solar-circle constraint of Reid et al. (2019). Their uncertainties have a floor (`observations.sigma_v_floor` in `data/parameters.json`). Points outside the Wang et al. curve receive in quadrature the systematic fraction of that curve at their radius, recovered from its total and statistical uncertainties; the vertical points receive 5 per cent of the potential (Wang et al. 2026). Five radial vectors are compared (`vgrav.observations.radial_variant_arrays`):
+The rotation-curve vector contains the points of `data/fig2_observational_catalog.csv` with `kind = direct_rotation` and `used_in_fit = true`: 34 points of Wang et al. (2026), 38 points of Eilers et al. (2019) as rescaled by McGaugh (2019), 34 and 33 H I terminal-velocity points of McClure-Griffiths & Dickey (2007, 2016), 12 Cepheid speeds of Feng et al. (2026) and the solar-circle constraint of Reid et al. (2019). Their uncertainties have a floor (`observations.sigma_v_floor` in `data/parameters.json`). Points outside the Wang et al. curve receive in quadrature the systematic fraction of that curve at their radius, recovered from its total and statistical uncertainties; the vertical points receive 5 per cent of the potential (Wang et al. 2026). Seven radial vectors are compared (`vgrav.observations.radial_variant_arrays`):
 
 | Variant | Points | Content |
 |---|---|---|
@@ -48,8 +48,10 @@ The rotation-curve vector contains the points of `data/fig2_observational_catalo
 | `no_wang` | 118 | without the Wang curve |
 | `overlap_correlated` | 152 | Wang and Eilers uncertainties multiplied by sqrt(2) over their common radii |
 | `wang_only` | 34 | the Wang curve alone |
+| `bird_jeans` | 168 | all model-independent points and the 16 Jeans profile points of Bird et al. (2022), 6 to 73 kpc |
+| `fig2_all` | 217 | all model-independent points and the 65 outer-halo constraints shown in Fig. 2, up to 300 kpc |
 
-The other rows of the catalogue (mass estimates converted to circular speeds) are shown in Fig. 2 but not fitted.
+The outer-halo constraints of `fig2_all` (catalogue kinds `wang2020_compilation_not_fit`, `bird2022_digitized_fig6` and `enclosed_mass`) are the compilation of Wang et al. (2020), the Jeans and tracer-mass-estimator profiles of Bird et al. (2022) and the enclosed masses of Watkins et al. (2019) and Deason et al. (2021), converted to circular speeds. The remaining rows of the catalogue (the masses within 200 kpc of Bird et al. 2022, and the original curve of Eilers et al. 2019, replaced by its rescaled version) are not used.
 
 ### Likelihood
 
@@ -67,8 +69,8 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 
 ### Two frameworks
 
-* **One fit per reconstruction** (`scripts/fit_reconstructions.py`). The Imig-based density is calibrated to the circular speed of each reconstruction, and the thin- and thick-disc factors are fitted with every model. Output: `outputs/reconstructions/fits.csv`.
-* **Monte Carlo ensembles** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `outputs/ensembles/<variant>/ensemble<n>/fits.csv`, and the curves of every realisation of ensembles 1 and 4 in `outputs/ensembles/all/`. The ensembles of LW, B2 and MM alone (`outputs/ensembles/<variant>/<label>/`) give, with ensemble 1 (MI), the marginalised BIC of each reconstruction.
+* **Monte Carlo ensembles, disc fixed** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `outputs/ensembles/<variant>/ensemble<n>/fits.csv`, and the curves of every realisation in `outputs/ensembles/all/`. The ensembles of LW, B2 and MM alone (`outputs/ensembles/<variant>/<label>/`) give, with ensemble 1 (MI), the marginalised BIC of each reconstruction. Refracted gravity with free parameters solves its field equation at every step of the minimisation (about 66 core-minutes per realisation) and is fitted only with `--models reg_free`, to the ensembles of Table 2 and the full radial vector; the rows of the other models are kept.
+* **One fit per reconstruction, disc fitted** (`scripts/fit_reconstructions.py`). The Imig-based density is calibrated to the circular speed of each reconstruction, and the thin- and thick-disc factors are fitted with every model. Output: `outputs/reconstructions/fits.csv`.
 
 `vgrav/marginal.py` gives the BIC marginalised over the reconstructions or realisations, `-2 ln[(1/N) sum_i exp(-BIC_i/2)]`, from the BIC of each one.
 
@@ -82,7 +84,7 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 | `veg_verlinde_free` | the same with a0 free | a0 |
 | `fr_bounded` | f(R) gravity, nu = 1 + delta_sc exp(-x/x_c), x = g_N/a0, delta_sc <= 1/3 | delta_sc, x_c |
 | `reg_dms` | refracted gravity solved with its field equation on nested grids, with the parameters of the DiskMass Survey (Cesare et al. 2020) | none |
-| `reg_free` | the same with its three parameters free within the priors of Cesare et al. (2020); one fit per reconstruction | eps0, Q, rho_c |
+| `reg_free` | the same with its three parameters free within the priors of Cesare et al. (2020); fitted per reconstruction and, on request, to the ensembles of Table 2 | eps0, Q, rho_c |
 | `stvg_universal` | STVG with the parameters of Moffat & Rahvar (2013), solved on the grid | none |
 | `stvg_free` | the same with alpha and mu free; one fit per reconstruction | alpha, mu |
 | `cdm_nfw`, `cdm_einasto` | NFW and Einasto haloes parametrised by the local dark-matter density | 2, 3 |
