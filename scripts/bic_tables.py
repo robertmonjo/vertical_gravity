@@ -1,7 +1,11 @@
 """LaTeX rows of the two BIC tables of the paper.
 
 Reconstructions (outputs/reconstructions/fits.csv): k, then chi2_nu and Delta BIC with
-respect to the best model of each reconstruction (MI, LW, B2, MM).
+respect to the best model of each reconstruction (MI, LW, B2, MM), and Delta BIC^marg over
+these four fits (MI+LW+B2+MM, equal weights); then, for each reconstruction, Delta BIC^marg
+over the realisations of the ensemble of that reconstruction alone (ensemble 1 for MI,
+outputs/ensembles/<variant>/<label>/ for LW, B2, MM) and over those of the ensemble of the
+four (ensemble 4), with "--" for the models not fitted to the ensembles.
 
 Ensembles (outputs/ensembles/<variant>/ensemble<n>/fits.csv): k, then for each ensemble
 the median Delta BIC with respect to the best model of each realisation with its 16th and
@@ -26,16 +30,38 @@ sys.path.insert(0, str(ROOT))
 
 from vgrav.marginal import marginal_bic  # noqa: E402
 from vgrav.registry import MODELS, RECONSTRUCTIONS, TABLE_ENSEMBLES, TABLE_RECONSTRUCTIONS  # noqa: E402
-from vgrav.results import ENSEMBLES, ensemble_bic, reconstruction_fits  # noqa: E402
+from vgrav.results import ENSEMBLES, ensemble_bic, ensemble_reconstructions, reconstruction_fits  # noqa: E402
 
 
 def fmt(x: float) -> str:
     return f"{x:.0f}" if abs(x) >= 100 else f"{x:.1f}"
 
 
+def bic_cell(d: float) -> str:
+    return r"\textbf{0}" if d == 0 else fmt(d)
+
+
+def relative(marg: dict[str, float]) -> dict[str, float]:
+    best = min(marg.values())
+    return {m: v - best for m, v in marg.items()}
+
+
+def ensemble_marginal(variant: str) -> dict[str, dict[str, float]]:
+    """Delta BIC^marg of each model over the ensemble of each reconstruction alone and over
+    that of all of them (key "all")."""
+    names = {label: 1 if ensemble_reconstructions(1) == [config] else label for config, label in RECONSTRUCTIONS.values()}
+    names["all"] = len(RECONSTRUCTIONS)
+    return {key: relative({m: marginal_bic(b)[0] for m, b in ensemble_bic(variant, n, TABLE_ENSEMBLES).items()})
+            for key, n in names.items()}
+
+
 def table_reconstructions(variant: str) -> list[str]:
     rows = reconstruction_fits(variant)
     labels = [lab for _, lab in RECONSTRUCTIONS.values()]
+    marg = ensemble_marginal(variant)
+    combined = relative({m: marginal_bic(np.array([float(next(r["BIC"] for r in rows if r["reconstruction"] == c
+                                                                and r["model"] == m)) for c in labels]))[0]
+                         for m in TABLE_RECONSTRUCTIONS})
     best = {c: min(float(r["BIC"]) for r in rows if r["reconstruction"] == c and r["model"] in TABLE_RECONSTRUCTIONS)
             for c in labels}
     out = []
@@ -45,12 +71,15 @@ def table_reconstructions(variant: str) -> list[str]:
             hit = next(r for r in rows if r["reconstruction"] == c and r["model"] == model)
             d = float(hit["BIC"]) - best[c]
             cells.append(f"{float(hit['chi2_nu']):.2f} & " + (r"\textbf{0}" if d == 0 else fmt(d)))
-        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
+        cells.append(bic_cell(combined[model]))
+        cells_m = ["--" if model not in marg[c] else bic_cell(marg[c][model]) for c in labels + ["all"]]
+        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k'] + 2} & " + " & ".join(cells + [" "] + cells_m) + r" \\")
         if model == "baryonic":
             out.append(r"\hline")
     s = {c: json.loads(next(r for r in rows if r["reconstruction"] == c and r["model"] == "hmg_s")["parameters"])["s"]
          for c in labels}
-    print(f"% reconstructions, variant {variant}: chi2_nu & Delta BIC for " + ", ".join(labels))
+    print(f"% reconstructions, variant {variant}: chi2_nu & Delta BIC for " + ", ".join(labels)
+          + ", Delta BIC^marg over the four; then Delta BIC^marg over the ensemble of each and of the four")
     print("\n".join(out))
     print("% s-HMG best-fitting s: " + ", ".join(f"{c} {v:.2f}" for c, v in s.items()))
     return out
