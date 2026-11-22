@@ -92,9 +92,9 @@ def table_reconstructions(variant: str) -> list[str]:
         for c in labels:
             hit = next(r for r in rows if r["reconstruction"] == c and r["model"] == model)
             d = float(hit["BIC"]) - best[c]
-            cells.append(f"{float(hit['chi2_nu']):.2f} & " + (r"\textbf{0}" if d == 0 else fmt(d)))
+            cells.append(f"{float(hit['chi2_nu']):.1f} & " + (r"\textbf{0}" if d == 0 else fmt(d)))
         cells.append(bic_cell(combined[model]))
-        cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.2f} & " + bic_cell(marg[c][model][0][0])
+        cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.1f} & " + bic_cell(marg[c][model][0][0])
                    for c in labels + ["all"]]
         out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells_m) + " &   & "
                    + f"{MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
@@ -120,16 +120,22 @@ def table_ensembles(variant: str) -> list[str]:
         models = [m for m in TABLE_RECONSTRUCTIONS if m in ensemble_models(variant, n)]
         bic = ensemble_bic(variant, n, models)
         stack = np.vstack([bic[m] for m in models])
-        data[key] = (bic, stack.min(axis=0), {m: int(np.sum(np.argmin(stack, axis=0) == i)) for i, m in enumerate(models)})
+        low = stack.min(axis=0)
+        wins = {m: int(np.sum(np.argmin(stack, axis=0) == i)) for i, m in enumerate(models)}
+        pct = {m: np.percentile(bic[m] - low, [16, 50, 84]) for m in models}
+        # best model of the ensemble: lowest median, then most realisations with the lowest BIC
+        best = min(models, key=lambda m: (pct[m][1], -wins[m]))
+        data[key] = (pct, wins, best)
     out = []
     for model in TABLE_RECONSTRUCTIONS:
         cells = []
-        for bic, low, wins in data.values():
-            if model not in bic:
+        for pct, wins, best in data.values():
+            if model not in pct:
                 cells.append("--")
                 continue
-            p16, p50, p84 = np.percentile(bic[model] - low, [16, 50, 84])
-            cell = r"\textbf{0}" if p84 == 0 else f"${fmt(p50)}^{{+{fmt(p84 - p50)}}}_{{-{fmt(p50 - p16)}}}$"
+            p16, p50, p84 = pct[model]
+            centre = (r"\mathbf{" + fmt(p50) + "}") if model == best else fmt(p50)
+            cell = r"\textbf{0}" if p84 == 0 else f"${centre}^{{+{fmt(p84 - p50)}}}_{{-{fmt(p50 - p16)}}}$"
             cells.append(cell + (rf"\ ({wins[model]})" if wins[model] else ""))
         cells += [" ", interval_cell(*all_marg[model][0]) if model in all_marg else "--"]
         out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells) + r" \\")
