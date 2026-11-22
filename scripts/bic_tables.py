@@ -1,12 +1,12 @@
 """LaTeX rows of the two BIC tables of the paper.
 
-Reconstructions (outputs/reconstructions/fits.csv): k, then chi2_nu and Delta BIC with
-respect to the best model of each reconstruction (MI, LW, B2, MM), and Delta BIC^marg over
-these four fits (MI+LW+B2+MM, equal weights); then, for each reconstruction, Delta BIC^marg
-over the realisations of the ensemble of that reconstruction alone (ensemble 1 for MI,
-outputs/ensembles/<variant>/<label>/ for LW, B2, MM) and over those of the ensemble of the
-four (ensemble 4), each with k (gravity parameters only, the disc being fixed), the median
-chi2_nu over the realisations, and "--" for a model not fitted to an ensemble.
+Reconstructions: first, with the disc fixed, k (gravity parameters only) and, for the
+ensemble of each reconstruction alone (ensemble 1 for MI, outputs/ensembles/<variant>/<label>/
+for LW, B2, MM) and for that of the four (ensemble 4), the median chi2_nu over the
+realisations and Delta BIC^marg, with "--" for a model not fitted to an ensemble; then, with
+the disc fitted (outputs/reconstructions/fits.csv), k (with the two disc factors), chi2_nu
+and Delta BIC with respect to the best model of each reconstruction (MI, LW, B2, MM), and
+Delta BIC^marg over these four fits (equal weights).
 
 Ensembles (outputs/ensembles/<variant>/ensemble<n>/fits.csv): k, then for each ensemble
 the median Delta BIC with respect to the best model of each realisation with its 16th and
@@ -78,16 +78,16 @@ def table_reconstructions(variant: str) -> list[str]:
             d = float(hit["BIC"]) - best[c]
             cells.append(f"{float(hit['chi2_nu']):.2f} & " + (r"\textbf{0}" if d == 0 else fmt(d)))
         cells.append(bic_cell(combined[model]))
-        cells_m = [str(MODELS[model]["k"])] + ["-- & --" if model not in marg[c] else
-                                               f"{marg[c][model][1]:.2f} & " + bic_cell(marg[c][model][0])
-                                               for c in labels + ["all"]]
-        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k'] + 2} & " + " & ".join(cells + [" "] + cells_m) + r" \\")
+        cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.2f} & " + bic_cell(marg[c][model][0])
+                   for c in labels + ["all"]]
+        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells_m) + " &   & "
+                   + f"{MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
         if model == "baryonic":
             out.append(r"\hline")
     s = {c: json.loads(next(r for r in rows if r["reconstruction"] == c and r["model"] == "hmg_s")["parameters"])["s"]
          for c in labels}
-    print(f"% reconstructions, variant {variant}: chi2_nu & Delta BIC for " + ", ".join(labels)
-          + ", Delta BIC^marg over the four; then Delta BIC^marg over the ensemble of each and of the four")
+    print(f"% reconstructions, variant {variant}: disc fixed, chi2_nu & Delta BIC^marg over the ensemble of each of "
+          + ", ".join(labels) + " and of the four; then disc fitted, chi2_nu & Delta BIC for each, Delta BIC^marg over the four")
     print("\n".join(out))
     print("% s-HMG best-fitting s: " + ", ".join(f"{c} {v:.2f}" for c, v in s.items()))
     return out
