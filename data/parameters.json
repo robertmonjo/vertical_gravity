@@ -585,18 +585,30 @@
     },
     "disc_grid_coarse": {
       "value": [
+        -10,
+        -9,
         -8,
+        -7,
         -6,
+        -5,
         -4,
+        -3,
         -2,
+        -1,
         0,
+        1,
         2,
+        3,
         4,
+        5,
         6,
-        8
+        7,
+        8,
+        9,
+        10
       ],
       "unit": "standard deviations",
-      "source": "numerical setting: disc factors of the grid search for the models solved on the grid with no free gravity parameter"
+      "source": "numerical setting: grid of disc factors, every standard deviation over the full range, for the models solved on the grid with no free gravity parameter"
     },
     "disc_grid_fine": {
       "value": [
@@ -607,7 +619,12 @@
         1.0
       ],
       "unit": "standard deviations",
-      "source": "numerical setting: refinement around the best coarse point"
+      "source": "numerical setting: stencil of the iterative refinement around a grid point"
+    },
+    "disc_grid_refine_starts": {
+      "value": 3,
+      "unit": "",
+      "source": "numerical setting: number of best grid points from which the refinement starts"
     }
   },
   "models": {

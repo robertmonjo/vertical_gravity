@@ -254,11 +254,16 @@ def fit_algebraic(task):
 
 def fit_grid_search(task):
     """QUMOND and refracted gravity with the DiskMass parameters: no free gravity parameter;
-    the disc factors are searched on a grid of prior widths, refined around the best point
-    of each radial variant."""
+    the disc factors are searched on a grid over their full range (likelihood.disc_grid_coarse,
+    in prior widths) and, for each radial variant, refined from each of its best grid points
+    (likelihood.disc_grid_refine_starts) until the refined point no longer moves, always
+    within likelihood.disc_factor_bound_sigmas. Each variant chooses only among the grid and
+    the points of its own refinements, so that its result does not depend on the other
+    variants (the solutions are cached and shared)."""
     config, model = task
     c_sun = STATE["prior"][config][2]
     cache = {}
+    bound = value("likelihood.disc_factor_bound_sigmas")
 
     def evaluate(i, j):
         if (i, j) not in cache:
@@ -270,20 +275,31 @@ def fit_grid_search(task):
         m2, chi2 = score(config, v, vc, phi)
         return m2 + prior_term(zt, zk, c_sun), chi2
 
-    coarse = value("likelihood.disc_grid_coarse")
-    for i in coarse:
-        for j in coarse:
-            evaluate(i, j)
-    for v in RADIAL_VARIANTS:
-        ib, jb = min(cache, key=lambda key: total(cache[key], v)[0])
-        for di in value("likelihood.disc_grid_fine"):
-            for dj in value("likelihood.disc_grid_fine"):
-                evaluate(ib + di, jb + dj)
+    coarse = [(i, j) for i in value("likelihood.disc_grid_coarse") for j in value("likelihood.disc_grid_coarse")]
+    for key in coarse:
+        evaluate(*key)
+    fine = value("likelihood.disc_grid_fine")
     rows = []
     params = {} if model in QUMOND else dict(value("models.refracted_dms"))
+    n_starts = int(value("likelihood.disc_grid_refine_starts"))
     for v in RADIAL_VARIANTS:
-        key = min(cache, key=lambda k: total(cache[k], v)[0])
-        (t, chi2), (zt, zk) = total(cache[key], v), cache[key][:2]
+        visited = set(coarse)
+        for start in sorted(coarse, key=lambda key: total(cache[key], v)[0])[:n_starts]:
+            point, path = start, {start}
+            while True:
+                for di in fine:
+                    for dj in fine:
+                        key = (point[0] + di, point[1] + dj)
+                        if abs(key[0]) <= bound and abs(key[1]) <= bound:
+                            evaluate(*key)
+                            path.add(key)
+                new = min(path, key=lambda key: total(cache[key], v)[0])
+                if new == point:
+                    break
+                point = new
+            visited |= path
+        best = min(visited, key=lambda key: total(cache[key], v)[0])
+        (t, chi2), (zt, zk) = total(cache[best], v), cache[best][:2]
         rows.append(row(v, config, model, t, chi2, zt, zk, params))
     return rows
 
