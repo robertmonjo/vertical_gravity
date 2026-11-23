@@ -150,8 +150,10 @@ def table_ensembles(variant: str) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variant", default="all")
-    parser.add_argument("--rows-dir", default=None, help="also write <dir>/bic_reconstruction_rows.tex and "
-                                                         "<dir>/bic_mc100_rows.tex, read by the manuscript")
+    parser.add_argument("--rows-dir", default=None,
+                        help="also write the rows read by the manuscript: <dir>/bic_reconstruction_rows.tex and "
+                             "<dir>/bic_mc100_rows.tex for the main radial vector (Table 2, Table C1), "
+                             "<dir>/bic_reconstruction_rows_<variant>.tex for another (sensitivity tables)")
     args = parser.parse_args()
     rows_a = table_reconstructions(args.variant)
     print()
@@ -159,8 +161,11 @@ def main() -> None:
     if args.rows_dir:
         d = Path(args.rows_dir)
         d.mkdir(parents=True, exist_ok=True)
-        (d / "bic_reconstruction_rows.tex").write_text("\n".join(rows_a) + "\n", encoding="utf-8")
-        (d / "bic_mc100_rows.tex").write_text("\n".join(rows_b) + "\n", encoding="utf-8")
+        if args.variant == "all":
+            (d / "bic_reconstruction_rows.tex").write_text("\n".join(rows_a) + "\n", encoding="utf-8")
+            (d / "bic_mc100_rows.tex").write_text("\n".join(rows_b) + "\n", encoding="utf-8")
+        else:
+            (d / f"bic_reconstruction_rows_{args.variant}.tex").write_text("\n".join(rows_a) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

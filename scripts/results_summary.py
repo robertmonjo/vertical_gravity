@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 from vgrav.marginal import delta_marginal_bootstrap  # noqa: E402
 from vgrav.observations import RADIAL_VARIANTS  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
-from vgrav.registry import RECONSTRUCTIONS, TABLE_ENSEMBLES, TABLE_RECONSTRUCTIONS  # noqa: E402
-from vgrav.results import ENSEMBLES, ensemble_bic, reconstruction_fits  # noqa: E402
+from vgrav.registry import RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
+from vgrav.results import ENSEMBLES, ensemble_bic, ensemble_models, reconstruction_fits  # noqa: E402
 
 LABELS = [lab for _, lab in RECONSTRUCTIONS.values()]
 SOLVED_FIXED = ("qumond_simple", "qumond_standard", "qumond_mls", "veg_verlinde", "veg_verlinde_free",
@@ -61,16 +61,17 @@ def reconstructions(variant: str) -> None:
 def ensembles(variant: str) -> None:
     print(f"\n== ensembles, variant {variant}")
     for n in ENSEMBLES:
-        bic = ensemble_bic(variant, n, TABLE_ENSEMBLES)
-        stack = np.vstack([bic[m] for m in TABLE_ENSEMBLES])
+        models = [m for m in TABLE_RECONSTRUCTIONS if m in ensemble_models(variant, n)]   # with reg_free if fitted
+        bic = ensemble_bic(variant, n, models)
+        stack = np.vstack([bic[m] for m in models])
         low, arg = stack.min(axis=0), np.argmin(stack, axis=0)
         marg = delta_marginal_bootstrap(bic)
-        wins = {m: int(np.sum(arg == TABLE_ENSEMBLES.index(m))) for m in TABLE_ENSEMBLES}
-        med = {m: float(np.median(bic[m] - low)) for m in TABLE_ENSEMBLES}
+        wins = {m: int(np.sum(arg == models.index(m))) for m in models}
+        med = {m: float(np.median(bic[m] - low)) for m in models}
         hmg = wins["hmg_s"] + wins["hmg_s_vertical_rh"]
         print(f"  ensemble {n}: wins " + ", ".join(f"{m} {w}" for m, w in wins.items() if w)
-              + f"; two HMG models {hmg}")
-        print("    median Delta BIC: " + ", ".join(f"{m} {med[m]:.1f}" for m in TABLE_ENSEMBLES))
+              + f"; two HMG models {hmg}" + ("" if "reg_free" in models else "; reg_free not fitted"))
+        print("    median Delta BIC: " + ", ".join(f"{m} {med[m]:.1f}" for m in models))
         print("    Delta BIC marg [bootstrap p16, p84]: "
               + ", ".join(f"{m} {d:.1f} [{lo:.1f}, {hi:.1f}]" for m, (d, lo, hi) in marg.items()))
         print(f"    lowest median among {', '.join(SOLVED_FIXED)}: {min(med[m] for m in SOLVED_FIXED):.1f}")

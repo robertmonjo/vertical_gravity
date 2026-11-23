@@ -18,6 +18,9 @@ python scripts/fit_reconstructions.py --workers "$WORKERS" > outputs/reconstruct
 python scripts/fit_ensembles.py --workers "$WORKERS" > outputs/ensembles/run.log 2>&1
 python scripts/fit_ensembles.py --workers "$WORKERS" --ensembles 1,LW,B2,MM,4 --models reg_free --variants all > outputs/ensembles/run_reg_free.log 2>&1
 python scripts/bic_tables.py --rows-dir tables > tables/bic_tables.tex
+for v in bird_jeans fig2_all; do
+  python scripts/bic_tables.py --variant $v --rows-dir tables > tables/bic_tables_$v.tex
+done
 python scripts/marginal_bic.py > outputs/marginal_bic.txt
 python scripts/results_summary.py > outputs/results_summary.txt
 python scripts/fig1.py
