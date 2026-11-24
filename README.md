@@ -51,7 +51,7 @@ The rotation-curve vector contains the points of `data/fig2_observational_catalo
 | `bird_jeans` | 168 | all model-independent points and the 16 Jeans profile points of Bird et al. (2022), 6 to 73 kpc |
 | `fig2_all` | 217 | all model-independent points and the 65 large-radius constraints shown in Fig. 2, up to 300 kpc |
 
-The large-radius constraints of `fig2_all` (catalogue kinds `wang2020_compilation_not_fit`, `bird2022_digitized_fig6` and `enclosed_mass`) are the compilation of Wang et al. (2020), the Jeans and tracer-mass-estimator profiles of Bird et al. (2022) and the enclosed masses of Watkins et al. (2019) and Deason et al. (2021), converted to circular speeds. The remaining rows of the catalogue (the masses within 200 kpc of Bird et al. 2022, and the original curve of Eilers et al. 2019, replaced by its rescaled version) are not used.
+The large-radius constraints of `fig2_all` (catalogue kinds `wang2020_compilation_not_fit`, `bird2022_digitized_fig6` and `enclosed_mass`) are the compilation of Wang et al. (2020), the Jeans and tracer-mass-estimator profiles of Bird et al. (2022) and the enclosed masses of Watkins et al. (2019) and Deason et al. (2021), converted to circular speeds. The remaining rows of the catalogue (the masses within 200 kpc of Bird et al. 2022, and the curve of Eilers et al. 2019 as published, replaced by its rescaled version) are not used.
 
 ### Likelihood
 

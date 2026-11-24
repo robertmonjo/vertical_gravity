@@ -306,7 +306,7 @@ def fit_grid_search(task):
     """QUMOND and refracted gravity with the DiskMass parameters: no free gravity parameter;
     the disc factors are searched on a grid over their full range (likelihood.disc_grid_coarse,
     in prior widths) and, for each radial variant, refined from each of its best grid points
-    (likelihood.disc_grid_refine_starts) until the refined point no longer moves, always
+    (likelihood.disc_grid_refine_starts) until the refined point stays where it is, always
     within likelihood.disc_factor_bound_sigmas. Each variant chooses only among the grid and
     the points of its own refinements, so that its result does not depend on the other
     variants (the solutions are cached and shared)."""
