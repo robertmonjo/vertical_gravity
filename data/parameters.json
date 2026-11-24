@@ -725,10 +725,13 @@
       "unit": "",
       "source": "analysis choice: range of the vicinity scale s"
     },
-    "hmg_rc_min": {
-      "value": 2.0,
+    "hmg_ell_bounds": {
+      "value": [
+        0.03,
+        100.0
+      ],
       "unit": "kpc",
-      "source": "paper, App. B, Hyperconical modified gravity: inner limit of the clipped radius r_c(r) of sr_h- and s/r_h-HMG; it is also the lower limit of r_h, whose upper limit is the largest radius of the data that the model uses (beyond it r_c = r and r_h has no effect)"
+      "source": "analysis choice: range of the radius ell of the sphere centred on each point whose mean baryonic density enters the vertical vicinity ratio of s/ell-HMG (paper, App. B, Hyperconical modified gravity)"
     },
     "refracted_mcmc_start": {
       "value": {
@@ -884,6 +887,13 @@
       },
       "unit": "",
       "source": "numerical setting: Nelder-Mead for refracted gravity with free parameters, whose every evaluation solves the field equation on two grids"
+    },
+    "hmg_ell_start_grid": {
+      "value": {
+        "step_dex": 0.1
+      },
+      "unit": "dex",
+      "source": "numerical setting: s/ell-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 ell) with this step over models.hmg_s_bounds and models.hmg_ell_bounds"
     }
   },
   "quadrature": {
@@ -911,6 +921,15 @@
       },
       "unit": "points, -",
       "source": "potential of the spherical QUMOND field of the enclosed mass on the grid boundary, integrated on logarithmic radii up to margin x the largest radius of the grid"
+    },
+    "hmg_ell_vicinity": {
+      "value": {
+        "ell_nodes": 36,
+        "vertical_nodes": 81,
+        "cell_floor": 1e-08
+      },
+      "unit": "nodes, nodes, -",
+      "source": "mean baryonic density within spheres of radius ell, tabulated at ell_nodes radii evenly spaced in log10 ell over models.hmg_ell_bounds and interpolated linearly in log10 ell and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/ell-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
     }
   }
 }

@@ -23,7 +23,7 @@ CATALOG = DATA_DIR / "fig2_observational_catalog.csv"
 WANG_DATASET = "Wang2026_rotation_curve"
 EILERS_DATASET = "Eilers2019_McGaugh2019_adjusted"
 RADIAL_VARIANTS = ("all", "no_eilers", "no_wang", "overlap_correlated", "wang_only", "bird_jeans", "fig2_all")
-# outer-halo constraints drawn in Fig. 2 and absent from the 152 model-independent points:
+# large-radius constraints drawn in Fig. 2 and absent from the 152 model-independent points:
 # the Wang et al. (2020) compilation, the profiles of Bird et al. (2022) digitised from
 # their Fig. 6 (Jeans and tracer-mass estimator) and the enclosed masses of Watkins et al.
 # (2019) and Deason et al. (2021), as circular speeds
@@ -90,7 +90,7 @@ def radial_variant_arrays(variant: str = "all") -> tuple[np.ndarray, np.ndarray,
                         sqrt(2) over their common radii (two fully correlated measurements)
     wang_only           the 34 points of Wang et al. (2026)
     bird_jeans          the 152 points and the 16 Jeans profile points of Bird et al. (2022)
-    fig2_all            the 152 points and the 65 outer-halo constraints of Fig. 2 (TRACER_KINDS)
+    fig2_all            the 152 points and the 65 large-radius constraints of Fig. 2 (TRACER_KINDS)
 
     Uncertainties have the floor observations.sigma_v_floor; points outside the Wang
     curve receive the Wang systematic fraction at their radius in quadrature (the Wang

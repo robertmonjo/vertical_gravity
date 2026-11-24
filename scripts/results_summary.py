@@ -68,7 +68,7 @@ def ensembles(variant: str) -> None:
         marg = delta_marginal_bootstrap(bic)
         wins = {m: int(np.sum(arg == models.index(m))) for m in models}
         med = {m: float(np.median(bic[m] - low)) for m in models}
-        hmg = wins["hmg_s"] + wins["hmg_s_vertical_rh"]
+        hmg = wins["hmg_s"] + wins["hmg_s_vertical_ell"]
         print(f"  ensemble {n}: wins " + ", ".join(f"{m} {w}" for m, w in wins.items() if w)
               + f"; two HMG models {hmg}" + ("" if "reg_free" in models else "; reg_free not fitted"))
         print("    median Delta BIC: " + ", ".join(f"{m} {med[m]:.1f}" for m in models))

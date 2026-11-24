@@ -1,11 +1,10 @@
-"""Fig. 2: models fitted to the realisations of ensemble 4 (MI+LW+B2+MM) and s-HMG of ensemble 1 (MI).
+"""Fig. 2: models fitted to the realisations of ensemble 4 (MI+LW+B2+MM).
 
 Curves are the median and 16th-84th percentiles over the realisations
-(outputs/ensembles/all/ensemble{4,1}/model_<key>_*.csv); the shaded baryonic band is
+(outputs/ensembles/all/ensemble4/model_<key>_*.csv); the shaded baryonic band is
 the same interval of the realisations of ensemble 4 (outputs/baryons/ensemble4/). The
 legend gives Delta BIC with the BIC of each model marginalised over the realisations
-of ensemble 4 (vgrav.marginal); the s-HMG curve of ensemble 1 carries no value, since
-its BIC refers to other realisations.
+of ensemble 4 (vgrav.marginal).
 
 Usage
 -----
@@ -33,7 +32,7 @@ LABELS = {"baryonic": "Baryonic (Newtonian)", "qumond_standard": "QUMOND standar
           "qumond_mls": "QUMOND MLS", "veg_verlinde_free": r"VEG (Verlinde, free $a_0$)",
           "reg_dms": "ReG (DiskMass)", "fr_bounded": r"$f(\mathcal{R})$ ($\delta_{\rm sc}\leq 1/3$)",
           "stvg_universal": "STVG (universal)", "cdm_nfw": "CDM NFW", "cdm_einasto": "CDM Einasto",
-          "hmg_s_rh": r"$sr_{\rm h}$-HMG (This Work)", "hmg_s_vertical_rh": r"$s/r_{\rm h}$-HMG (This Work)"}
+          "hmg_s_vertical_ell": r"$s/\ell$-HMG (This Work)"}
 
 
 def main() -> None:
@@ -48,7 +47,7 @@ def main() -> None:
     out = ROOT / "figs" / "fig2_physical_models.png"
     out.parent.mkdir(exist_ok=True)
     ens = ROOT / "outputs" / "ensembles" / "all"
-    plot_fig2(models_dir=ens / "ensemble4", overlay_dir=ens / "ensemble1", baryons_dir=ROOT / "outputs" / "baryons" / "ensemble4",
+    plot_fig2(models_dir=ens / "ensemble4", baryons_dir=ROOT / "outputs" / "baryons" / "ensemble4",
               reconstructions=ROOT / "outputs" / "baryons" / "reconstructions.csv",
               observations=ROOT / "data" / "fig2_observational_data.csv", labels=LABELS, legend_values=values,
               output_path=out, dpi=args.dpi)

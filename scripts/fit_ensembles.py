@@ -9,6 +9,7 @@ For each realisation (outputs/baryons/ensemble<n>/, or outputs/baryons/<label>/ 
 ensemble of a single reconstruction):
   v_N      circular speed of the realisation drawn from the band (band.csv); used by the
            models built on the circular speed of the baryons (HMG, f(R), VEG, STVG);
+           the vertical field of s/ell-HMG uses rho and the gradient of its Poisson potential;
   rho      Imig-based density calibrated to v_N; used by QUMOND, STVG, refracted gravity
            and the mass of VEG;
   Phi_N    Newtonian potential of rho (mc100_baryonic_vertical.csv), and its circular speed
@@ -43,8 +44,9 @@ from vgrav._constants import G  # noqa: E402
 from vgrav.baryonic import build_mc100_draws, imig_calibrate_weights, imig_precompute, reconstruct_rho_from_weights  # noqa: E402
 from vgrav.fitting import interior_starts, minimise  # noqa: E402
 from vgrav.likelihood import minus_two_ln_l  # noqa: E402
-from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, hmg_rh_radial,  # noqa: E402
-                          hmg_rh_vertical, hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
+from vgrav import vicinity  # noqa: E402
+from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial,  # noqa: E402
+                          hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
@@ -55,11 +57,13 @@ from vgrav.solver import axisymmetric_operator, make_grid, monopole_boundary  # 
 BARYONS = ROOT / "outputs" / "baryons"
 OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
-FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s", "hmg_s_rh", "hmg_s_vertical_rh")
+FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s")
+# s/ell-HMG is fitted by vgrav.vicinity.fit (grid of starting points, then Nelder-Mead)
+VICINITY = ("hmg_s_vertical_ell",)
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
 # refracted gravity with free parameters solves its field equation at every step of the
 # minimisation and is fitted only on request (--models reg_free)
-DEFAULT_MODELS = FIXED + FITTED
+DEFAULT_MODELS = FIXED + FITTED + VICINITY
 OPTIONS = {method: value(f"optimisers.{method}") for method in ("L-BFGS-B", "Nelder-Mead")}
 STATE: dict = {}
 
@@ -94,7 +98,8 @@ def build_state(ensembles, n_draws):
     vertical = vertical_arrays()
     radial = {v: radial_variant_arrays(v) for v in RADIAL_VARIANTS}
     r_max = {"radial": float(radial["all"][0].max()), "vertical": float(np.hypot(vertical[0], vertical[1]).max())}
-    STATE.update(grid=grid, precomp=imig_precompute(grid), vertical=vertical, radial=radial, r_max=r_max)
+    STATE.update(grid=grid, precomp=imig_precompute(grid), vertical=vertical, radial=radial, r_max=r_max,
+                 vicinity_nodes=vicinity.fine_nodes(vertical[0], vertical[1]))
     STATE["ensembles"] = {n: load_ensemble(n, n_draws) for n in ensembles}
 
 
@@ -140,16 +145,36 @@ def predict(model, ens, i, p):
             mass = lambda x: einasto_mass(x, rho_s, rs, al)  # noqa: E731
         vc_h, phi_h = spherical_vc_and_phi(r, rv, zv, mass)
         return np.sqrt(np.maximum(vc_p ** 2 + vc_h ** 2, 0.0)), phi_n + phi_h
-    v2_rad = v_n ** 2
-    v2_vert = np.interp(rv, r, vc_p) ** 2
-    v2_fn = lambda x: np.interp(x, r, v2_rad, left=v2_rad[0], right=v2_rad[-1])  # noqa: E731
-    s = params["s"]
     if model == "hmg_s":
-        return hmg_radial(v2_rad, r, s), hmg_vertical(rv, zv, v2_vert, phi_n, s)
-    vertical = hmg_rh_vertical(rv, zv, v2_vert, phi_n, v2_fn, s, params["r_h"])
-    if model == "hmg_s_vertical_rh":
-        return hmg_radial(v2_rad, r, s), vertical
-    return hmg_rh_radial(v2_rad, r, v2_fn, s, params["r_h"]), vertical
+        s = params["s"]
+        return hmg_radial(v_n ** 2, r, s), hmg_vertical(rv, zv, np.interp(rv, r, vc_p) ** 2, phi_n, s)
+    raise ValueError(f"no prediction for {model!r}")
+
+
+def vicinity_state(ens, i):
+    """Vertical nodes, Newtonian spatial speed v^2 = r |grad Phi_N| at them and ln of the sphere
+    means of the density of realisation i (vgrav.vicinity)."""
+    grid = STATE["grid"]
+    if "poisson" not in STATE:
+        STATE["poisson"] = axisymmetric_operator(grid)
+    nodes = STATE["vicinity_nodes"]
+    _, fr, fz = nodes
+    rho = realisation_rho(ens, i)
+    g_r, g_z = vicinity.newtonian_field(grid, rho, STATE["poisson"], fr, fz)
+    radius = np.hypot(fr, fz)
+    v2 = np.maximum(radius * np.hypot(g_r, g_z), 1e-12)
+    table = np.log(np.maximum(vicinity.sphere_means(grid, [rho], fr, fz)[0], 1e-30))
+    return nodes, radius, v2, table
+
+
+def predict_vicinity(ens, i, vstate, p):
+    """s/ell-HMG for p = (log10 s, log10 ell)."""
+    nodes, radius, v2, table = vstate
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    s = 10.0 ** p[0]
+    x = vicinity.x_vicinity(v2, radius, vicinity.density_at(table, p[1]), s)
+    return (hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s),
+            vicinity.vertical_potential(ens["phi_n"][i], x, nodes, rv, zv))
 
 
 def realisation_rho(ens, i):
@@ -217,6 +242,7 @@ def fit_draw(task):
     ens = STATE["ensembles"][n]
     models = STATE["models"]
     fixed, m_enc = fixed_predictions(ens, i, models)
+    vstate = vicinity_state(ens, i) if "hmg_s_vertical_ell" in models else None
     ens.setdefault("m_enc", {})[i] = m_enc
     results = {v: {} for v in STATE["variants"]}
     curves = {key: pred for key, pred in fixed.items()}
@@ -247,6 +273,17 @@ def fit_draw(task):
             results[variant][model] = m2(pred) + (to_params(x),)
             if variant == "all":
                 curves[model] = pred
+        if "hmg_s_vertical_ell" in models:
+            def objective(p):
+                with np.errstate(all="ignore"):
+                    t = m2(predict_vicinity(ens, i, vstate, p))[0]
+                return t if np.isfinite(t) else 1e12
+
+            x, _ = vicinity.fit(objective)
+            pred = predict_vicinity(ens, i, vstate, x)
+            results[variant]["hmg_s_vertical_ell"] = m2(pred) + (vicinity.to_params(x),)
+            if variant == "all":
+                curves["hmg_s_vertical_ell"] = pred
     return n, i, results, curves
 
 
@@ -263,7 +300,7 @@ def write_fits(n, results):
         if (out / "fits.csv").exists():
             with open(out / "fits.csv", newline="", encoding="utf-8") as fh:
                 rows = {(int(r["draw"]), r["model"]): [r[h] for h in header] for r in csv.DictReader(fh)
-                        if r["model"] not in STATE["models"]}
+                        if r["model"] not in STATE["models"] and r["model"] in MODELS}
         for i in results:
             for model, (m2lnl, chi2, params) in results[i][variant].items():
                 k = MODELS[model]["k"]

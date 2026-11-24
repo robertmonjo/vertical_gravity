@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 
+from vgrav import vicinity
 from vgrav.parameters import a0_verlinde, value
 
 MODELS: dict[str, dict] = {
@@ -24,15 +25,14 @@ MODELS: dict[str, dict] = {
     "cdm_nfw":           {"label": "CDM-NFW", "k": 2},
     "cdm_einasto":       {"label": "CDM-Einasto", "k": 3},
     "hmg_s":             {"label": r"$s\text{-}$HMG (This Work)", "k": 1},
-    "hmg_s_rh":          {"label": r"$sr_\text{h}\text{-}$HMG (This Work)", "k": 2},
-    "hmg_s_vertical_rh": {"label": r"$s/r_\text{h}\text{-}$HMG (This Work)", "k": 2},
+    "hmg_s_vertical_ell": {"label": r"$s/\ell\text{-}$HMG (This Work)", "k": 2},
 }
 
 # rows of the two BIC tables of the paper, in order (STVG free and the unbounded f(R)-like
 # prescription are discussed in the text)
 TABLE_RECONSTRUCTIONS = ["baryonic", "qumond_simple", "qumond_standard", "qumond_mls", "veg_verlinde",
                          "veg_verlinde_free", "fr_bounded", "reg_dms", "reg_free", "stvg_universal", "cdm_nfw",
-                         "cdm_einasto", "hmg_s", "hmg_s_rh", "hmg_s_vertical_rh"]
+                         "cdm_einasto", "hmg_s", "hmg_s_vertical_ell"]
 TABLE_ENSEMBLES = [m for m in TABLE_RECONSTRUCTIONS if m != "reg_free"]
 
 RECONSTRUCTIONS = {"mcgaugh_imig": ("McGaugh2018_Imig2025", "MI"), "lian_wang": ("Wang2026_Lian2022", "LW"),
@@ -42,11 +42,8 @@ RECONSTRUCTIONS = {"mcgaugh_imig": ("McGaugh2018_Imig2025", "MI"), "lian_wang": 
 def gravity_space(model: str, r_data_max: dict | None = None):
     """(bounds in the fitted coordinates, function to the named parameters).
 
-    r_h ranges from the inner limit of r_c to the largest radius of the data that the model
-    clips (r_data_max["radial"] for sr_h-HMG, whose radial and vertical fields are clipped;
-    r_data_max["vertical"], the largest r of the vertical points, for s/r_h-HMG): beyond it
-    r_c = r at every data point and the prediction does not depend on r_h. HMG models are
-    fitted with Nelder-Mead (FITTING_METHOD), since r_c is not differentiable in r_h.
+    s-HMG is fitted with Nelder-Mead (FITTING_METHOD); s/ell-HMG, whose every evaluation
+    integrates the vertical field on fine nodes, by vgrav.vicinity.fit in (log10 s, log10 ell).
     """
     ln = math.log
     s_lo, s_hi = (ln(x) for x in value("models.hmg_s_bounds"))
@@ -67,11 +64,9 @@ def gravity_space(model: str, r_data_max: dict | None = None):
                 lambda p: {"log10_rho_sun_GeV": p[0], "log10_r_s": p[1], "alpha": p[2]})
     if model == "hmg_s":
         return [(s_lo, s_hi)], lambda p: {"s": math.exp(p[0])}
-    if model in ("hmg_s_rh", "hmg_s_vertical_rh"):
-        r_hi = max(r_data_max["radial"], r_data_max["vertical"]) if model == "hmg_s_rh" else r_data_max["vertical"]
-        return ([(s_lo, s_hi), (ln(value("models.hmg_rc_min")), ln(r_hi))],
-                lambda p: {"s": math.exp(p[0]), "r_h": math.exp(p[1])})
+    if model == "hmg_s_vertical_ell":
+        return vicinity.bounds(), vicinity.to_params
     raise ValueError(f"no free gravity parameters for {model!r}")
 
 
-FITTING_METHOD = {"hmg_s": "Nelder-Mead", "hmg_s_rh": "Nelder-Mead", "hmg_s_vertical_rh": "Nelder-Mead"}
+FITTING_METHOD = {"hmg_s": "Nelder-Mead"}

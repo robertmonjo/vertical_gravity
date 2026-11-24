@@ -29,16 +29,13 @@ MODEL_COLORS: dict[str, str] = {
     "stvg_universal":    "#e03028",
     "cdm_nfw":           "#e09c28",
     "cdm_einasto":       "#b8e028",
-    "hmg_s_rh":          "#4de028",
-    "hmg_s_vertical_rh": "#0b7a3e",
+    "hmg_s_vertical_ell": "#0b7a3e",
 }
 MODEL_WIDTH_RANGE = (1.0, 3.3)
 # colour, line style and width of each model in Fig. 2
 MODEL_STYLES: dict[str, tuple[str, str, float]] = {"baryonic": ("#6baed6", "--", 1.5)} | {
     key: (color, "-", float(width))
     for (key, color), width in zip(MODEL_COLORS.items(), np.linspace(*MODEL_WIDTH_RANGE, len(MODEL_COLORS)))}
-# s-HMG of another ensemble, drawn as a thin line
-OVERLAY_COLOR = "#1a7a10"
 
 RECONSTRUCTION_STYLES: dict[str, tuple[str, str]] = {
     "McGaugh2018_Imig2025": ("#d62728", "McGaugh/Imig"),
@@ -150,13 +147,12 @@ def plot_fig1(grid, rho: np.ndarray, output_path: Path, dpi: int = 260) -> plt.F
 
 # ── Fig. 2 ────────────────────────────────────────────────────────────────────
 
-def plot_fig2(models_dir: Path, overlay_dir: Path, baryons_dir: Path, reconstructions: Path, observations: Path,
+def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observations: Path,
               labels: dict[str, str], legend_values: dict[str, float], output_path: Path, dpi: int = 220,
               legend_symbol: str = r"\Delta{\rm BIC}_{\rm marg}") -> plt.Figure:
     """Fig. 2: rotation curve (top) and vertical potential at the nine innermost radii (bottom).
 
     models_dir    model_<key>_{radial,vertical}.csv of one ensemble; every key of MODEL_STYLES is drawn
-    overlay_dir   the same files of another ensemble, from which s-HMG is overlaid
     baryons_dir   mc100_baryonic_{radial,vertical}.csv of the ensemble of models_dir
     labels, legend_values   legend label and value of each model
     """
@@ -166,7 +162,6 @@ def plot_fig2(models_dir: Path, overlay_dir: Path, baryons_dir: Path, reconstruc
     radial_obs, vertical_obs = _read_observations(observations)
     models = {k: (read_curves(models_dir / f"model_{k}_radial.csv"), read_curves(models_dir / f"model_{k}_vertical.csv"))
               for k in MODEL_STYLES}
-    overlay = (read_curves(overlay_dir / "model_hmg_s_radial.csv"), read_curves(overlay_dir / "model_hmg_s_vertical.csv"))
     r_bary, v_bary = read_curves(baryons_dir / "mc100_baryonic_radial.csv")
     zv_bary, phi_bary = read_curves(baryons_dir / "mc100_baryonic_vertical.csv")
     with open(reconstructions, newline="", encoding="utf-8") as fh:
@@ -199,12 +194,6 @@ def plot_fig2(models_dir: Path, overlay_dir: Path, baryons_dir: Path, reconstruc
                      label=labels[key] + suffix)
         if key != "baryonic":
             model_handles.append(h)
-    (r_o, c_o), _ = overlay
-    ax.fill_between(r_o, sm_model(np.percentile(c_o, 16, axis=1)), sm_model(np.percentile(c_o, 84, axis=1)),
-                    color=OVERLAY_COLOR, alpha=0.08, lw=0)
-    h, = ax.plot(r_o, sm_model(np.median(c_o, axis=1)), color=OVERLAY_COLOR, lw=1.6, alpha=0.92, zorder=4,
-                 label=r"$s$-HMG+Imig (This Work)")
-    model_handles.append(h)
 
     independent, dependent = [], []
     wang = sorted((r for r in radial_obs if r["dataset"] == "Wang2026_rotation_curve"), key=lambda r: r["R_kpc"])
@@ -277,9 +266,6 @@ def plot_fig2(models_dir: Path, overlay_dir: Path, baryons_dir: Path, reconstruc
             axp.fill_between(z_dense, dense(zv[m, 1], np.percentile(curves[m], 16, axis=1)),
                              dense(zv[m, 1], np.percentile(curves[m], 84, axis=1)), color=color, alpha=0.08, lw=0)
             axp.plot(z_dense, dense(zv[m, 1], np.median(curves[m], axis=1)), color=color, ls=ls, lw=lw, alpha=0.88)
-        zo_, co_ = overlay[1]
-        m = np.abs(zo_[:, 0] - R) < 0.05
-        axp.plot(z_dense, dense(zo_[m, 1], np.median(co_[m], axis=1)), color=OVERLAY_COLOR, lw=1.6, alpha=0.92)
         axp.set_title(rf"$R={R:.2f}$ kpc", pad=2, fontsize=11.5)
         axp.set_xlim(0, 1.12)
         axp.set_ylim(0, 1450)

@@ -12,8 +12,7 @@ difference Phi(R, z) - Phi(R, 0) at the points of the vertical data, from the ba
   VEG              apparent dark matter of Verlinde (2016, Eq. 7.40), added as a spherical halo
   CDM              NFW and Einasto haloes parametrised by the local dark-matter density
   HMG              s-HMG: radial and vertical fields of hmg_radial and hmg_vertical;
-                   sr_h-HMG: hmg_rh_radial and hmg_rh_vertical;
-                   s/r_h-HMG: hmg_radial and hmg_rh_vertical
+                   s/ell-HMG: hmg_radial and the vertical field of vgrav.vicinity
 
 Numbers that are not universal constants are read from data/parameters.json.
 """
@@ -101,56 +100,6 @@ def hmg_vertical(rv, zv, v2_n_vert, phi_n, s: float) -> np.ndarray:
     x_z = np.sqrt(2.0 * v2_space) / (epsilon_from_s(v2_space, r, s) * (r / t0()))
     extra_space = C_KMS / t0() * hmg_angular_q_from_x(x_z)
     return phi_n + integrate_delta_force(extra_space * zv / np.maximum(r, 1e-12), rv, zv)
-
-
-def _hmg_gamma0(q: np.ndarray) -> np.ndarray:
-    """gamma/cos(gamma) with gamma = arcsin(sqrt(3/4 + q/4))."""
-    q = np.clip(np.asarray(q, dtype=float), 0.0, 1.0 - 1e-9)
-    phi = np.arcsin(np.sqrt(np.clip(0.75 + 0.25 * q, 0.0, 1.0)))
-    return phi / np.maximum(np.cos(phi), 1e-12)
-
-
-def _hmg_eps_sq(v2_n_at_rsc: np.ndarray, rsc: np.ndarray) -> np.ndarray:
-    rsc = np.maximum(np.asarray(rsc, dtype=float), 1e-9)
-    return 1.0 / 6.0 + 2.0 * np.asarray(v2_n_at_rsc, dtype=float) * t0() ** 2 / rsc ** 2
-
-
-def _clipped_radius(r: np.ndarray, r_h: float) -> np.ndarray:
-    """r_c(r): r clipped to [hmg_rc_min, r_h]."""
-    return np.clip(r, value("models.hmg_rc_min"), float(r_h))
-
-
-def hmg_rh_radial(v2_n_rad, radius, v2_n_func: Callable, s: float, r_h: float) -> np.ndarray:
-    """sr_h-HMG circular speed: g = sqrt(g_N^2 + 2 g_N (c/t0) / gamma0(q)), vicinity at s r_c(r)."""
-    radius = np.asarray(radius, dtype=float)
-    v2_n_rad = np.asarray(v2_n_rad, dtype=float)
-    rsc = s * _clipped_radius(radius, r_h)
-    eps_sq = _hmg_eps_sq(v2_n_func(rsc), rsc)
-    g_n = np.maximum(v2_n_rad / np.maximum(radius, 1e-9), 1e-12)
-    ve2 = 2.0 * v2_n_rad
-    vh2 = (radius / t0()) ** 2
-    q = np.abs(ve2 - vh2 * eps_sq) / np.maximum(vh2 * eps_sq + ve2, 1e-12)
-    g_model = np.sqrt(np.maximum(g_n ** 2 + 2.0 * g_n * C_KMS / t0() / _hmg_gamma0(q), 0.0))
-    return np.sqrt(np.maximum(g_model * radius, 0.0))
-
-
-def hmg_rh_vertical(rv, zv, v2_n_vert, phi_n, v2_n_func: Callable, s: float, r_h: float) -> np.ndarray:
-    """Vertical potential of sr_h- and s/r_h-HMG: the extra field (g_model - g_N) z / r integrated over z."""
-    from vgrav.likelihood import vertical_force_from_phi
-
-    rv, zv = np.asarray(rv, dtype=float), np.asarray(zv, dtype=float)
-    r3d = np.sqrt(rv * rv + zv * zv)
-    rsc = s * _clipped_radius(r3d, r_h)
-    eps_sq = _hmg_eps_sq(v2_n_func(rsc), rsc)
-    k_z_n = vertical_force_from_phi(phi_n, rv, zv)
-    g_r_n = np.maximum(v2_n_vert / np.maximum(rv, 1e-9), 1e-12)
-    g_n_3d = np.sqrt(g_r_n ** 2 + k_z_n ** 2)
-    ve2 = 2.0 * g_n_3d * np.maximum(r3d, 1e-9)
-    vh2 = (r3d / t0()) ** 2
-    q = np.abs(ve2 - vh2 * eps_sq) / np.maximum(vh2 * eps_sq + ve2, 1e-12)
-    g_3d_model = np.sqrt(np.maximum(g_n_3d ** 2 + 2.0 * g_n_3d * C_KMS / t0() / _hmg_gamma0(q), 0.0))
-    delta_k = (g_3d_model - g_n_3d) * zv / np.maximum(r3d, 1e-12)
-    return phi_n + integrate_delta_force(delta_k, rv, zv)
 
 
 # ── f(R) gravity ──────────────────────────────────────────────────────────────

@@ -14,7 +14,9 @@ Sun. BIC = -2 ln L_max + k ln N, where k counts the gravity parameters and the t
 factors, and N the kinematic points plus the two local densities.
 
 Models solved on the grid with no free gravity parameter (QUMOND, refracted gravity with
-the DiskMass parameters) are fitted by a grid search over the disc factors; STVG uses
+the DiskMass parameters) are fitted by a grid search over the disc factors; s/ell-HMG by
+vgrav.vicinity.fit over the disc factors, log10 s and log10 ell, with the Newtonian field and
+the sphere means combined linearly from those of the three parts of the density; STVG uses
 kernels linear in the density (vgrav.models.stvg_grid_kernel), so that its fits cost
 only linear combinations; alpha and mu free: mu is profiled on a logarithmic grid.
 
@@ -44,8 +46,9 @@ from vgrav.baryonic import (calibrate_imig_draw, control_radii, disc_fractions, 
                             imig_precompute)
 from vgrav.fitting import interior_starts, minimise  # noqa: E402
 from vgrav.likelihood import minus_two_ln_l  # noqa: E402
-from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, hmg_rh_radial,  # noqa: E402
-                          hmg_rh_vertical, hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
+from vgrav import vicinity  # noqa: E402
+from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial,  # noqa: E402
+                          hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, r_sun, value  # noqa: E402
@@ -105,7 +108,8 @@ def build_state(configs):
     radial = {v: radial_variant_arrays(v) for v in RADIAL_VARIANTS}
     r_max = {"radial": float(radial["all"][0].max()), "vertical": float(np.hypot(rv, zv).max())}
     STATE.update(vertical=(rv, zv, phi_obs, sig_phi, sig_z), radial=radial, r_max=r_max,
-                 grid=grid, bases=bases, prior=prior, spherical=spherical)
+                 grid=grid, bases=bases, prior=prior, spherical=spherical, vicinity_nodes=vicinity.fine_nodes(rv, zv))
+    STATE["vicinity_parts"] = {c: vicinity_parts(c) for c in configs}
     print(f"State built in {time.time() - t0:.0f} s; c_sun "
           + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs), flush=True)
 
@@ -182,14 +186,60 @@ def predict(model, config, theta, zt, zk):
         rho_s, rs, al = einasto_density_from_local(params["log10_rho_sun_GeV"], params["log10_r_s"], params["alpha"])
         vc_h, phi_h = spherical_vc_and_phi(r_line, rv, zv, lambda r: einasto_mass(r, rho_s, rs, al))
         return np.sqrt(v2_rad + vc_h ** 2), phi_sc + phi_h
-    s = params["s"]
-    v2_fn = lambda r: np.interp(r, r_line, v2_rad, left=v2_rad[0], right=v2_rad[-1])  # noqa: E731
     if model == "hmg_s":
+        s = params["s"]
         return hmg_radial(v2_rad, r_line, s), hmg_vertical(rv, zv, v2_vert, phi_sc, s)
-    vertical = hmg_rh_vertical(rv, zv, v2_vert, phi_sc, v2_fn, s, params["r_h"])
-    if model == "hmg_s_vertical_rh":
-        return hmg_radial(v2_rad, r_line, s), vertical
-    return hmg_rh_radial(v2_rad, r_line, v2_fn, s, params["r_h"]), vertical
+    raise ValueError(f"no prediction for {model!r}")
+
+
+# ── s/ell-HMG ─────────────────────────────────────────────────────────────────
+
+def vicinity_parts(config):
+    """rho = rho_0 + z_thin rho_thin + z_thick rho_thick (vgrav.baryonic.disc_scale): Newtonian field at
+    the vertical nodes and sphere means of the three parts."""
+    grid = STATE["grid"]
+    rho3d = STATE["bases"][config]["rho_3d"]
+    f_thin, f_thick = disc_fractions(grid.R)
+    parts = [(1.0 - f_thin - f_thick)[:, None] * rho3d, f_thin[:, None] * rho3d, f_thick[:, None] * rho3d]
+    _, fr, fz = STATE["vicinity_nodes"]
+    poisson = axisymmetric_operator(grid)
+    field = [vicinity.newtonian_field(grid, part, poisson, fr, fz) for part in parts]
+    return dict(g_r=np.array([a for a, _ in field]), g_z=np.array([b for _, b in field]),
+                means=vicinity.sphere_means(grid, parts, fr, fz))
+
+
+def predict_vicinity(config, p):
+    """s/ell-HMG for p = (z_thin, z_thick, log10 s, log10 ell)."""
+    parts = STATE["vicinity_parts"][config]
+    nodes = STATE["vicinity_nodes"]
+    _, fr, fz = nodes
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    r_line, v2_rad, _, phi_sc = scaled_inputs(config, p[0], p[1])
+    w = np.array([1.0, p[0], p[1]])
+    radius = np.hypot(fr, fz)
+    v2 = np.maximum(radius * np.hypot(w @ parts["g_r"], w @ parts["g_z"]), 1e-12)
+    table = np.log(np.maximum(np.tensordot(w, parts["means"], axes=1), 1e-30))
+    s = 10.0 ** p[2]
+    x = vicinity.x_vicinity(v2, radius, vicinity.density_at(table, p[3]), s)
+    return hmg_radial(v2_rad, r_line, s), vicinity.vertical_potential(phi_sc, x, nodes, rv, zv)
+
+
+def fit_vicinity(task):
+    """s/ell-HMG with the disc factors free: vgrav.vicinity.fit from each disc start."""
+    config, variant = task
+    c_sun = STATE["prior"][config][2]
+
+    def objective(p):
+        with np.errstate(all="ignore"):
+            vc, phi = predict_vicinity(config, p)
+            t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
+        return t if np.isfinite(t) else 1e12
+
+    x, _ = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config))
+    vc, phi = predict_vicinity(config, x)
+    m2, chi2 = score(config, variant, vc, phi)
+    return [row(variant, config, "hmg_s_vertical_ell", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
+                vicinity.to_params(x))]
 
 
 def scaled_density(config, zt, zk):
@@ -434,7 +484,7 @@ def run(pool_map, configs, models):
     """Fit the given models; rows of other models already in fits.csv are kept."""
     t0 = time.time()
     algebraic = [m for m in ("baryonic", "veg_verlinde", "veg_verlinde_free", "fr_bounded", "fr_unbounded", "cdm_nfw",
-                             "cdm_einasto", "hmg_s", "hmg_s_rh", "hmg_s_vertical_rh") if m in models]
+                             "cdm_einasto", "hmg_s") if m in models]
     rows = []
     for out in pool_map(fit_algebraic, [(c, m) for c in configs for m in algebraic]):
         rows += out
@@ -449,6 +499,11 @@ def run(pool_map, configs, models):
             for v in RADIAL_VARIANTS:
                 rows += [r for r in fit_stvg(c, v, kernels) if r["model"] in models]
         print(f"  [{time.time() - t0:7.0f} s] STVG", flush=True)
+    if "hmg_s_vertical_ell" in models:
+        for out in pool_map(fit_vicinity, [(c, v) for c in configs for v in RADIAL_VARIANTS]):
+            rows += out
+            print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} hmg_s_vertical_ell {out[0]['variant']}",
+                  flush=True)
     if "reg_free" in models:
         for out in pool_map(fit_reg_free, [(c, v) for c in configs for v in RADIAL_VARIANTS]):
             rows += out
@@ -456,7 +511,8 @@ def run(pool_map, configs, models):
     labels = {RECONSTRUCTIONS[c][1] for c in configs}
     if OUT_CSV.exists() and set(models) != set(MODELS):
         with open(OUT_CSV, newline="", encoding="utf-8") as fh:
-            rows += [r for r in csv.DictReader(fh) if not (r["model"] in models and r["reconstruction"] in labels)]
+            rows += [r for r in csv.DictReader(fh) if r["model"] in MODELS
+                     and not (r["model"] in models and r["reconstruction"] in labels)]
     order = {m: i for i, m in enumerate(MODELS)}
     rows.sort(key=lambda r: (RADIAL_VARIANTS.index(r["variant"]), r["reconstruction"], order[r["model"]]))
     write_rows(rows, header=True)

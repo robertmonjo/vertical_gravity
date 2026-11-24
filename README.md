@@ -49,9 +49,9 @@ The rotation-curve vector contains the points of `data/fig2_observational_catalo
 | `overlap_correlated` | 152 | Wang and Eilers uncertainties multiplied by sqrt(2) over their common radii |
 | `wang_only` | 34 | the Wang curve alone |
 | `bird_jeans` | 168 | all model-independent points and the 16 Jeans profile points of Bird et al. (2022), 6 to 73 kpc |
-| `fig2_all` | 217 | all model-independent points and the 65 outer-halo constraints shown in Fig. 2, up to 300 kpc |
+| `fig2_all` | 217 | all model-independent points and the 65 large-radius constraints shown in Fig. 2, up to 300 kpc |
 
-The outer-halo constraints of `fig2_all` (catalogue kinds `wang2020_compilation_not_fit`, `bird2022_digitized_fig6` and `enclosed_mass`) are the compilation of Wang et al. (2020), the Jeans and tracer-mass-estimator profiles of Bird et al. (2022) and the enclosed masses of Watkins et al. (2019) and Deason et al. (2021), converted to circular speeds. The remaining rows of the catalogue (the masses within 200 kpc of Bird et al. 2022, and the original curve of Eilers et al. 2019, replaced by its rescaled version) are not used.
+The large-radius constraints of `fig2_all` (catalogue kinds `wang2020_compilation_not_fit`, `bird2022_digitized_fig6` and `enclosed_mass`) are the compilation of Wang et al. (2020), the Jeans and tracer-mass-estimator profiles of Bird et al. (2022) and the enclosed masses of Watkins et al. (2019) and Deason et al. (2021), converted to circular speeds. The remaining rows of the catalogue (the masses within 200 kpc of Bird et al. 2022, and the original curve of Eilers et al. 2019, replaced by its rescaled version) are not used.
 
 ### Likelihood
 
@@ -89,10 +89,9 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 | `stvg_free` | the same with alpha and mu free; one fit per reconstruction | alpha, mu |
 | `cdm_nfw`, `cdm_einasto` | NFW and Einasto haloes parametrised by the local dark-matter density | 2, 3 |
 | `hmg_s` | s-HMG | s |
-| `hmg_s_rh` | sr_h-HMG: radial and vertical fields with the vicinity clipped at r_h | s, r_h |
-| `hmg_s_vertical_rh` | s/r_h-HMG: HMG radial field, vertical field clipped at r_h | s, r_h |
+| `hmg_s_vertical_ell` | s/ell-HMG: s-HMG rotation curve; vertical field with the mean baryonic density within a sphere of radius ell centred on each point (`vgrav/vicinity.py`) | s, ell |
 
-The equations are in Appendix B of the paper and in `vgrav/models.py`; labels and numbers of parameters are in `vgrav/registry.py`. Every fit starts from a grid of points at 1/4, 1/2 and 3/4 of the range of each parameter (`vgrav/fitting.py`); HMG models use Nelder–Mead, since their clipped radius is not differentiable in r_h, and the others L-BFGS-B.
+The equations are in Appendix B of the paper and in `vgrav/models.py`; labels and numbers of parameters are in `vgrav/registry.py`. Every fit starts from a grid of points at 1/4, 1/2 and 3/4 of the range of each parameter (`vgrav/fitting.py`); s-HMG uses Nelder–Mead and the others L-BFGS-B, except s/ell-HMG, which starts from the best point of a grid in (log10 s, log10 ell) and is refined with Nelder–Mead (`vgrav/vicinity.py`).
 
 ### Parameters
 
