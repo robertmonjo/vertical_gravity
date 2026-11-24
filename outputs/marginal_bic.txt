@@ -1,33 +1,31 @@
 % one fit per reconstruction, variant all: Delta BIC^marg over MI, LW, B2, MM (effective number of reconstructions)
-reg_free                   0.0   (1.00)
-hmg_s_vertical_rh          9.6   (1.00)
-hmg_s                     18.2   (1.00)
-cdm_nfw                   24.8   (1.00)
-hmg_s_rh                  26.4   (1.00)
-cdm_einasto               30.2   (1.01)
-qumond_mls                30.5   (1.00)
-qumond_simple             36.7   (1.00)
-stvg_universal            70.7   (1.00)
-veg_verlinde_free         79.4   (2.00)
-veg_verlinde              90.6   (1.00)
-qumond_standard          112.1   (1.00)
-reg_dms                  144.3   (1.00)
-fr_bounded               370.3   (1.00)
-baryonic                 759.8   (1.00)
+hmg_s_vertical_ell         0.0   (1.00)
+reg_free                  27.3   (1.00)
+hmg_s                     45.5   (1.00)
+cdm_nfw                   52.1   (1.00)
+cdm_einasto               57.5   (1.01)
+qumond_mls                57.8   (1.00)
+qumond_simple             64.0   (1.00)
+stvg_universal            98.0   (1.00)
+veg_verlinde_free        106.7   (2.00)
+veg_verlinde             117.9   (1.00)
+qumond_standard          139.3   (1.00)
+reg_dms                  171.6   (1.00)
+fr_bounded               397.6   (1.00)
+baryonic                 787.1   (1.00)
 
 % ensembles, variant all: Delta BIC^marg over the realisations of each ensemble
-model                 ensemble 1  ensemble 2  ensemble 3  ensemble 4
-hmg_s_vertical_rh            0.0         0.0         0.0         0.0
-hmg_s                        3.6         5.6        11.2         6.6
-cdm_nfw                     18.2        20.8        27.6        19.0
-cdm_einasto                 23.8        25.7        30.3        22.2
-hmg_s_rh                    20.7        18.5        36.5        24.4
-stvg_universal              35.0        23.7        36.9        45.4
-veg_verlinde               533.2        65.6        95.4        78.9
-qumond_mls                 166.3        97.9        52.4        79.4
-veg_verlinde_free           96.5        68.3       100.6        83.0
-qumond_simple              167.7        94.8        72.7       101.7
-qumond_standard            244.9       178.5       176.2       203.2
-fr_bounded                 324.4       280.5       307.4       324.8
-reg_dms                    320.3       298.9       342.5       355.5
-baryonic                   906.6       836.3       942.6       984.5
+model                 ensemble 1 ensemble LW ensemble B2 ensemble MM  ensemble 4
+hmg_s_vertical_ell           0.0       100.3         0.0         2.5         0.0
+hmg_s                       12.7       125.1        80.0        11.9        18.2
+cdm_nfw                     27.4        19.1       128.2         0.0        30.6
+cdm_einasto                 32.9         0.0        98.5         2.6        33.7
+stvg_universal              44.1      1606.2       336.2       197.4        56.9
+veg_verlinde               542.3        35.1       396.6       137.4        90.4
+qumond_mls                 175.4      1077.0        63.1       328.5        90.9
+veg_verlinde_free          105.6        34.7       288.4        52.8        94.5
+qumond_simple              176.8      1003.5        62.3       310.5       113.2
+qumond_standard            254.0      1777.0       449.3       498.7       214.8
+fr_bounded                 333.5      1782.5       590.5       503.3       336.4
+reg_dms                    329.5      2190.7       789.3       573.5       367.1
+baryonic                   915.8      3554.7      1693.4      1379.4       996.1
