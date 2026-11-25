@@ -29,7 +29,7 @@ from vgrav.registry import TABLE_ENSEMBLES  # noqa: E402
 from vgrav.results import ensemble_bic  # noqa: E402
 
 LABELS = {"baryonic": "Baryonic (Newtonian)", "qumond_standard": "QUMOND standard", "qumond_simple": "QUMOND simple",
-          "qumond_mls": "QUMOND MLS", "veg_verlinde_free": r"VEG (Verlinde, free $a_0$)",
+          "qumond_mls": "QUMOND MLS", "veg_verlinde_free": r"VEG (Verlinde, free $a_0^{\rm VEG}$)",
           "reg_dms": "ReG (DiskMass)", "fr_bounded": r"$f(\mathcal{R})$ ($\delta_{\rm sc}\leq 1/3$)",
           "stvg_universal": "STVG (universal)", "cdm_nfw": "CDM NFW", "cdm_einasto": "CDM Einasto",
           "hmg_s_vertical_ell": r"$s/\ell$-HMG (This Work)"}
