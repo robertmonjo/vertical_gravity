@@ -59,8 +59,8 @@ OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s")
 # s/ell-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
-# Nelder-Mead), refined with Nelder-Mead with the QUMOND-type closure of its spatial correction
-# (vgrav.vicinity.closure_potential), which defines the model, from that point and from the best
+# Nelder-Mead), refined with Nelder-Mead with the curl-free part of its spatial correction
+# (vgrav.vicinity.curl_free_potential), which defines the model, from that point and from the best
 # start of the other intervals of ell (vgrav.vicinity.refine)
 VICINITY = ("hmg_s_vertical_ell",)
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
@@ -194,15 +194,15 @@ def predict_vicinity(ens, i, vstate, p):
             vicinity.vertical_potential(ens["phi_n"][i], x, nodes, rv, zv))
 
 
-def predict_closure(ens, i, vstate, p):
-    """s/ell-HMG with the closure of its spatial correction, for p = (log10 s, log10 ell)."""
+def predict_curl_free(ens, i, vstate, p):
+    """s/ell-HMG with the curl-free part of its spatial correction, for p = (log10 s, log10 ell)."""
     grid = STATE["grid"]
     v2_grid, coarse = vstate[4], vstate[5]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
     rho_l = vicinity.density_on_grid(coarse, p[1], STATE["coarse_interp"], grid.shape)
-    psi = vicinity.closure_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
-    return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.closure_vertical(ens["phi_n"][i], psi, grid, rv, zv)
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.curl_free_vertical(ens["phi_n"][i], psi, grid, rv, zv)
 
 
 def realisation_rho(ens, i):
@@ -309,13 +309,13 @@ def fit_draw(task):
 
             x0, _, starts = vicinity.fit(objective, with_starts=True)
 
-            def objective_closure(p):
+            def objective_curl_free(p):
                 with np.errstate(all="ignore"):
-                    t = m2(predict_closure(ens, i, vstate, p))[0]
+                    t = m2(predict_curl_free(ens, i, vstate, p))[0]
                 return t if np.isfinite(t) else 1e12
 
-            x, _ = vicinity.refine(objective_closure, x0, starts)
-            pred = predict_closure(ens, i, vstate, x)
+            x, _ = vicinity.refine(objective_curl_free, x0, starts)
+            pred = predict_curl_free(ens, i, vstate, x)
             results[variant]["hmg_s_vertical_ell"] = m2(pred) + (vicinity.to_params(x),)
             if variant == "all":
                 curves["hmg_s_vertical_ell"] = pred

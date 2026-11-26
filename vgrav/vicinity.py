@@ -163,9 +163,9 @@ def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
 
 
 def refine(objective, x0, starts=(), extra_bounds=None):
-    """Nelder-Mead (optimisers.hmg_ell_closure) from x0 and from the point of starts with the lowest
+    """Nelder-Mead (optimisers.hmg_ell_curl_free) from x0 and from the point of starts with the lowest
     objective: (x, objective value) of the lower of the two minima."""
-    opts = value("optimisers.hmg_ell_closure")
+    opts = value("optimisers.hmg_ell_curl_free")
     full_bounds = list(extra_bounds or []) + bounds()
     candidates = [np.asarray(x0, dtype=float)]
     if len(starts):
@@ -188,7 +188,7 @@ def to_params(p) -> dict:
     return {"s": 10.0 ** p[-2], "ell": 10.0 ** p[-1]}
 
 
-# ── QUMOND-type closure of the spatial correction ─────────────────────────────
+# ── Curl-free part of the spatial correction (as in QUMOND) ─────────────────────────────
 # The spatial correction -a_s r_hat of s/ell-HMG depends on (R, z) and not only on r, so it is
 # not the gradient of a potential. Its curl-free part defines the vertical field:
 #     Phi_HMG = Phi_N + Psi,   nabla^2 Psi = div(a_s r_hat),
@@ -198,8 +198,8 @@ def to_params(p) -> dict:
 # a_s = a_s(r), dPsi/dr = a_s everywhere and Psi is the potential Psi_s of s-HMG.
 
 def coarse_grid():
-    """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_ell_closure)."""
-    c = value("quadrature.hmg_ell_closure")
+    """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_ell_curl_free)."""
+    c = value("quadrature.hmg_ell_curl_free")
     r_max = float(value("grid.cylindrical")["R_max"])
     z_max = float(value("grid.cylindrical")["z_max"])
     r_nodes = np.arange(0.0, r_max + 1e-9, c["R_step"])
@@ -269,7 +269,7 @@ def density_on_grid(table, log10_ell: float, interp, shape) -> np.ndarray:
     return (interp @ np.exp(log_t).ravel()).reshape(shape)
 
 
-def closure_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
+def curl_free_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
     """Psi on the grid: nabla^2 Psi = div(a_s r_hat), with Psi on the boundary equal to the potential
     of the spherical part of a_s r_hat."""
     from vgrav.solver import cylindrical_divergence
@@ -278,7 +278,7 @@ def closure_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
     inv = np.where(r > 0, 1.0 / np.maximum(r, 1e-12), 0.0)
     source = cylindrical_divergence(grid, a_s * rr * inv, a_s * zz * inv)
     weight = (2.0 * math.pi * rr * grid.dR * grid.dz).ravel()
-    edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_ell_closure")["shells"]) + 1)
+    edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_ell_curl_free")["shells"]) + 1)
     shell = np.clip(np.searchsorted(edges, r.ravel()) - 1, 0, len(edges) - 2)
     w_sum = np.bincount(shell, weights=weight, minlength=len(edges) - 1)
     a_mean = np.bincount(shell, weights=weight * a_s.ravel(), minlength=len(edges) - 1) / np.maximum(w_sum, 1e-300)
@@ -291,7 +291,7 @@ def closure_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
     return operator(source, boundary)
 
 
-def closure_vertical(phi_n: np.ndarray, psi: np.ndarray, grid, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
+def curl_free_vertical(phi_n: np.ndarray, psi: np.ndarray, grid, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
     """Phi_N at the data points plus Psi(R, z) - Psi(R, 0)."""
     from vgrav.solver import phi_difference
     return np.asarray(phi_n, dtype=float) + phi_difference(grid, psi, rv, zv)

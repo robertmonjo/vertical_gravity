@@ -16,7 +16,7 @@ factors, and N the kinematic points plus the two local densities.
 Models solved on the grid with no free gravity parameter (QUMOND, refracted gravity with
 the DiskMass parameters) are fitted by a grid search over the disc factors; s/ell-HMG by
 vgrav.vicinity.fit over the disc factors, log10 s and log10 ell with the vertical integral at fixed
-R, refined with the QUMOND-type closure of its spatial correction (vgrav.vicinity.closure_potential),
+R, refined with the curl-free part of its spatial correction (vgrav.vicinity.curl_free_potential),
 with the Newtonian field and the sphere means combined linearly from those of the three parts of the
 density; STVG uses
 kernels linear in the density (vgrav.models.stvg_grid_kernel), so that its fits cost
@@ -235,8 +235,8 @@ def predict_vicinity(config, p):
     return hmg_radial(v2_rad, r_line, s), vicinity.vertical_potential(phi_sc, x, nodes, rv, zv)
 
 
-def predict_closure(config, p):
-    """s/ell-HMG with the closure of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 ell)."""
+def predict_curl_free(config, p):
+    """s/ell-HMG with the curl-free part of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 ell)."""
     grid = STATE["grid"]
     parts = STATE["vicinity_parts"][config]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
@@ -249,8 +249,8 @@ def predict_closure(config, p):
     rho_l = vicinity.density_on_grid(coarse, p[3], STATE["coarse_interp"], grid.shape)
     if "poisson" not in STATE:
         STATE["poisson"] = axisymmetric_operator(grid)
-    psi = vicinity.closure_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
-    return hmg_radial(v2_rad, r_line, s), vicinity.closure_vertical(phi_sc, psi, grid, rv, zv)
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(v2_rad, r_line, s), vicinity.curl_free_vertical(phi_sc, psi, grid, rv, zv)
 
 
 def fit_vicinity(task):
@@ -267,14 +267,14 @@ def fit_vicinity(task):
     x0, _, starts = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config),
                                  with_starts=True)
 
-    def objective_closure(p):
+    def objective_curl_free(p):
         with np.errstate(all="ignore"):
-            vc, phi = predict_closure(config, p)
+            vc, phi = predict_curl_free(config, p)
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
-    x, _ = vicinity.refine(objective_closure, x0, starts, extra_bounds=disc_bounds(config))
-    vc, phi = predict_closure(config, x)
+    x, _ = vicinity.refine(objective_curl_free, x0, starts, extra_bounds=disc_bounds(config))
+    vc, phi = predict_curl_free(config, x)
     m2, chi2 = score(config, variant, vc, phi)
     return [row(variant, config, "hmg_s_vertical_ell", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
                 vicinity.to_params(x))]
