@@ -264,7 +264,8 @@ def fit_vicinity(task):
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
-    x0, _ = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config))
+    x0, _, starts = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config),
+                                 with_starts=True)
 
     def objective_closure(p):
         with np.errstate(all="ignore"):
@@ -272,7 +273,7 @@ def fit_vicinity(task):
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
-    x, _ = vicinity.refine(objective_closure, x0, extra_bounds=disc_bounds(config))
+    x, _ = vicinity.refine(objective_closure, x0, starts, extra_bounds=disc_bounds(config))
     vc, phi = predict_closure(config, x)
     m2, chi2 = score(config, variant, vc, phi)
     return [row(variant, config, "hmg_s_vertical_ell", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],

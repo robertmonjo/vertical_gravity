@@ -123,30 +123,64 @@ def bounds() -> list[tuple[float, float]]:
             tuple(math.log10(v) for v in value("models.hmg_ell_bounds"))]
 
 
-def fit(objective, extra_starts=None, extra_bounds=None):
+def simplex(x) -> np.ndarray:
+    """Initial Nelder-Mead simplex: x and x + step along each coordinate (optimisers.hmg_ell_simplex),
+    so that a coordinate equal to zero is not given a vanishing step."""
+    x = np.asarray(x, dtype=float)
+    step = float(value("optimisers.hmg_ell_simplex")["step"])
+    return np.vstack([x] + [x + step * e for e in np.eye(len(x))])
+
+
+def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
     """Minimum of objective(p), p = [*extra, log10 s, log10 ell]: for every extra start, the best
-    point of the start grid in (log10 s, log10 ell), then Nelder-Mead over all coordinates."""
+    point of the start grid in (log10 s, log10 ell), then Nelder-Mead over all coordinates.
+    With with_starts, also the best grid point of every interval of log10 ell of width
+    optimisers.hmg_ell_start_grid.basin_dex, with the extra coordinates of the minimum."""
     log_s, log_l = start_grid()
     grid_pts = [[a, b] for a in log_s for b in log_l]
     extra_starts = extra_starts if extra_starts is not None else [[]]
     full_bounds = list(extra_bounds or []) + bounds()
-    best = None
+    best, best_values = None, None
     for e in extra_starts:
         values = np.array([objective(list(e) + g) for g in grid_pts])
         x0 = np.array(list(e) + grid_pts[int(np.argmin(values))], dtype=float)
-        res = minimize(objective, x0, method="Nelder-Mead", bounds=full_bounds, options=value("optimisers.Nelder-Mead"))
+        res = minimize(objective, x0, method="Nelder-Mead", bounds=full_bounds,
+                       options={**value("optimisers.Nelder-Mead"), "initial_simplex": simplex(x0)})
         x, f = (res.x, float(res.fun)) if res.fun <= values.min() else (x0, float(values.min()))
+        if best is None or f < best[1]:
+            best, best_values = (x, f), values
+    if not with_starts:
+        return best
+    width = float(value("optimisers.hmg_ell_start_grid")["basin_dex"])
+    l_lo = bounds()[1][0]
+    basin = np.array([int(np.floor((g[1] - l_lo) / width + 1e-9)) for g in grid_pts])
+    extra = list(best[0][:-2])
+    starts = []
+    for b in np.unique(basin):
+        idx = np.where(basin == b)[0]
+        starts.append(np.array(extra + grid_pts[int(idx[np.argmin(best_values[idx])])], dtype=float))
+    return best[0], best[1], starts
+
+
+def refine(objective, x0, starts=(), extra_bounds=None):
+    """Nelder-Mead (optimisers.hmg_ell_closure) from x0 and from the point of starts with the lowest
+    objective: (x, objective value) of the lower of the two minima."""
+    opts = value("optimisers.hmg_ell_closure")
+    full_bounds = list(extra_bounds or []) + bounds()
+    candidates = [np.asarray(x0, dtype=float)]
+    if len(starts):
+        f_starts = [objective(s) for s in starts]
+        s_best = np.asarray(starts[int(np.argmin(f_starts))], dtype=float)
+        if not np.allclose(s_best, candidates[0]):
+            candidates.append(s_best)
+    best = None
+    for c in candidates:
+        res = minimize(objective, c, method="Nelder-Mead", bounds=full_bounds, options={**opts, "initial_simplex": simplex(c)})
+        f0 = objective(c)
+        x, f = (res.x, float(res.fun)) if res.fun <= f0 else (c, float(f0))
         if best is None or f < best[1]:
             best = (x, f)
     return best
-
-
-def refine(objective, x0, extra_bounds=None):
-    """Nelder-Mead from x0 (optimisers.hmg_ell_closure): (x, objective value)."""
-    res = minimize(objective, np.asarray(x0, dtype=float), method="Nelder-Mead",
-                   bounds=list(extra_bounds or []) + bounds(), options=value("optimisers.hmg_ell_closure"))
-    f0 = objective(x0)
-    return (res.x, float(res.fun)) if res.fun <= f0 else (np.asarray(x0, dtype=float), float(f0))
 
 
 def to_params(p) -> dict:

@@ -890,10 +890,11 @@
     },
     "hmg_ell_start_grid": {
       "value": {
-        "step_dex": 0.1
+        "step_dex": 0.1,
+        "basin_dex": 1.0
       },
       "unit": "dex",
-      "source": "numerical setting: s/ell-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 ell) with this step over models.hmg_s_bounds and models.hmg_ell_bounds"
+      "source": "numerical setting: s/ell-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 ell) with step step_dex over models.hmg_s_bounds and models.hmg_ell_bounds; the closure refinement (optimisers.hmg_ell_closure) also starts from the best grid point of the intervals of log10 ell of width basin_dex"
     },
     "hmg_ell_closure": {
       "value": {
@@ -902,7 +903,14 @@
         "fatol": 0.01
       },
       "unit": "",
-      "source": "numerical setting: Nelder-Mead refinement of s/ell-HMG with the QUMOND-type closure, from the fit with the vertical integral at fixed R"
+      "source": "numerical setting: Nelder-Mead refinement of s/ell-HMG with the QUMOND-type closure, from the fit with the vertical integral and from the start (optimisers.hmg_ell_start_grid) with the lowest closure objective"
+    },
+    "hmg_ell_simplex": {
+      "value": {
+        "step": 0.05
+      },
+      "unit": "",
+      "source": "numerical setting: initial Nelder-Mead simplex of the s/ell-HMG fits, the starting point and its displacement by this step along each coordinate (log10 s, log10 ell and the disc factors)"
     }
   },
   "quadrature": {

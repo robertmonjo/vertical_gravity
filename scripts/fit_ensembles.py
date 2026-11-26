@@ -59,8 +59,9 @@ OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s")
 # s/ell-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
-# Nelder-Mead), refined with Nelder-Mead from that point with the QUMOND-type closure of its spatial
-# correction (vgrav.vicinity.closure_potential), which defines the model
+# Nelder-Mead), refined with Nelder-Mead with the QUMOND-type closure of its spatial correction
+# (vgrav.vicinity.closure_potential), which defines the model, from that point and from the best
+# start of the other intervals of ell (vgrav.vicinity.refine)
 VICINITY = ("hmg_s_vertical_ell",)
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
 # refracted gravity with free parameters solves its field equation at every step of the
@@ -306,14 +307,14 @@ def fit_draw(task):
                     t = m2(predict_vicinity(ens, i, vstate, p))[0]
                 return t if np.isfinite(t) else 1e12
 
-            x0, _ = vicinity.fit(objective)
+            x0, _, starts = vicinity.fit(objective, with_starts=True)
 
             def objective_closure(p):
                 with np.errstate(all="ignore"):
                     t = m2(predict_closure(ens, i, vstate, p))[0]
                 return t if np.isfinite(t) else 1e12
 
-            x, _ = vicinity.refine(objective_closure, x0)
+            x, _ = vicinity.refine(objective_closure, x0, starts)
             pred = predict_closure(ens, i, vstate, x)
             results[variant]["hmg_s_vertical_ell"] = m2(pred) + (vicinity.to_params(x),)
             if variant == "all":
