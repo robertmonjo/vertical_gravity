@@ -894,6 +894,15 @@
       },
       "unit": "dex",
       "source": "numerical setting: s/ell-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 ell) with this step over models.hmg_s_bounds and models.hmg_ell_bounds"
+    },
+    "hmg_ell_closure": {
+      "value": {
+        "maxfev": 300,
+        "xatol": 0.001,
+        "fatol": 0.01
+      },
+      "unit": "",
+      "source": "numerical setting: Nelder-Mead refinement of s/ell-HMG with the QUMOND-type closure, from the fit with the vertical integral at fixed R"
     }
   },
   "quadrature": {
@@ -930,6 +939,23 @@
       },
       "unit": "nodes, nodes, -",
       "source": "mean baryonic density within spheres of radius ell, tabulated at ell_nodes radii evenly spaced in log10 ell over models.hmg_ell_bounds and interpolated linearly in log10 ell and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/ell-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
+    },
+    "hmg_ell_closure": {
+      "value": {
+        "R_step": 0.5,
+        "z_breaks": [
+          3.0,
+          8.0
+        ],
+        "z_steps": [
+          0.125,
+          0.25,
+          0.5
+        ],
+        "shells": 600
+      },
+      "unit": "kpc, kpc, kpc, -",
+      "source": "nodes on which the sphere means of s/ell-HMG are computed for its QUMOND-type closure: R in steps of R_step from 0 to grid.cylindrical R_max, |z| in steps z_steps between 0, z_breaks and z_max; the means are interpolated bilinearly to the grid; the boundary values of the closure potential integrate over r the mean of a_s in shells equally spaced in r"
     }
   }
 }

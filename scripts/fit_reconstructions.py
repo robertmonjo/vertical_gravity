@@ -15,8 +15,10 @@ factors, and N the kinematic points plus the two local densities.
 
 Models solved on the grid with no free gravity parameter (QUMOND, refracted gravity with
 the DiskMass parameters) are fitted by a grid search over the disc factors; s/ell-HMG by
-vgrav.vicinity.fit over the disc factors, log10 s and log10 ell, with the Newtonian field and
-the sphere means combined linearly from those of the three parts of the density; STVG uses
+vgrav.vicinity.fit over the disc factors, log10 s and log10 ell with the vertical integral at fixed
+R, refined with the QUMOND-type closure of its spatial correction (vgrav.vicinity.closure_potential),
+with the Newtonian field and the sphere means combined linearly from those of the three parts of the
+density; STVG uses
 kernels linear in the density (vgrav.models.stvg_grid_kernel), so that its fits cost
 only linear combinations; alpha and mu free: mu is profiled on a logarithmic grid.
 
@@ -53,7 +55,7 @@ from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, 
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, r_sun, value  # noqa: E402
 from vgrav.registry import FITTING_METHOD, MODELS, RECONSTRUCTIONS, gravity_space  # noqa: E402
-from vgrav.solver import (axisymmetric_operator, blend_outer, make_grid, monopole_boundary,  # noqa: E402
+from vgrav.solver import (axisymmetric_operator, blend_outer, gradients, make_grid, monopole_boundary,  # noqa: E402
                           phi_difference, radial_speed)
 
 CURVES = ROOT / "outputs" / "baryons" / "reconstructions.csv"
@@ -109,6 +111,9 @@ def build_state(configs):
     r_max = {"radial": float(radial["all"][0].max()), "vertical": float(np.hypot(rv, zv).max())}
     STATE.update(vertical=(rv, zv, phi_obs, sig_phi, sig_z), radial=radial, r_max=r_max,
                  grid=grid, bases=bases, prior=prior, spherical=spherical, vicinity_nodes=vicinity.fine_nodes(rv, zv))
+    STATE["coarse_interp"] = vicinity.coarse_to_grid(grid)
+    rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
+    STATE["r_grid_nodes"] = np.maximum(np.hypot(rr, zz), 1e-6)
     STATE["vicinity_parts"] = {c: vicinity_parts(c) for c in configs}
     print(f"State built in {time.time() - t0:.0f} s; c_sun "
           + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs), flush=True)
@@ -204,8 +209,14 @@ def vicinity_parts(config):
     _, fr, fz = STATE["vicinity_nodes"]
     poisson = axisymmetric_operator(grid)
     field = [vicinity.newtonian_field(grid, part, poisson, fr, fz) for part in parts]
+    grads = []
+    for part in parts:
+        mass = float(np.sum(part * 2.0 * math.pi * grid.R[:, None] * grid.dR * grid.dz))
+        grads.append(gradients(grid, poisson(4.0 * math.pi * G * part, monopole_boundary(grid, mass))))
     return dict(g_r=np.array([a for a, _ in field]), g_z=np.array([b for _, b in field]),
-                means=vicinity.sphere_means(grid, parts, fr, fz))
+                means=vicinity.sphere_means(grid, parts, fr, fz),
+                grid_dr=np.array([a for a, _ in grads]), grid_dz=np.array([b for _, b in grads]),
+                coarse=vicinity.sphere_means_coarse(grid, parts))
 
 
 def predict_vicinity(config, p):
@@ -224,6 +235,24 @@ def predict_vicinity(config, p):
     return hmg_radial(v2_rad, r_line, s), vicinity.vertical_potential(phi_sc, x, nodes, rv, zv)
 
 
+def predict_closure(config, p):
+    """s/ell-HMG with the closure of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 ell)."""
+    grid = STATE["grid"]
+    parts = STATE["vicinity_parts"][config]
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    r_line, v2_rad, _, phi_sc = scaled_inputs(config, p[0], p[1])
+    w = np.array([1.0, p[0], p[1]])
+    d_r, d_z = np.tensordot(w, parts["grid_dr"], axes=1), np.tensordot(w, parts["grid_dz"], axes=1)
+    v2_grid = np.maximum(STATE["r_grid_nodes"] * np.hypot(d_r, d_z), 1e-12)
+    coarse = np.tensordot(w, parts["coarse"], axes=1)
+    s = 10.0 ** p[2]
+    rho_l = vicinity.density_on_grid(coarse, p[3], STATE["coarse_interp"], grid.shape)
+    if "poisson" not in STATE:
+        STATE["poisson"] = axisymmetric_operator(grid)
+    psi = vicinity.closure_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(v2_rad, r_line, s), vicinity.closure_vertical(phi_sc, psi, grid, rv, zv)
+
+
 def fit_vicinity(task):
     """s/ell-HMG with the disc factors free: vgrav.vicinity.fit from each disc start."""
     config, variant = task
@@ -235,8 +264,16 @@ def fit_vicinity(task):
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
-    x, _ = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config))
-    vc, phi = predict_vicinity(config, x)
+    x0, _ = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config))
+
+    def objective_closure(p):
+        with np.errstate(all="ignore"):
+            vc, phi = predict_closure(config, p)
+            t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
+        return t if np.isfinite(t) else 1e12
+
+    x, _ = vicinity.refine(objective_closure, x0, extra_bounds=disc_bounds(config))
+    vc, phi = predict_closure(config, x)
     m2, chi2 = score(config, variant, vc, phi)
     return [row(variant, config, "hmg_s_vertical_ell", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
                 vicinity.to_params(x))]

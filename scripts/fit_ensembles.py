@@ -52,13 +52,15 @@ from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
 from vgrav.registry import FITTING_METHOD, MODELS, gravity_space  # noqa: E402
 from vgrav.results import ENSEMBLES, ensemble_dir  # noqa: E402
-from vgrav.solver import axisymmetric_operator, make_grid, monopole_boundary  # noqa: E402
+from vgrav.solver import axisymmetric_operator, gradients, make_grid, monopole_boundary  # noqa: E402
 
 BARYONS = ROOT / "outputs" / "baryons"
 OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s")
-# s/ell-HMG is fitted by vgrav.vicinity.fit (grid of starting points, then Nelder-Mead)
+# s/ell-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
+# Nelder-Mead), refined with Nelder-Mead from that point with the QUMOND-type closure of its spatial
+# correction (vgrav.vicinity.closure_potential), which defines the model
 VICINITY = ("hmg_s_vertical_ell",)
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
 # refracted gravity with free parameters solves its field equation at every step of the
@@ -99,8 +101,12 @@ def build_state(ensembles, n_draws):
     radial = {v: radial_variant_arrays(v) for v in RADIAL_VARIANTS}
     r_max = {"radial": float(radial["all"][0].max()), "vertical": float(np.hypot(vertical[0], vertical[1]).max())}
     STATE.update(grid=grid, precomp=imig_precompute(grid), vertical=vertical, radial=radial, r_max=r_max,
-                 vicinity_nodes=vicinity.fine_nodes(vertical[0], vertical[1]))
+                 vicinity_nodes=vicinity.fine_nodes(vertical[0], vertical[1]), coarse_interp=vicinity.coarse_to_grid(grid))
+    rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
+    STATE["r_grid_nodes"] = np.maximum(np.hypot(rr, zz), 1e-6)
     STATE["ensembles"] = {n: load_ensemble(n, n_draws) for n in ensembles}
+    for n, e in STATE["ensembles"].items():
+        e["name"] = n
 
 
 # ── predictions of one realisation ────────────────────────────────────────────
@@ -164,17 +170,38 @@ def vicinity_state(ens, i):
     radius = np.hypot(fr, fz)
     v2 = np.maximum(radius * np.hypot(g_r, g_z), 1e-12)
     table = np.log(np.maximum(vicinity.sphere_means(grid, [rho], fr, fz)[0], 1e-30))
-    return nodes, radius, v2, table
+    mass = float(np.sum(rho * 2.0 * math.pi * grid.R[:, None] * grid.dR * grid.dz))
+    d_r, d_z = gradients(grid, STATE["poisson"](4.0 * math.pi * G * rho, monopole_boundary(grid, mass)))
+    v2_grid = np.maximum(STATE["r_grid_nodes"] * np.hypot(d_r, d_z), 1e-12)
+    cache = OUT.parent / "vicinity_cache" / ensemble_dir(ens["name"]) / f"draw_{i + 1:03d}.npz"
+    if cache.exists():
+        coarse = np.load(cache)["table"]
+    else:
+        coarse = vicinity.sphere_means_coarse(grid, [rho])[0]
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(cache, table=coarse)
+    return nodes, radius, v2, table, v2_grid, coarse
 
 
 def predict_vicinity(ens, i, vstate, p):
     """s/ell-HMG for p = (log10 s, log10 ell)."""
-    nodes, radius, v2, table = vstate
+    nodes, radius, v2, table = vstate[:4]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
     x = vicinity.x_vicinity(v2, radius, vicinity.density_at(table, p[1]), s)
     return (hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s),
             vicinity.vertical_potential(ens["phi_n"][i], x, nodes, rv, zv))
+
+
+def predict_closure(ens, i, vstate, p):
+    """s/ell-HMG with the closure of its spatial correction, for p = (log10 s, log10 ell)."""
+    grid = STATE["grid"]
+    v2_grid, coarse = vstate[4], vstate[5]
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    s = 10.0 ** p[0]
+    rho_l = vicinity.density_on_grid(coarse, p[1], STATE["coarse_interp"], grid.shape)
+    psi = vicinity.closure_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.closure_vertical(ens["phi_n"][i], psi, grid, rv, zv)
 
 
 def realisation_rho(ens, i):
@@ -279,8 +306,15 @@ def fit_draw(task):
                     t = m2(predict_vicinity(ens, i, vstate, p))[0]
                 return t if np.isfinite(t) else 1e12
 
-            x, _ = vicinity.fit(objective)
-            pred = predict_vicinity(ens, i, vstate, x)
+            x0, _ = vicinity.fit(objective)
+
+            def objective_closure(p):
+                with np.errstate(all="ignore"):
+                    t = m2(predict_closure(ens, i, vstate, p))[0]
+                return t if np.isfinite(t) else 1e12
+
+            x, _ = vicinity.refine(objective_closure, x0)
+            pred = predict_closure(ens, i, vstate, x)
             results[variant]["hmg_s_vertical_ell"] = m2(pred) + (vicinity.to_params(x),)
             if variant == "all":
                 curves["hmg_s_vertical_ell"] = pred

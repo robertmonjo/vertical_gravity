@@ -141,6 +141,128 @@ def fit(objective, extra_starts=None, extra_bounds=None):
     return best
 
 
+def refine(objective, x0, extra_bounds=None):
+    """Nelder-Mead from x0 (optimisers.hmg_ell_closure): (x, objective value)."""
+    res = minimize(objective, np.asarray(x0, dtype=float), method="Nelder-Mead",
+                   bounds=list(extra_bounds or []) + bounds(), options=value("optimisers.hmg_ell_closure"))
+    f0 = objective(x0)
+    return (res.x, float(res.fun)) if res.fun <= f0 else (np.asarray(x0, dtype=float), float(f0))
+
+
 def to_params(p) -> dict:
     """Named parameters of the last two fitted coordinates (log10 s, log10 ell)."""
     return {"s": 10.0 ** p[-2], "ell": 10.0 ** p[-1]}
+
+
+# ── QUMOND-type closure of the spatial correction ─────────────────────────────
+# The spatial correction -a_s r_hat of s/ell-HMG depends on (R, z) and not only on r, so it is
+# not the gradient of a potential. Its curl-free part defines the vertical field:
+#     Phi_HMG = Phi_N + Psi,   nabla^2 Psi = div(a_s r_hat),
+# as QUMOND takes the curl-free part of nu g_N (Milgrom 2010). On the boundary of the grid, Psi is
+# the potential of the spherical part of the correction, Psi_b(r) = int_0^r <a_s>(r') dr', with
+# <a_s> the mean of a_s over the sphere of radius r; a_s need not vanish at the boundary. For
+# a_s = a_s(r), dPsi/dr = a_s everywhere and Psi is the potential Psi_s of s-HMG.
+
+def coarse_grid():
+    """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_ell_closure)."""
+    c = value("quadrature.hmg_ell_closure")
+    r_max = float(value("grid.cylindrical")["R_max"])
+    z_max = float(value("grid.cylindrical")["z_max"])
+    r_nodes = np.arange(0.0, r_max + 1e-9, c["R_step"])
+    edges = [0.0] + list(c["z_breaks"]) + [z_max]
+    z_nodes = np.unique(np.concatenate([np.arange(lo, hi + 1e-9, st) for lo, hi, st in zip(edges[:-1], edges[1:], c["z_steps"])]))
+    return r_nodes, z_nodes
+
+
+def sphere_means_coarse(grid, rhos) -> np.ndarray:
+    """Mean density of each density of rhos within the spheres of radius 10**log_ell_nodes() centred on
+    the nodes of coarse_grid(): array (len(rhos), number of radii, number of R nodes, number of z nodes).
+    Exact ring fractions over the cells that can intersect each sphere."""
+    log_ell = log_ell_nodes()
+    r_nodes, z_nodes = coarse_grid()
+    rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
+    total = np.sum(rhos, axis=0)
+    keep = total > total.max() * float(value("quadrature.hmg_ell_vicinity")["cell_floor"])
+    rc, zc = rr[keep], zz[keep]
+    weight = 2.0 * math.pi * rr * grid.dR * grid.dz
+    mass = np.array([(r * weight)[keep] for r in rhos])
+    out = np.zeros((len(rhos), len(log_ell), len(r_nodes), len(z_nodes)))
+    ells = 10.0 ** log_ell
+    for i, r0 in enumerate(r_nodes):
+        near_r = np.abs(rc - r0)
+        for j, z0 in enumerate(z_nodes):
+            dz = np.abs(zc - z0)
+            order = np.argsort(np.maximum(near_r, dz))
+            reach = np.maximum(near_r, dz)[order]
+            ends = np.searchsorted(reach, ells)
+            rs_o, dz_o, m_o = rc[order], dz[order], mass[:, order]
+            for k, ell in enumerate(ells):
+                n = ends[k]
+                if n == 0:
+                    continue
+                a2 = ell * ell - dz_o[:n] ** 2
+                den = 2.0 * np.maximum(rs_o[:n], 1e-9) * max(r0, 1e-6)
+                frac = np.arccos(np.clip((rs_o[:n] ** 2 + max(r0, 1e-6) ** 2 - a2) / den, -1.0, 1.0)) / math.pi
+                out[:, k, i, j] = m_o[:, :n] @ frac / (4.0 / 3.0 * math.pi * ell ** 3)
+    return out
+
+
+def coarse_to_grid(grid):
+    """Sparse matrix that interpolates bilinearly from coarse_grid() to the nodes (R, |z|) of grid."""
+    from scipy.sparse import csr_matrix
+    r_nodes, z_nodes = coarse_grid()
+    rr, zz = np.meshgrid(grid.R, np.abs(grid.z), indexing="ij")
+    rq, zq = rr.ravel(), zz.ravel()
+    i = np.clip(np.searchsorted(r_nodes, rq) - 1, 0, len(r_nodes) - 2)
+    j = np.clip(np.searchsorted(z_nodes, zq) - 1, 0, len(z_nodes) - 2)
+    u = np.clip((rq - r_nodes[i]) / (r_nodes[i + 1] - r_nodes[i]), 0.0, 1.0)
+    w = np.clip((zq - z_nodes[j]) / (z_nodes[j + 1] - z_nodes[j]), 0.0, 1.0)
+    nz = len(z_nodes)
+    rows = np.repeat(np.arange(rq.size), 4)
+    cols = np.stack([i * nz + j, (i + 1) * nz + j, i * nz + j + 1, (i + 1) * nz + j + 1], axis=1).ravel()
+    vals = np.stack([(1 - u) * (1 - w), u * (1 - w), (1 - u) * w, u * w], axis=1).ravel()
+    return csr_matrix((vals, (rows, cols)), shape=(rq.size, len(r_nodes) * nz))
+
+
+def density_on_grid(table, log10_ell: float, interp, shape) -> np.ndarray:
+    """Sphere mean at radius 10**log10_ell on the grid from a coarse table (number of radii, nR_c, nz_c),
+    interpolated linearly in log10 ell and ln density, then bilinearly in (R, |z|)."""
+    nodes = log_ell_nodes()
+    lg = float(np.clip(log10_ell, nodes[0], nodes[-1]))
+    k = int(np.clip(np.searchsorted(nodes, lg) - 1, 0, len(nodes) - 2))
+    w = (lg - nodes[k]) / (nodes[k + 1] - nodes[k])
+    log_t = (1 - w) * np.log(np.maximum(table[k], 1e-30)) + w * np.log(np.maximum(table[k + 1], 1e-30))
+    return (interp @ np.exp(log_t).ravel()).reshape(shape)
+
+
+def closure_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
+    """Psi on the grid: nabla^2 Psi = div(a_s r_hat), with Psi on the boundary equal to the potential
+    of the spherical part of a_s r_hat."""
+    from vgrav.solver import cylindrical_divergence
+    rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
+    r = np.hypot(rr, zz)
+    inv = np.where(r > 0, 1.0 / np.maximum(r, 1e-12), 0.0)
+    source = cylindrical_divergence(grid, a_s * rr * inv, a_s * zz * inv)
+    weight = (2.0 * math.pi * rr * grid.dR * grid.dz).ravel()
+    edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_ell_closure")["shells"]) + 1)
+    shell = np.clip(np.searchsorted(edges, r.ravel()) - 1, 0, len(edges) - 2)
+    w_sum = np.bincount(shell, weights=weight, minlength=len(edges) - 1)
+    a_mean = np.bincount(shell, weights=weight * a_s.ravel(), minlength=len(edges) - 1) / np.maximum(w_sum, 1e-300)
+    filled = w_sum > 0
+    centres = 0.5 * (edges[1:] + edges[:-1])
+    r_prof = np.concatenate([[0.0], centres[filled]])
+    a_prof = np.concatenate([[a_mean[filled][0]], a_mean[filled]])
+    psi_prof = np.concatenate([[0.0], np.cumsum(0.5 * (a_prof[1:] + a_prof[:-1]) * np.diff(r_prof))])
+    boundary = np.interp(r, r_prof, psi_prof)
+    return operator(source, boundary)
+
+
+def closure_vertical(phi_n: np.ndarray, psi: np.ndarray, grid, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
+    """Phi_N at the data points plus Psi(R, z) - Psi(R, 0)."""
+    from vgrav.solver import phi_difference
+    return np.asarray(phi_n, dtype=float) + phi_difference(grid, psi, rv, zv)
+
+
+def a_s_grid(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float) -> np.ndarray:
+    """a_s = (c/t0) cos(gamma)/gamma of s/ell-HMG on the grid."""
+    return C_KMS / t0() * hmg_angular_q_from_x(x_vicinity(v2, radius, rho_v, s))
