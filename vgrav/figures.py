@@ -55,7 +55,6 @@ DATA_STYLES = [
     ("Eilers2019_McGaugh2019",       "s", "#1b9e9a", "Eilers/McGaugh 2019 Gaia", True, False),
     ("Watkins2019",                  "v", "#888888", "Watkins 2019 TME", False, False),
     ("Deason2021",                   "*", "#888888", "Deason 2021 DF", False, False),
-    ("Wang2020_Deason2012",          "^", "#888888", "Deason 2012 DF", False, False),
     ("Wang2020_",                    "x", "#888888", "Wang 2020 compilation", False, False),
     ("Bird2022_digitized_KG_Jeans",  "o", "#888888", "Bird 2022 KG Jeans", False, True),
     ("Bird2022_digitized_KG_TME",    "o", "#888888", "Bird 2022 KG TME", False, False),
@@ -207,8 +206,7 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
     independent.append(ax.errorbar(rw, vw, yerr=[r["sigma_vc_kms"] for r in wang], fmt="o", ms=5.0, color="black",
                                    lw=0.8, label="Wang et al. 2026 RC", zorder=8))
     for key, marker, color, label, model_independent, filled in DATA_STYLES:
-        sub = [r for r in radial_obs if key in r["dataset"] and r["vc_kms"] is not None
-               and not (key == "Wang2020_" and "Deason2012" in r["dataset"])]
+        sub = [r for r in radial_obs if key in r["dataset"] and r["vc_kms"] is not None]
         if not sub:
             continue
         ss = np.array([r["sigma_vc_kms"] or 0.0 for r in sub])
