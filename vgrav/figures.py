@@ -45,20 +45,22 @@ RECONSTRUCTION_STYLES: dict[str, tuple[str, str]] = {
     "Barros2016_MI":        ("#9467bd", "Barros 2016 MI"),
 }
 
-# (substring of the dataset name, marker, colour, legend label, model-independent, filled)
+# (substring of the dataset name, marker, colour, legend label, model-independent, filled); among the
+# model-dependent estimates, only the Jeans profiles of Bird et al. (2022), which assume no halo profile
+# (radial variant bird_jeans), are filled
 DATA_STYLES = [
     ("Feng2026",                     "h", "#f781bf", "Feng et al. 2026 Cepheids", True, False),
     ("McClureDickey2016",            "o", "#009e73", "McClure-Griffiths & Dickey 2016 H I", True, False),
     ("McClureDickey2007",            "o", "#b54f12", "McClure-Griffiths & Dickey 2007 H I", True, False),
     ("Eilers2019_McGaugh2019",       "s", "#1b9e9a", "Eilers/McGaugh 2019 Gaia", True, False),
-    ("Watkins2019",                  "v", "#888888", "Watkins 2019 TME", False, True),
-    ("Deason2021",                   "*", "#888888", "Deason 2021 DF", False, True),
-    ("Wang2020_Deason2012",          "^", "#888888", "Deason 2012 DF", False, True),
+    ("Watkins2019",                  "v", "#888888", "Watkins 2019 TME", False, False),
+    ("Deason2021",                   "*", "#888888", "Deason 2021 DF", False, False),
+    ("Wang2020_Deason2012",          "^", "#888888", "Deason 2012 DF", False, False),
     ("Wang2020_",                    "x", "#888888", "Wang 2020 compilation", False, False),
-    ("Bird2022_digitized_KG_Jeans",  "o", "#888888", "Bird 2022 KG Jeans", False, False),
-    ("Bird2022_digitized_KG_TME",    "o", "#888888", "Bird 2022 KG TME", False, True),
-    ("Bird2022_digitized_BHB_Jeans", "s", "#888888", "Bird 2022 BHB Jeans", False, False),
-    ("Bird2022_digitized_BHB_TME",   "s", "#888888", "Bird 2022 BHB TME", False, True),
+    ("Bird2022_digitized_KG_Jeans",  "o", "#888888", "Bird 2022 KG Jeans", False, True),
+    ("Bird2022_digitized_KG_TME",    "o", "#888888", "Bird 2022 KG TME", False, False),
+    ("Bird2022_digitized_BHB_Jeans", "s", "#888888", "Bird 2022 BHB Jeans", False, True),
+    ("Bird2022_digitized_BHB_TME",   "s", "#888888", "Bird 2022 BHB TME", False, False),
 ]
 
 ARM_STYLES: dict[str, tuple[str, str]] = {
