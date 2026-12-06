@@ -1,5 +1,7 @@
-"""s/ell-HMG: rotation curve of s-HMG and a vertical field whose vicinity is the sphere of
-radius ell centred on each point (paper, App. B, Hyperconical modified gravity).
+"""Vertical field of the HMG models with the vicinity centred on each point (paper, App. B,
+Hyperconical modified gravity): the sphere of radius ell centred on (R, z). In s/r_m-HMG, ell = r_m is a
+fitted constant; in s-HMG, ell = r; in s/r_m-HMG with r_g = r, ell = r / s (TIED_ELL). The rotation curve
+of the three models is that of vgrav.models.hmg_radial.
 
     eps^2(R, z) = rho_ell(R, z) / (s^3 rho_vac) + 1/6,      rho_vac = 3 / (8 pi G t0^2),
     rho_ell(R, z) = M_b(sphere of radius ell centred on (R, z)) / (4 pi ell^3 / 3).
@@ -12,18 +14,18 @@ from the Poisson solution of the baryonic density on the grid of the analysis. T
 mean is exact on the grid: each ring (R', z') contributes its mass times the fraction of its
 circumference inside the sphere.
 
-The same functions give s-HMG with the same vertical integration (vertical_potential with
-x_published), which reproduces vgrav.models.hmg_vertical.
+s-HMG and s/r_m-HMG with r_g = r use the same vertical field with ell tied to the Galactocentric
+radius r of each point (TIED_ELL).
 """
 from __future__ import annotations
 
 import math
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 
 from vgrav._constants import C_KMS, G
-from vgrav.models import epsilon_from_s, hmg_angular_q_from_x
+from vgrav.models import hmg_angular_q_from_x
 from vgrav.parameters import t0, value
 from vgrav.solver import gradients, interp2, monopole_boundary
 
@@ -91,10 +93,6 @@ def x_vicinity(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float) 
     return np.sqrt(2.0 * np.maximum(v2, 1e-12)) / (np.sqrt(eps2) * np.maximum(radius, 1e-12) / t0())
 
 
-def x_published(v2: np.ndarray, radius: np.ndarray, s: float) -> np.ndarray:
-    return np.sqrt(2.0 * v2) / (epsilon_from_s(v2, radius, s) * radius / t0())
-
-
 def vertical_potential(phi_n: np.ndarray, x: np.ndarray, nodes, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
     """Phi_N at the data points plus the integral over z of (c/t0) q(x) z/r on the vertical nodes."""
     radii, fr, fz = nodes
@@ -110,7 +108,7 @@ def vertical_potential(phi_n: np.ndarray, x: np.ndarray, nodes, rv: np.ndarray, 
 
 
 def start_grid() -> tuple[np.ndarray, np.ndarray]:
-    """Grid of (log10 s, log10 ell) from which the fits start."""
+    """Grid of (log10 s, log10 r_m) from which the fits of s/r_m-HMG start."""
     step = float(value("optimisers.hmg_ell_start_grid")["step_dex"])
     s_lo, s_hi = (math.log10(v) for v in value("models.hmg_s_bounds"))
     l_lo, l_hi = (math.log10(v) for v in value("models.hmg_ell_bounds"))
@@ -118,7 +116,7 @@ def start_grid() -> tuple[np.ndarray, np.ndarray]:
 
 
 def bounds() -> list[tuple[float, float]]:
-    """Bounds of (log10 s, log10 ell)."""
+    """Bounds of (log10 s, log10 r_m)."""
     return [tuple(math.log10(v) for v in value("models.hmg_s_bounds")),
             tuple(math.log10(v) for v in value("models.hmg_ell_bounds"))]
 
@@ -132,9 +130,9 @@ def simplex(x) -> np.ndarray:
 
 
 def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
-    """Minimum of objective(p), p = [*extra, log10 s, log10 ell]: for every extra start, the best
-    point of the start grid in (log10 s, log10 ell), then Nelder-Mead over all coordinates.
-    With with_starts, also the best grid point of every interval of log10 ell of width
+    """Minimum of objective(p), p = [*extra, log10 s, log10 r_m]: for every extra start, the best
+    point of the start grid in (log10 s, log10 r_m), then Nelder-Mead over all coordinates.
+    With with_starts, also the best grid point of every interval of log10 r_m of width
     optimisers.hmg_ell_start_grid.basin_dex, with the extra coordinates of the minimum."""
     log_s, log_l = start_grid()
     grid_pts = [[a, b] for a in log_s for b in log_l]
@@ -184,12 +182,62 @@ def refine(objective, x0, starts=(), extra_bounds=None):
 
 
 def to_params(p) -> dict:
-    """Named parameters of the last two fitted coordinates (log10 s, log10 ell)."""
-    return {"s": 10.0 ** p[-2], "ell": 10.0 ** p[-1]}
+    """Named parameters of the last two fitted coordinates (log10 s, log10 r_m) of s/r_m-HMG."""
+    return {"s": 10.0 ** p[-2], "r_m": 10.0 ** p[-1]}
+
+
+# ── Sphere radius tied to the Galactocentric radius r = sqrt(R^2 + z^2) ─────────────────
+# With s = r_g / r_m, the vertical field of s/r_m-HMG takes the mass within r_m of the point
+# (ell = r_m). Two one-parameter models fix one of the two radii to r:
+#     hmg_s      s-HMG,               r_m = r      (ell = r)
+#     hmg_s_rg   s/r_m-HMG, r_g = r   r_m = r / s  (ell = r / s)
+# For every realisation (disc fixed) or reconstruction (disc fitted), s is fitted separately in
+# s < 1 and s > 1 (tied_branches) and the lower of the two minima is kept.
+TIED_ELL = {"hmg_s": lambda s, r: r, "hmg_s_rg": lambda s, r: r / s}
+
+
+def tied_density(table, model: str, s: float, interp, shape) -> np.ndarray:
+    """As density_on_grid, with ell(R, z) = TIED_ELL[model](s, r) at every node of the coarse grid."""
+    nodes = log_ell_nodes()
+    r_nodes, z_nodes = coarse_grid()
+    r = np.hypot(r_nodes[:, None], z_nodes[None, :])
+    lg = np.clip(np.log10(np.maximum(TIED_ELL[model](s, r), 1e-12)), nodes[0], nodes[-1])
+    k = np.clip(np.searchsorted(nodes, lg) - 1, 0, len(nodes) - 2)
+    w = (lg - nodes[k]) / (nodes[k + 1] - nodes[k])
+    ii, jj = np.indices(r.shape)
+    log_t = (1 - w) * np.log(np.maximum(table[k, ii, jj], 1e-30)) + w * np.log(np.maximum(table[k + 1, ii, jj], 1e-30))
+    return (interp @ np.exp(log_t).ravel()).reshape(shape)
+
+
+def tied_branches() -> list[tuple[float, float]]:
+    """Intervals of log10 s fitted separately: s < 1 and s > 1, within models.hmg_s_bounds."""
+    s_lo, s_hi = (math.log10(v) for v in value("models.hmg_s_bounds"))
+    return [(s_lo, 0.0), (0.0, s_hi)]
+
+
+def tied_grid(lo: float, hi: float) -> np.ndarray:
+    """Nodes of log10 s in [lo, hi] (optimisers.hmg_s_tied.step_dex)."""
+    return np.arange(lo, hi + 1e-9, float(value("optimisers.hmg_s_tied")["step_dex"]))
+
+
+def fit_tied(objective) -> tuple[float, float]:
+    """(log10 s, objective) at the minimum of objective(log10 s): in each branch, the best node of
+    tied_grid, then bounded Brent between its neighbours (optimisers.hmg_s_tied.xatol)."""
+    best = None
+    for lo, hi in tied_branches():
+        xs = tied_grid(lo, hi)
+        vals = [objective(x) for x in xs]
+        j = int(np.argmin(vals))
+        res = minimize_scalar(objective, bounds=(xs[max(j - 1, 0)], xs[min(j + 1, len(xs) - 1)]), method="bounded",
+                              options={"xatol": float(value("optimisers.hmg_s_tied")["xatol"])})
+        x, f = (float(res.x), float(res.fun)) if res.fun <= vals[j] else (float(xs[j]), float(vals[j]))
+        if best is None or f < best[1]:
+            best = (x, f)
+    return best
 
 
 # ── Curl-free part of the spatial correction (as in QUMOND) ─────────────────────────────
-# The spatial correction -a_s r_hat of s/ell-HMG depends on (R, z) and not only on r, so it is
+# The spatial correction -a_s r_hat of s/r_m-HMG depends on (R, z) and not only on r, so it is
 # not the gradient of a potential. Its curl-free part defines the vertical field:
 #     Phi_HMG = Phi_N + Psi,   nabla^2 Psi = div(a_s r_hat),
 # as QUMOND takes the curl-free part of nu g_N (Milgrom 2010). On the boundary of the grid, Psi is
@@ -298,5 +346,5 @@ def curl_free_vertical(phi_n: np.ndarray, psi: np.ndarray, grid, rv: np.ndarray,
 
 
 def a_s_grid(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float) -> np.ndarray:
-    """a_s = (c/t0) cos(gamma)/gamma of s/ell-HMG on the grid."""
+    """a_s = (c/t0) cos(gamma)/gamma of s/r_m-HMG on the grid."""
     return C_KMS / t0() * hmg_angular_q_from_x(x_vicinity(v2, radius, rho_v, s))

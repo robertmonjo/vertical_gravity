@@ -608,7 +608,7 @@
         10
       ],
       "unit": "standard deviations",
-      "source": "numerical setting: grid of disc factors, every standard deviation over the full range, for the models solved on the grid with no free gravity parameter"
+      "source": "numerical setting: grid of disc factors, every standard deviation over the full range, searched for the models solved on the grid with no free gravity parameter and, at the starting gravity parameters, for the start points of the other fits with free disc factors"
     },
     "disc_grid_fine": {
       "value": [
@@ -624,7 +624,7 @@
     "disc_grid_refine_starts": {
       "value": 3,
       "unit": "",
-      "source": "numerical setting: number of best grid points from which the refinement starts"
+      "source": "numerical setting: number of best grid points from which the refinement starts, and number of best grid points added to the start points of the other fits"
     }
   },
   "models": {
@@ -731,7 +731,7 @@
         100.0
       ],
       "unit": "kpc",
-      "source": "analysis choice: range of the radius ell of the sphere centred on each point whose mean baryonic density enters the vertical vicinity ratio of s/ell-HMG (paper, App. B, Hyperconical modified gravity)"
+      "source": "analysis choice: range of the radius ell of the sphere centred on each point whose mean baryonic density enters the vertical vicinity ratio of s/r_m-HMG (paper, App. B, Hyperconical modified gravity)"
     },
     "refracted_mcmc_start": {
       "value": {
@@ -888,13 +888,21 @@
       "unit": "",
       "source": "numerical setting: Nelder-Mead for refracted gravity with free parameters, whose every evaluation solves the field equation on two grids"
     },
+    "refracted_free_restarts": {
+      "value": {
+        "passes": 4,
+        "min_gain": 0.1
+      },
+      "unit": "",
+      "source": "numerical setting: Nelder-Mead for refracted gravity with free parameters restarted from its own result, at most passes times, while -2 ln L falls by more than min_gain"
+    },
     "hmg_ell_start_grid": {
       "value": {
         "step_dex": 0.1,
         "basin_dex": 1.0
       },
       "unit": "dex",
-      "source": "numerical setting: s/ell-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 ell) with step step_dex over models.hmg_s_bounds and models.hmg_ell_bounds; the refinement with the curl-free part of the correction (optimisers.hmg_ell_curl_free) also starts from the best grid point of the intervals of log10 ell of width basin_dex"
+      "source": "numerical setting: s/r_m-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 r_m) with step step_dex over models.hmg_s_bounds and models.hmg_ell_bounds; the refinement with the curl-free part of the correction (optimisers.hmg_ell_curl_free) also starts from the best grid point of the intervals of log10 ell of width basin_dex"
     },
     "hmg_ell_curl_free": {
       "value": {
@@ -903,14 +911,41 @@
         "fatol": 0.01
       },
       "unit": "",
-      "source": "numerical setting: Nelder-Mead refinement of s/ell-HMG with the curl-free part of its spatial correction, from the fit with the vertical integral and from the start (optimisers.hmg_ell_start_grid) with the lowest -2 ln L in that refinement"
+      "source": "numerical setting: Nelder-Mead refinement of s/r_m-HMG with the curl-free part of its spatial correction, from the fit with the vertical integral and from the start (optimisers.hmg_ell_start_grid) with the lowest -2 ln L in that refinement"
     },
     "hmg_ell_simplex": {
       "value": {
         "step": 0.05
       },
       "unit": "",
-      "source": "numerical setting: initial Nelder-Mead simplex of the s/ell-HMG fits, the starting point and its displacement by this step along each coordinate (log10 s, log10 ell and the disc factors)"
+      "source": "numerical setting: initial Nelder-Mead simplex of the s/r_m-HMG fits, the starting point and its displacement by this step along each coordinate (log10 s, log10 ell and the disc factors)"
+    },
+    "hmg_s_tied": {
+      "value": {
+        "step_dex": 0.1,
+        "xatol": 0.001
+      },
+      "unit": "",
+      "source": "numerical setting: s-HMG and s/r_m-HMG with r_g = r with the disc fixed; in each branch of s (s < 1, s > 1), grid in log10 s with step step_dex, then bounded Brent between the neighbours of the best node with tolerance xatol in log10 s"
+    },
+    "hmg_s_tied_disc": {
+      "value": {
+        "maxfev": 400,
+        "xatol": 0.0001,
+        "fatol": 0.001
+      },
+      "unit": "",
+      "source": "numerical setting: Nelder-Mead over the disc factors and log10 s of s-HMG and s/r_m-HMG with r_g = r with the disc fitted, in each branch of s"
+    },
+    "hmg_s_tied_profile": {
+      "value": {
+        "step_dex": 0.2,
+        "maxfev": 100,
+        "xatol": 0.001,
+        "fatol": 0.01
+      },
+      "unit": "",
+      "source": "numerical setting: start of the disc-fitted s-HMG and s/r_m-HMG with r_g = r; in each branch of s, grid in log10 s with step step_dex, with the disc factors minimised at each node by Nelder-Mead from the disc factors of the priors (at most maxfev evaluations, tolerances xatol and fatol)"
     }
   },
   "quadrature": {
@@ -946,7 +981,7 @@
         "cell_floor": 1e-08
       },
       "unit": "nodes, nodes, -",
-      "source": "mean baryonic density within spheres of radius ell, tabulated at ell_nodes radii evenly spaced in log10 ell over models.hmg_ell_bounds and interpolated linearly in log10 ell and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/ell-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
+      "source": "mean baryonic density within spheres of radius ell, tabulated at ell_nodes radii evenly spaced in log10 ell over models.hmg_ell_bounds and interpolated linearly in log10 ell and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/r_m-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
     },
     "hmg_ell_curl_free": {
       "value": {
@@ -963,7 +998,7 @@
         "shells": 600
       },
       "unit": "kpc, kpc, kpc, -",
-      "source": "nodes on which the sphere means of s/ell-HMG are computed for the curl-free part of its spatial correction: R in steps of R_step from 0 to grid.cylindrical R_max, |z| in steps z_steps between 0, z_breaks and z_max; the means are interpolated bilinearly to the grid; the boundary values of the potential of that part integrate over r the mean of a_s in shells equally spaced in r"
+      "source": "nodes on which the sphere means of s/r_m-HMG are computed for the curl-free part of its spatial correction: R in steps of R_step from 0 to grid.cylindrical R_max, |z| in steps z_steps between 0, z_breaks and z_max; the means are interpolated bilinearly to the grid; the boundary values of the potential of that part integrate over r the mean of a_s in shells equally spaced in r"
     }
   }
 }

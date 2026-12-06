@@ -13,6 +13,7 @@ from matplotlib.patches import Patch
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
+from vgrav.baryonic import build_mc100_draws
 from vgrav.parameters import r_sun, value
 
 BARYON_COLOR = "#6baed6"
@@ -29,7 +30,7 @@ MODEL_COLORS: dict[str, str] = {
     "stvg_universal":    "#e03028",
     "cdm_nfw":           "#e09c28",
     "cdm_einasto":       "#b8e028",
-    "hmg_s_vertical_ell": "#0b7a3e",
+    "hmg_s_rm": "#0b7a3e",
 }
 MODEL_WIDTH_RANGE = (1.0, 3.3)
 # colour, line style and width of each model in Fig. 2
@@ -154,7 +155,9 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
     """Fig. 2: rotation curve (top) and vertical potential at the nine innermost radii (bottom).
 
     models_dir    model_<key>_{radial,vertical}.csv of one ensemble; every key of MODEL_STYLES is drawn
-    baryons_dir   mc100_baryonic_{radial,vertical}.csv of the ensemble of models_dir
+    baryons_dir   band.csv and mc100_baryonic_{radial,vertical}.csv of the ensemble of models_dir; the
+                  baryonic band in the rotation curve is that of the circular speeds of the realisations
+                  drawn from band.csv on the radii of mc100_baryonic_radial.csv, as in the fits
     labels, legend_values   legend label and value of each model
     """
     smooth = value("figures.fig2_smoothing")
@@ -163,7 +166,9 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
     radial_obs, vertical_obs = _read_observations(observations)
     models = {k: (read_curves(models_dir / f"model_{k}_radial.csv"), read_curves(models_dir / f"model_{k}_vertical.csv"))
               for k in MODEL_STYLES}
-    r_bary, v_bary = read_curves(baryons_dir / "mc100_baryonic_radial.csv")
+    r_bary, _ = read_curves(baryons_dir / "mc100_baryonic_radial.csv")
+    r_line, draws = build_mc100_draws(baryons_dir / "band.csv")
+    v_bary = np.column_stack([np.interp(r_bary, r_line, v) for _, v, _ in draws])
     zv_bary, phi_bary = read_curves(baryons_dir / "mc100_baryonic_vertical.csv")
     with open(reconstructions, newline="", encoding="utf-8") as fh:
         rec_rows = list(csv.DictReader(fh))

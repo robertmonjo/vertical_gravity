@@ -105,7 +105,7 @@ def table_reconstructions(variant: str) -> list[str]:
     print(f"% reconstructions, variant {variant}: disc fixed, chi2_nu & Delta BIC^marg over the ensemble of each of "
           + ", ".join(labels) + " and of the four; then disc fitted, chi2_nu & Delta BIC for each, Delta BIC^marg over the four")
     print("\n".join(out))
-    print("% s-HMG best-fitting s: " + ", ".join(f"{c} {v:.2f}" for c, v in s.items()))
+    print("% s-HMG best-fitting s (disc fitted): " + ", ".join(f"{c} {v:.2f}" for c, v in s.items()))
     return out
 
 

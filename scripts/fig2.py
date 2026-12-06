@@ -2,7 +2,8 @@
 
 Curves are the median and 16th-84th percentiles over the realisations
 (outputs/ensembles/all/ensemble4/model_<key>_*.csv); the shaded baryonic band is
-the same interval of the realisations of ensemble 4 (outputs/baryons/ensemble4/). The
+the same interval of the circular speeds of the realisations of ensemble 4 drawn from
+outputs/baryons/ensemble4/band.csv. The
 legend gives Delta BIC with the BIC of each model marginalised over the realisations
 of ensemble 4 (vgrav.marginal).
 
@@ -25,21 +26,21 @@ sys.path.insert(0, str(ROOT))
 
 from vgrav.figures import MODEL_STYLES, plot_fig2  # noqa: E402
 from vgrav.marginal import marginal_bic  # noqa: E402
-from vgrav.registry import TABLE_ENSEMBLES  # noqa: E402
+from vgrav.registry import TABLE_RECONSTRUCTIONS  # noqa: E402
 from vgrav.results import ensemble_bic  # noqa: E402
 
 LABELS = {"baryonic": "Baryonic (Newtonian)", "qumond_standard": "QUMOND standard", "qumond_simple": "QUMOND simple",
           "qumond_mls": "QUMOND MLS", "veg_verlinde_free": r"VEG (Verlinde, free $a_0^{\rm VEG}$)",
           "reg_dms": "ReG (DiskMass)", "fr_bounded": r"$f(\mathcal{R})$ ($\delta_{\rm sc}\leq 1/3$)",
           "stvg_universal": "STVG (universal)", "cdm_nfw": "CDM NFW", "cdm_einasto": "CDM Einasto",
-          "hmg_s_vertical_ell": r"$s/\ell$-HMG (This Work)"}
+          "hmg_s_rm": r"$s/r_m$-HMG (This Work)"}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dpi", type=int, default=220)
     args = parser.parse_args()
-    marg = {m: marginal_bic(b)[0] for m, b in ensemble_bic("all", 4, TABLE_ENSEMBLES).items()}
+    marg = {m: marginal_bic(b)[0] for m, b in ensemble_bic("all", 4, TABLE_RECONSTRUCTIONS).items()}
     best = min(marg.values())
     values = {m: marg[m] - best for m in MODEL_STYLES}
     for m, v in sorted(values.items(), key=lambda kv: kv[1]):

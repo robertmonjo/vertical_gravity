@@ -25,15 +25,15 @@ MODELS: dict[str, dict] = {
     "cdm_nfw":           {"label": "CDM-NFW", "k": 2},
     "cdm_einasto":       {"label": "CDM-Einasto", "k": 3},
     "hmg_s":             {"label": r"$s\text{-}$HMG (This Work)", "k": 1},
-    "hmg_s_vertical_ell": {"label": r"$s/\ell\text{-}$HMG (This Work)", "k": 2},
+    "hmg_s_rg":          {"label": r"$s/r_m\text{-}$HMG, $r_g=r$ (This Work)", "k": 1},
+    "hmg_s_rm": {"label": r"$s/r_m\text{-}$HMG (This Work)", "k": 2},
 }
 
 # rows of the two BIC tables of the paper, in order (STVG free and the unbounded f(R)-like
 # prescription are discussed in the text)
 TABLE_RECONSTRUCTIONS = ["baryonic", "qumond_simple", "qumond_standard", "qumond_mls", "veg_verlinde",
                          "veg_verlinde_free", "fr_bounded", "reg_dms", "reg_free", "stvg_universal", "cdm_nfw",
-                         "cdm_einasto", "hmg_s", "hmg_s_vertical_ell"]
-TABLE_ENSEMBLES = [m for m in TABLE_RECONSTRUCTIONS if m != "reg_free"]
+                         "cdm_einasto", "hmg_s", "hmg_s_rg", "hmg_s_rm"]
 
 RECONSTRUCTIONS = {"mcgaugh_imig": ("McGaugh2018_Imig2025", "MI"), "lian_wang": ("Wang2026_Lian2022", "LW"),
                    "de_salas": ("deSalas2019_B2", "B2"), "mcmillan": ("McMillan2017", "MM")}
@@ -42,11 +42,11 @@ RECONSTRUCTIONS = {"mcgaugh_imig": ("McGaugh2018_Imig2025", "MI"), "lian_wang": 
 def gravity_space(model: str, r_data_max: dict | None = None):
     """(bounds in the fitted coordinates, function to the named parameters).
 
-    s-HMG is fitted with Nelder-Mead (FITTING_METHOD); s/ell-HMG, whose every evaluation
-    integrates the vertical field on fine nodes, by vgrav.vicinity.fit in (log10 s, log10 ell).
+    s-HMG and s/r_m-HMG with r_g = r are fitted in log10 s by vgrav.vicinity.fit_tied; s/r_m-HMG,
+    whose every evaluation integrates the vertical field on fine nodes, by vgrav.vicinity.fit in
+    (log10 s, log10 r_m).
     """
     ln = math.log
-    s_lo, s_hi = (ln(x) for x in value("models.hmg_s_bounds"))
     cdm = value("models.cdm_bounds")
     if model in ("baryonic", "veg_verlinde"):
         return [], (lambda p: {}) if model == "baryonic" else (lambda p: {"a0": a0_verlinde()})
@@ -62,11 +62,11 @@ def gravity_space(model: str, r_data_max: dict | None = None):
     if model == "cdm_einasto":
         return ([tuple(cdm["log10_rho_sun_GeV"]), tuple(cdm["log10_r_s"]), tuple(cdm["alpha_einasto"])],
                 lambda p: {"log10_rho_sun_GeV": p[0], "log10_r_s": p[1], "alpha": p[2]})
-    if model == "hmg_s":
-        return [(s_lo, s_hi)], lambda p: {"s": math.exp(p[0])}
-    if model == "hmg_s_vertical_ell":
+    if model in vicinity.TIED_ELL:
+        return [tuple(math.log10(x) for x in value("models.hmg_s_bounds"))], lambda p: {"s": 10.0 ** p[-1]}
+    if model == "hmg_s_rm":
         return vicinity.bounds(), vicinity.to_params
     raise ValueError(f"no free gravity parameters for {model!r}")
 
 
-FITTING_METHOD = {"hmg_s": "Nelder-Mead"}
+FITTING_METHOD: dict[str, str] = {}

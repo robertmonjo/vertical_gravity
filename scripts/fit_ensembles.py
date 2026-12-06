@@ -8,12 +8,14 @@ the kinematic points.
 For each realisation (outputs/baryons/ensemble<n>/, or outputs/baryons/<label>/ for the
 ensemble of a single reconstruction):
   v_N      circular speed of the realisation drawn from the band (band.csv); used by the
-           models built on the circular speed of the baryons (HMG, f(R), VEG, STVG);
-           the vertical field of s/ell-HMG uses rho and the gradient of its Poisson potential;
+           models built on the circular speed of the baryons (HMG, f(R), VEG, STVG, and the
+           CDM haloes, which are added to it);
+           the vertical fields of the HMG models use rho and the gradient of its Poisson potential;
   rho      Imig-based density calibrated to v_N; used by QUMOND, STVG, refracted gravity
            and the mass of VEG;
-  Phi_N    Newtonian potential of rho (mc100_baryonic_vertical.csv), and its circular speed
-           (mc100_baryonic_radial.csv), used by the CDM haloes, which are added to it.
+  Phi_N    Newtonian potential of rho (mc100_baryonic_vertical.csv), to which the vertical
+           field of the CDM haloes is added, and its circular speed (mc100_baryonic_radial.csv),
+           used by the vertical field of f(R).
 
 Output, for each radial data vector V and ensemble n (<label> for a single reconstruction):
   outputs/ensembles/<V>/ensemble<n>/fits.csv      draw, model, k, N, m2lnL, chi2, BIC, parameters
@@ -46,7 +48,7 @@ from vgrav.fitting import interior_starts, minimise  # noqa: E402
 from vgrav.likelihood import minus_two_ln_l  # noqa: E402
 from vgrav import vicinity  # noqa: E402
 from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial,  # noqa: E402
-                          hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
+                          nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
@@ -57,16 +59,19 @@ from vgrav.solver import axisymmetric_operator, gradients, make_grid, monopole_b
 BARYONS = ROOT / "outputs" / "baryons"
 OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
-FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto", "hmg_s")
-# s/ell-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
+FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto")
+# s-HMG and s/r_m-HMG with r_g = r: vertical field of s/r_m-HMG with the sphere radius tied to r
+# (vgrav.vicinity.TIED_ELL), s fitted by vgrav.vicinity.fit_tied
+TIED = tuple(vicinity.TIED_ELL)
+# s/r_m-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
 # Nelder-Mead), refined with Nelder-Mead with the curl-free part of its spatial correction
 # (vgrav.vicinity.curl_free_potential), which defines the model, from that point and from the best
-# start of the other intervals of ell (vgrav.vicinity.refine)
-VICINITY = ("hmg_s_vertical_ell",)
+# start of the other intervals of r_m (vgrav.vicinity.refine)
+VICINITY = ("hmg_s_rm",)
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
 # refracted gravity with free parameters solves its field equation at every step of the
 # minimisation and is fitted only on request (--models reg_free)
-DEFAULT_MODELS = FIXED + FITTED + VICINITY
+DEFAULT_MODELS = FIXED + FITTED + TIED + VICINITY
 OPTIONS = {method: value(f"optimisers.{method}") for method in ("L-BFGS-B", "Nelder-Mead")}
 STATE: dict = {}
 
@@ -151,10 +156,7 @@ def predict(model, ens, i, p):
             rho_s, rs, al = einasto_density_from_local(params["log10_rho_sun_GeV"], params["log10_r_s"], params["alpha"])
             mass = lambda x: einasto_mass(x, rho_s, rs, al)  # noqa: E731
         vc_h, phi_h = spherical_vc_and_phi(r, rv, zv, mass)
-        return np.sqrt(np.maximum(vc_p ** 2 + vc_h ** 2, 0.0)), phi_n + phi_h
-    if model == "hmg_s":
-        s = params["s"]
-        return hmg_radial(v_n ** 2, r, s), hmg_vertical(rv, zv, np.interp(rv, r, vc_p) ** 2, phi_n, s)
+        return np.sqrt(np.maximum(v_n ** 2 + vc_h ** 2, 0.0)), phi_n + phi_h
     raise ValueError(f"no prediction for {model!r}")
 
 
@@ -185,7 +187,7 @@ def vicinity_state(ens, i):
 
 
 def predict_vicinity(ens, i, vstate, p):
-    """s/ell-HMG for p = (log10 s, log10 ell)."""
+    """s/r_m-HMG for p = (log10 s, log10 r_m)."""
     nodes, radius, v2, table = vstate[:4]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
@@ -195,12 +197,23 @@ def predict_vicinity(ens, i, vstate, p):
 
 
 def predict_curl_free(ens, i, vstate, p):
-    """s/ell-HMG with the curl-free part of its spatial correction, for p = (log10 s, log10 ell)."""
+    """s/r_m-HMG with the curl-free part of its spatial correction, for p = (log10 s, log10 r_m)."""
     grid = STATE["grid"]
     v2_grid, coarse = vstate[4], vstate[5]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
     rho_l = vicinity.density_on_grid(coarse, p[1], STATE["coarse_interp"], grid.shape)
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.curl_free_vertical(ens["phi_n"][i], psi, grid, rv, zv)
+
+
+def predict_tied(model, ens, i, vstate, log10_s):
+    """s-HMG or s/r_m-HMG with r_g = r: as predict_curl_free with the sphere radius tied to r."""
+    grid = STATE["grid"]
+    v2_grid, coarse = vstate[4], vstate[5]
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    s = 10.0 ** log10_s
+    rho_l = vicinity.tied_density(coarse, model, s, STATE["coarse_interp"], grid.shape)
     psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
     return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.curl_free_vertical(ens["phi_n"][i], psi, grid, rv, zv)
 
@@ -270,7 +283,7 @@ def fit_draw(task):
     ens = STATE["ensembles"][n]
     models = STATE["models"]
     fixed, m_enc = fixed_predictions(ens, i, models)
-    vstate = vicinity_state(ens, i) if "hmg_s_vertical_ell" in models else None
+    vstate = vicinity_state(ens, i) if set(models) & set(VICINITY + TIED) else None
     ens.setdefault("m_enc", {})[i] = m_enc
     results = {v: {} for v in STATE["variants"]}
     curves = {key: pred for key, pred in fixed.items()}
@@ -301,7 +314,18 @@ def fit_draw(task):
             results[variant][model] = m2(pred) + (to_params(x),)
             if variant == "all":
                 curves[model] = pred
-        if "hmg_s_vertical_ell" in models:
+        for model in (m for m in TIED if m in models):
+            def objective_tied(x):
+                with np.errstate(all="ignore"):
+                    t = m2(predict_tied(model, ens, i, vstate, x))[0]
+                return t if np.isfinite(t) else 1e12
+
+            x, _ = vicinity.fit_tied(objective_tied)
+            pred = predict_tied(model, ens, i, vstate, x)
+            results[variant][model] = m2(pred) + (gravity_space(model)[1]([x]),)
+            if variant == "all":
+                curves[model] = pred
+        if "hmg_s_rm" in models:
             def objective(p):
                 with np.errstate(all="ignore"):
                     t = m2(predict_vicinity(ens, i, vstate, p))[0]
@@ -316,9 +340,9 @@ def fit_draw(task):
 
             x, _ = vicinity.refine(objective_curl_free, x0, starts)
             pred = predict_curl_free(ens, i, vstate, x)
-            results[variant]["hmg_s_vertical_ell"] = m2(pred) + (vicinity.to_params(x),)
+            results[variant]["hmg_s_rm"] = m2(pred) + (vicinity.to_params(x),)
             if variant == "all":
-                curves["hmg_s_vertical_ell"] = pred
+                curves["hmg_s_rm"] = pred
     return n, i, results, curves
 
 

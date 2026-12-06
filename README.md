@@ -24,7 +24,8 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 |---|---|---|---|
 | Table 2, model comparison per reconstruction: disc fixed (ensemble of each reconstruction alone and of the four) and disc fitted | `python scripts/bic_tables.py --rows-dir tables` | `tables/bic_reconstruction_rows.tex` | seconds |
 | Table C1, realisations of the ensembles of Table 2 | the same | `tables/bic_mc100_rows.tex` | seconds |
-| Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py` | standard output | seconds |
+| Tables C2-C7, the other radial vectors (`bird_jeans`, `fig2_all`, `no_eilers`, `no_wang`, `overlap_correlated`, `wang_only`) | `python scripts/bic_tables.py --variant <v> --rows-dir tables` | `tables/bic_reconstruction_rows_<v>.tex` | seconds |
+| Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py --variant <v>` | `outputs/marginal_bic_<v>.txt` | seconds |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
 | Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |
 
@@ -84,14 +85,15 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 | `veg_verlinde_free` | the same with a0 free | a0 |
 | `fr_bounded` | f(R) gravity, nu = 1 + delta_sc exp(-x/x_c), x = g_N/a0, delta_sc <= 1/3 | delta_sc, x_c |
 | `reg_dms` | refracted gravity solved with its field equation on nested grids, with the parameters of the DiskMass Survey (Cesare et al. 2020) | none |
-| `reg_free` | the same with its three parameters free within the priors of Cesare et al. (2020); fitted per reconstruction and, on request, to the ensembles of Table 2 | eps0, Q, rho_c |
+| `reg_free` | the same with its three parameters free within the priors of Cesare et al. (2020); fitted per reconstruction and, on request (`--models reg_free`), to the ensembles of every radial vector | eps0, Q, rho_c |
 | `stvg_universal` | STVG with the parameters of Moffat & Rahvar (2013), solved on the grid | none |
 | `stvg_free` | the same with alpha and mu free; one fit per reconstruction | alpha, mu |
 | `cdm_nfw`, `cdm_einasto` | NFW and Einasto haloes parametrised by the local dark-matter density | 2, 3 |
-| `hmg_s` | s-HMG | s |
-| `hmg_s_vertical_ell` | s/ell-HMG: s-HMG rotation curve; vertical field with the mean baryonic density within a sphere of radius ell centred on each point (`vgrav/vicinity.py`) | s, ell |
+| `hmg_s` | s-HMG: rotation curve of `hmg_radial`; vertical field of `hmg_s_rm` with the sphere radius equal to the Galactocentric radius r of each point (r_m = r) | s |
+| `hmg_s_rg` | s/r_m-HMG with r_g = r: as `hmg_s` with the sphere radius r/s | s |
+| `hmg_s_rm` | s/r_m-HMG: rotation curve of `hmg_radial`; vertical field with the mean baryonic density within a sphere of radius r_m centred on each point, from the curl-free part of the spatial correction (`vgrav/vicinity.py`) | s, r_m |
 
-The equations are in Appendix B of the paper and in `vgrav/models.py`; labels and numbers of parameters are in `vgrav/registry.py`. Every fit starts from a grid of points at 1/4, 1/2 and 3/4 of the range of each parameter (`vgrav/fitting.py`); s-HMG uses Nelder–Mead and the others L-BFGS-B, except s/ell-HMG, which starts from the best point of a grid in (log10 s, log10 ell) and is refined with Nelder–Mead (`vgrav/vicinity.py`).
+The equations are in Appendix B of the paper and in `vgrav/models.py`; labels and numbers of parameters are in `vgrav/registry.py`. Every fit starts from a grid of points at 1/4, 1/2 and 3/4 of the range of each parameter (`vgrav/fitting.py`) and uses L-BFGS-B, except the HMG models (`vgrav/vicinity.py`): s-HMG and s/r_m-HMG with r_g = r are fitted separately for s < 1 and s > 1 from the best point of a grid in log10 s (bounded Brent with the disc fixed; with the disc fitted, a profile in log10 s with the disc factors minimised at each node, then Nelder–Mead over the disc factors and log10 s), and s/r_m-HMG starts from the best point of a grid in (log10 s, log10 ell) and is refined with Nelder–Mead.
 
 ### Parameters
 
@@ -117,7 +119,7 @@ vgrav/      library: parameters, observations, likelihood, reconstructions, bary
             solver, models, registry, fitting, marginal, results, figures
 scripts/    the commands above
 outputs/    baryons/ (reconstructions, bands, realisations), reconstructions/ and
-            ensembles/ (fits), marginal_bic.txt
+            ensembles/ (fits), marginal_bic_<variant>.txt
 tables/     rows of the BIC tables of the paper
 figs/       Figs. 1 and 2
 ```

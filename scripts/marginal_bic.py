@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from vgrav.marginal import marginal_bic  # noqa: E402
-from vgrav.registry import RECONSTRUCTIONS, TABLE_ENSEMBLES, TABLE_RECONSTRUCTIONS  # noqa: E402
+from vgrav.registry import RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
 from vgrav.results import ENSEMBLES, ensemble_bic, reconstruction_fits  # noqa: E402
 
 
@@ -36,16 +36,28 @@ def reconstructions(variant: str) -> None:
         print(f"{m:<20} {b - best:9.1f}   ({n:.2f})")
 
 
+def fitted(variant: str, n, model: str) -> bool:
+    """Whether the model has been fitted to every realisation of ensemble n."""
+    try:
+        ensemble_bic(variant, n, [model])
+    except KeyError:
+        return False
+    return True
+
+
 def ensembles(variant: str) -> None:
+    """Delta BIC^marg of the models fitted to every realisation of each ensemble (-- otherwise)."""
     res = {}
     for n in ENSEMBLES:
-        marg = {m: marginal_bic(b)[0] for m, b in ensemble_bic(variant, n, TABLE_ENSEMBLES).items()}
+        models = [m for m in TABLE_RECONSTRUCTIONS if fitted(variant, n, m)]
+        marg = {m: marginal_bic(b)[0] for m, b in ensemble_bic(variant, n, models).items()}
         best = min(marg.values())
         res[n] = {m: v - best for m, v in marg.items()}
     print(f"% ensembles, variant {variant}: Delta BIC^marg over the realisations of each ensemble")
     print(f"{'model':<20}" + "".join(f"{'ensemble ' + str(n):>12}" for n in res))
-    for m in sorted(TABLE_ENSEMBLES, key=lambda m: res[ENSEMBLES[-1]][m]):
-        print(f"{m:<20}" + "".join(f"{res[n][m]:12.1f}" for n in res))
+    last = res[ENSEMBLES[-1]]
+    for m in sorted(TABLE_RECONSTRUCTIONS, key=lambda m: last.get(m, float("inf"))):
+        print(f"{m:<20}" + "".join(f"{res[n][m]:12.1f}" if m in res[n] else f"{'--':>12}" for n in res))
 
 
 def main():

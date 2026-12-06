@@ -8,19 +8,34 @@ minimising
     -2 ln L = [likelihood of the kinematic data, vgrav.likelihood]
             + ((rho_thin - rho_thin,obs) / sigma_thin)^2 + ((rho_thick - rho_thick,obs) / sigma_thick)^2,
 
-with the thin- and thick-disc factors z_thin, z_thick free for every model. The local
-densities are rho_d = z_d c_sun rho_d,obs, with c_sun the calibration correction at the
-Sun. BIC = -2 ln L_max + k ln N, where k counts the gravity parameters and the two disc
+with the thin- and thick-disc factors z_thin, z_thick free for every model. The factors
+multiply the density column at each radius by z_thin f_thin(R) + z_thick f_thick(R) +
+(1 - f_thin - f_thick), with f the fractions of the surface density in the thin and thick discs
+of Wang et al. (2026) (vgrav.baryonic.disc_scale). The local densities of the model are
+rho_d = z_d c_sun rho_d,template, with c_sun the calibration correction at the Sun and
+rho_d,template the mid-plane stellar density of the template at the Sun split between the
+thin and thick discs in the ratio of the mid-plane densities of those discs.
+BIC = -2 ln L_max + k ln N, where k counts the gravity parameters and the two disc
 factors, and N the kinematic points plus the two local densities.
 
 Models solved on the grid with no free gravity parameter (QUMOND, refracted gravity with
-the DiskMass parameters) are fitted by a grid search over the disc factors; s/ell-HMG by
-vgrav.vicinity.fit over the disc factors, log10 s and log10 ell with the vertical integral at fixed
+the DiskMass parameters) are fitted by a grid search over the disc factors; s-HMG and s/r_m-HMG
+with r_g = r (sphere radius of the vertical field tied to r, vgrav.vicinity.TIED_ELL) by Nelder-Mead
+over the disc factors and log10 s in each branch of s (vgrav.vicinity.tied_branches), from the best
+node of a profile in log10 s with the disc factors minimised at each node and from the disc starts
+below at that s; s/r_m-HMG by
+vgrav.vicinity.fit over the disc factors, log10 s and log10 r_m with the vertical integral at fixed
 R, refined with the curl-free part of its spatial correction (vgrav.vicinity.curl_free_potential),
 with the Newtonian field and the sphere means combined linearly from those of the three parts of the
 density; STVG uses
 kernels linear in the density (vgrav.models.stvg_grid_kernel), so that its fits cost
 only linear combinations; alpha and mu free: mu is profiled on a logarithmic grid.
+The other fits start from the disc factors of the priors, from those displaced by one prior width,
+and from the best points of the coarse disc grid of the grid search at the starting gravity
+parameters (disc_grid_starts); refracted gravity with free parameters also starts from the fit with
+the DiskMass parameters, the nested model, whose disc factors come from the grid search, and, for the
+radial variants other than the full vector, from the fit to the full vector; its Nelder-Mead search is
+restarted from its own result while -2 ln L keeps falling (optimisers.refracted_free_restarts).
 
 Usage
 -----
@@ -45,12 +60,12 @@ sys.path.insert(0, str(ROOT))
 
 from vgrav._constants import G  # noqa: E402
 from vgrav.baryonic import (calibrate_imig_draw, control_radii, disc_fractions, disc_scale,  # noqa: E402
-                            imig_precompute)
+                            imig_precompute, stellar_density)
 from vgrav.fitting import interior_starts, minimise  # noqa: E402
 from vgrav.likelihood import minus_two_ln_l  # noqa: E402
 from vgrav import vicinity  # noqa: E402
 from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial,  # noqa: E402
-                          hmg_vertical, nfw_density_from_local, nfw_mass, nu_fr,
+                          nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, r_sun, value  # noqa: E402
@@ -94,11 +109,15 @@ def build_state(configs):
     precomp = imig_precompute(grid)
     lo, hi = value("calibration.correction_bounds")
     i_sun = int(np.argmin(np.abs(control_radii() - r_sun())))
+    tt, tk = template_local_densities(grid, precomp)
+    STATE["template_local"] = (tt, tk)
     bases, prior = {}, {}
     for c in configs:
         bases[c] = build_basis(RECONSTRUCTIONS[c][0], grid, precomp, rv, zv)
         c_sun = float(np.clip(bases[c]["weights"][i_sun], lo, hi))
-        prior[c] = (1.0 / c_sun, 1.0 / c_sun, c_sun)
+        # disc factors at which the local densities of the model equal the measured ones
+        prior[c] = (value("local_densities.rho_thin")[0] / (c_sun * tt),
+                    value("local_densities.rho_thick")[0] / (c_sun * tk), c_sun)
     RR, ZZ = np.meshgrid(grid.R, grid.z, indexing="ij")
     r_cells = np.sqrt(RR ** 2 + ZZ ** 2).ravel()
     order = np.argsort(r_cells)
@@ -116,11 +135,24 @@ def build_state(configs):
     STATE["r_grid_nodes"] = np.maximum(np.hypot(rr, zz), 1e-6)
     STATE["vicinity_parts"] = {c: vicinity_parts(c) for c in configs}
     print(f"State built in {time.time() - t0:.0f} s; c_sun "
-          + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs), flush=True)
+          + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs)
+          + f"; template local densities {tt:.4f}, {tk:.5f} Msun pc^-3", flush=True)
+
+
+def template_local_densities(grid, precomp):
+    """Mid-plane stellar density of the template at the Sun [Msun pc^-3], split between the thin and
+    thick discs in the ratio of the mid-plane densities of the discs of Wang et al. (2026)."""
+    j0 = int(np.argmin(np.abs(grid.z)))
+    rho = float(np.interp(r_sun(), grid.R, precomp.stellar[:, j0])) / 1e9
+    one, zero = np.array([r_sun()]), np.array([0.0])
+    thin = float(stellar_density(one, zero, thin=True)[0])
+    thick = float(stellar_density(one, zero, thin=False)[0])
+    return rho * thin / (thin + thick), rho * thick / (thin + thick)
 
 
 def local_densities(zt, zk, c_sun):
-    return zt * c_sun * value("local_densities.rho_thin")[0], zk * c_sun * value("local_densities.rho_thick")[0]
+    tt, tk = STATE["template_local"]
+    return zt * c_sun * tt, zk * c_sun * tk
 
 
 def prior_term(zt, zk, c_sun):
@@ -148,6 +180,15 @@ def disc_starts(config):
     return [disc_point(config, i, i) for i in (0, 1, -1)]
 
 
+def disc_grid_starts(config, objective_disc):
+    """Disc factors of the likelihood.disc_grid_refine_starts lowest points of objective_disc(z_thin,
+    z_thick) on the coarse grid of the grid search (likelihood.disc_grid_coarse, in prior widths)."""
+    coarse = value("likelihood.disc_grid_coarse")
+    points = list(dict.fromkeys(disc_point(config, i, j) for i in coarse for j in coarse))
+    values = np.array([objective_disc(zt, zk) for zt, zk in points])
+    return [points[k] for k in np.argsort(values)[:int(value("likelihood.disc_grid_refine_starts"))]]
+
+
 # ── predictions ───────────────────────────────────────────────────────────────
 
 def scaled_inputs(config, zt, zk):
@@ -171,7 +212,7 @@ def verlinde_mass(config, zt, zk, a0_value):
 
 def predict(model, config, theta, zt, zk):
     """v_c on r_line and Phi(R, z) - Phi(R, 0) at the vertical points."""
-    r_line, v2_rad, v2_vert, phi_sc = scaled_inputs(config, zt, zk)
+    r_line, v2_rad, _, phi_sc = scaled_inputs(config, zt, zk)
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     vc_sc = np.sqrt(v2_rad)
     params = gravity_space(model, STATE["r_max"])[1](theta)
@@ -191,13 +232,10 @@ def predict(model, config, theta, zt, zk):
         rho_s, rs, al = einasto_density_from_local(params["log10_rho_sun_GeV"], params["log10_r_s"], params["alpha"])
         vc_h, phi_h = spherical_vc_and_phi(r_line, rv, zv, lambda r: einasto_mass(r, rho_s, rs, al))
         return np.sqrt(v2_rad + vc_h ** 2), phi_sc + phi_h
-    if model == "hmg_s":
-        s = params["s"]
-        return hmg_radial(v2_rad, r_line, s), hmg_vertical(rv, zv, v2_vert, phi_sc, s)
     raise ValueError(f"no prediction for {model!r}")
 
 
-# ── s/ell-HMG ─────────────────────────────────────────────────────────────────
+# ── s/r_m-HMG ─────────────────────────────────────────────────────────────────
 
 def vicinity_parts(config):
     """rho = rho_0 + z_thin rho_thin + z_thick rho_thick (vgrav.baryonic.disc_scale): Newtonian field at
@@ -220,7 +258,7 @@ def vicinity_parts(config):
 
 
 def predict_vicinity(config, p):
-    """s/ell-HMG for p = (z_thin, z_thick, log10 s, log10 ell)."""
+    """s/r_m-HMG for p = (z_thin, z_thick, log10 s, log10 r_m)."""
     parts = STATE["vicinity_parts"][config]
     nodes = STATE["vicinity_nodes"]
     _, fr, fz = nodes
@@ -236,7 +274,7 @@ def predict_vicinity(config, p):
 
 
 def predict_curl_free(config, p):
-    """s/ell-HMG with the curl-free part of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 ell)."""
+    """s/r_m-HMG with the curl-free part of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 r_m)."""
     grid = STATE["grid"]
     parts = STATE["vicinity_parts"][config]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
@@ -253,8 +291,63 @@ def predict_curl_free(config, p):
     return hmg_radial(v2_rad, r_line, s), vicinity.curl_free_vertical(phi_sc, psi, grid, rv, zv)
 
 
+def predict_tied(config, model, p):
+    """s-HMG or s/r_m-HMG with r_g = r for p = (z_thin, z_thick, log10 s): as predict_curl_free with
+    the sphere radius tied to r."""
+    grid = STATE["grid"]
+    parts = STATE["vicinity_parts"][config]
+    rv, zv = STATE["vertical"][0], STATE["vertical"][1]
+    r_line, v2_rad, _, phi_sc = scaled_inputs(config, p[0], p[1])
+    w = np.array([1.0, p[0], p[1]])
+    d_r, d_z = np.tensordot(w, parts["grid_dr"], axes=1), np.tensordot(w, parts["grid_dz"], axes=1)
+    v2_grid = np.maximum(STATE["r_grid_nodes"] * np.hypot(d_r, d_z), 1e-12)
+    coarse = np.tensordot(w, parts["coarse"], axes=1)
+    s = 10.0 ** p[2]
+    rho_l = vicinity.tied_density(coarse, model, s, STATE["coarse_interp"], grid.shape)
+    if "poisson" not in STATE:
+        STATE["poisson"] = axisymmetric_operator(grid)
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    return hmg_radial(v2_rad, r_line, s), vicinity.curl_free_vertical(phi_sc, psi, grid, rv, zv)
+
+
+def fit_tied(task):
+    """s-HMG or s/r_m-HMG with r_g = r with the disc factors free: in each branch of s, a profile over a grid
+    of log10 s with the disc factors minimised at each node (optimisers.hmg_s_tied_profile), then
+    Nelder-Mead (optimisers.hmg_s_tied_disc) over (z_thin, z_thick, log10 s) from the best profile node and
+    its disc factors, and from the disc starts and the disc grid starts at that s; the lower of the branch
+    minima."""
+    config, variant, model = task
+    c_sun = STATE["prior"][config][2]
+
+    def objective(p):
+        with np.errstate(all="ignore"):
+            vc, phi = predict_tied(config, model, p)
+            t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
+        return t if np.isfinite(t) else 1e12
+
+    prof = dict(value("optimisers.hmg_s_tied_profile"))
+    step = prof.pop("step_dex")
+    best = None
+    for lo, hi in vicinity.tied_branches():
+        xs = np.arange(lo, hi + 1e-9, step)
+        nodes = [minimise(lambda d, x=x: objective([*d, x]), disc_starts(config)[:1], disc_bounds(config),
+                          method="Nelder-Mead", options=prof) for x in xs]
+        j = int(np.argmin([n.fun for n in nodes]))
+        s0 = xs[j]
+        starts = [tuple(nodes[j].x)] + disc_starts(config) + disc_grid_starts(config, lambda zt, zk: objective([zt, zk, s0]))
+        res = minimise(objective, [np.r_[d, s0] for d in starts], disc_bounds(config) + [(lo, hi)],
+                       method="Nelder-Mead", options=value("optimisers.hmg_s_tied_disc"))
+        if best is None or res.fun < best.fun:
+            best = res
+    x = best.x
+    vc, phi = predict_tied(config, model, x)
+    m2, chi2 = score(config, variant, vc, phi)
+    return [row(variant, config, model, m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
+                gravity_space(model)[1](x[2:]))]
+
+
 def fit_vicinity(task):
-    """s/ell-HMG with the disc factors free: vgrav.vicinity.fit from each disc start."""
+    """s/r_m-HMG with the disc factors free: vgrav.vicinity.fit from each disc start."""
     config, variant = task
     c_sun = STATE["prior"][config][2]
 
@@ -264,7 +357,9 @@ def fit_vicinity(task):
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
-    x0, _, starts = vicinity.fit(objective, extra_starts=disc_starts(config), extra_bounds=disc_bounds(config),
+    x_prior = vicinity.fit(objective, extra_starts=disc_starts(config)[:1], extra_bounds=disc_bounds(config))[0]
+    grid = disc_grid_starts(config, lambda zt, zk: objective([zt, zk, *x_prior[2:]]))
+    x0, _, starts = vicinity.fit(objective, extra_starts=disc_starts(config) + grid, extra_bounds=disc_bounds(config),
                                  with_starts=True)
 
     def objective_curl_free(p):
@@ -276,7 +371,7 @@ def fit_vicinity(task):
     x, _ = vicinity.refine(objective_curl_free, x0, starts, extra_bounds=disc_bounds(config))
     vc, phi = predict_curl_free(config, x)
     m2, chi2 = score(config, variant, vc, phi)
-    return [row(variant, config, "hmg_s_vertical_ell", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
+    return [row(variant, config, "hmg_s_rm", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
                 vicinity.to_params(x))]
 
 
@@ -322,7 +417,6 @@ def fit_algebraic(task):
     bounds_g, to_params = gravity_space(model, STATE["r_max"])
     bounds = disc_bounds(config) + bounds_g
     g_starts = interior_starts(bounds_g) if bounds_g else [np.array([])]
-    starts = [np.r_[d, g] for d in disc_starts(config) for g in g_starts]
     rows = []
     for variant in RADIAL_VARIANTS:
         def objective(p):
@@ -331,6 +425,8 @@ def fit_algebraic(task):
                 total = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
             return total if np.isfinite(total) else 1e12
 
+        grid = disc_grid_starts(config, lambda zt, zk: objective(np.r_[zt, zk, g_starts[0]]))
+        starts = [np.r_[d, g] for d in disc_starts(config) + grid for g in g_starts]
         method = FITTING_METHOD.get(model, "L-BFGS-B")
         best = minimise(objective, starts, bounds, method=method, options=OPTIONS[method])
         vc, phi = predict(model, config, best.x[2:], best.x[0], best.x[1])
@@ -394,9 +490,10 @@ def fit_grid_search(task):
 
 def fit_reg_free(task):
     """Refracted gravity with eps0, Q and log10 rho_c free within the priors of Cesare et al.
-    (2020); Nelder-Mead from their DiskMass fit, from the starting point of their MCMC chains
-    and from the centre of the priors."""
-    config, variant = task
+    (2020); Nelder-Mead from their DiskMass fit, from the starting point of their MCMC chains,
+    from the centre of the priors and from the given extra start points, restarted from its own
+    result while -2 ln L falls by more than optimisers.refracted_free_restarts.min_gain."""
+    config, variant, dms_disc, extra_starts = task
     c_sun = STATE["prior"][config][2]
     b = value("models.refracted_bounds")
     bounds = disc_bounds(config) + [tuple(b["eps0"]), tuple(b["Q"]), tuple(b["log10_rho_c"])]
@@ -413,8 +510,17 @@ def fit_reg_free(task):
     mcmc = value("models.refracted_mcmc_start")
     starts = [[zt0, zk0] + [dms[n] for n in names], [zt0, zk0] + [mcmc[n] for n in names],
               [zt0, zk0] + list(interior_starts(bounds[2:])[0])]
+    if dms_disc is not None:
+        starts.append(list(dms_disc) + [dms[n] for n in names])
+    starts += [list(x) for x in extra_starts]
     best = minimise(objective, starts, bounds, method="Nelder-Mead",
                     options=value("optimisers.refracted_free"))
+    restarts = value("optimisers.refracted_free_restarts")
+    for _ in range(int(restarts["passes"])):
+        res = minimise(objective, [best.x], bounds, method="Nelder-Mead", options=value("optimisers.refracted_free"))
+        if res.fun > best.fun - restarts["min_gain"]:
+            break
+        best = res
     vc, phi = solved_prediction(config, "reg_free", best.x[0], best.x[1], dict(zip(names, best.x[2:])))
     m2, chi2 = score(config, variant, vc, phi)
     return [row(variant, config, "reg_free", m2 + prior_term(best.x[0], best.x[1], c_sun), chi2,
@@ -466,7 +572,9 @@ def fit_stvg(config, variant, kernels):
 
     opts = OPTIONS["L-BFGS-B"]
     ker = kernels[(config, uni["mu"])]
-    best = minimise(objective_for(ker, lambda p: uni["alpha"]), disc_starts(config), disc_bounds(config), options=opts)
+    objective_uni = objective_for(ker, lambda p: uni["alpha"])
+    grid = disc_grid_starts(config, lambda zt, zk: objective_uni([zt, zk]))
+    best = minimise(objective_uni, disc_starts(config) + grid, disc_bounds(config), options=opts)
     vc, phi = stvg_predict(config, ker, best.x[0], best.x[1], uni["alpha"])
     m2, chi2 = score(config, variant, vc, phi)
     rows.append(row(variant, config, "stvg_universal", m2 + prior_term(best.x[0], best.x[1], c_sun), chi2,
@@ -478,7 +586,8 @@ def fit_stvg(config, variant, kernels):
     for mu in stvg_mu_grid():
         ker = kernels[(config, mu)]
         res = minimise(objective_for(ker, lambda p: math.exp(p[2])),
-                       [[zt0, zk0, g[0]] for g in interior_starts(a_bounds)], disc_bounds(config) + a_bounds,
+                       [[zt0, zk0, g[0]] for g in interior_starts(a_bounds)]
+                       + [[zt, zk, math.log(uni["alpha"])] for zt, zk in grid], disc_bounds(config) + a_bounds,
                        options=opts)
         if best_free is None or res.fun < best_free[0].fun:
             best_free = (res, mu)
@@ -504,17 +613,19 @@ def write_rows(rows, header):
 def summary():
     with open(OUT_CSV, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    labels = [lab for _, lab in RECONSTRUCTIONS.values()]
     for variant in RADIAL_VARIANTS:
         sub = [r for r in rows if r["variant"] == variant]
+        labels = [lab for _, lab in RECONSTRUCTIONS.values() if any(r["reconstruction"] == lab for r in sub)]
+        if not labels:
+            continue
         best = {c: min(float(r["BIC"]) for r in sub if r["reconstruction"] == c) for c in labels}
         print(f"\n=== {variant}: chi2_nu and Delta BIC per reconstruction ===")
         print(f"{'model':<20}{'k':>3} " + "".join(f"{c + ' chi2nu':>11}{'dBIC':>8}" for c in labels))
         for m in [m for m in MODELS if any(r["model"] == m for r in sub)]:
             cells = ""
             for c in labels:
-                hit = next(r for r in sub if r["model"] == m and r["reconstruction"] == c)
-                cells += f"{float(hit['chi2_nu']):11.2f}{float(hit['BIC']) - best[c]:8.1f}"
+                hit = next((r for r in sub if r["model"] == m and r["reconstruction"] == c), None)
+                cells += f"{'':>19}" if hit is None else f"{float(hit['chi2_nu']):11.2f}{float(hit['BIC']) - best[c]:8.1f}"
             print(f"{m:<20}{MODELS[m]['k'] + 2:>3} {cells}")
 
 
@@ -522,7 +633,7 @@ def run(pool_map, configs, models):
     """Fit the given models; rows of other models already in fits.csv are kept."""
     t0 = time.time()
     algebraic = [m for m in ("baryonic", "veg_verlinde", "veg_verlinde_free", "fr_bounded", "fr_unbounded", "cdm_nfw",
-                             "cdm_einasto", "hmg_s") if m in models]
+                             "cdm_einasto") if m in models]
     rows = []
     for out in pool_map(fit_algebraic, [(c, m) for c in configs for m in algebraic]):
         rows += out
@@ -537,13 +648,32 @@ def run(pool_map, configs, models):
             for v in RADIAL_VARIANTS:
                 rows += [r for r in fit_stvg(c, v, kernels) if r["model"] in models]
         print(f"  [{time.time() - t0:7.0f} s] STVG", flush=True)
-    if "hmg_s_vertical_ell" in models:
+    tied = [m for m in vicinity.TIED_ELL if m in models]
+    for out in pool_map(fit_tied, [(c, v, m) for c in configs for v in RADIAL_VARIANTS for m in tied]):
+        rows += out
+        print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} {out[0]['model']} {out[0]['variant']}", flush=True)
+    if "hmg_s_rm" in models:
         for out in pool_map(fit_vicinity, [(c, v) for c in configs for v in RADIAL_VARIANTS]):
             rows += out
-            print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} hmg_s_vertical_ell {out[0]['variant']}",
+            print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} hmg_s_rm {out[0]['variant']}",
                   flush=True)
     if "reg_free" in models:
-        for out in pool_map(fit_reg_free, [(c, v) for c in configs for v in RADIAL_VARIANTS]):
+        dms_rows = [r for r in rows if r["model"] == "reg_dms"]
+        if not dms_rows and OUT_CSV.exists():
+            with open(OUT_CSV, newline="", encoding="utf-8") as fh:
+                dms_rows = [r for r in csv.DictReader(fh) if r["model"] == "reg_dms"]
+        dms_disc = {(r["reconstruction"], r["variant"]): (float(r["z_thin"]), float(r["z_thick"])) for r in dms_rows}
+        full, others = RADIAL_VARIANTS[0], RADIAL_VARIANTS[1:]
+        full_fit = {}
+        for out in pool_map(fit_reg_free, [(c, full, dms_disc.get((RECONSTRUCTIONS[c][1], full)), []) for c in configs]):
+            rows += out
+            p = json.loads(out[0]["parameters"])
+            full_fit[out[0]["reconstruction"]] = [float(out[0]["z_thin"]), float(out[0]["z_thick"]), p["eps0"], p["Q"],
+                                                  p["log10_rho_c"]]
+            print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} reg_free {full}", flush=True)
+        tasks = [(c, v, dms_disc.get((RECONSTRUCTIONS[c][1], v)), [full_fit[RECONSTRUCTIONS[c][1]]])
+                 for c in configs for v in others]
+        for out in pool_map(fit_reg_free, tasks):
             rows += out
             print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} reg_free {out[0]['variant']}", flush=True)
     labels = {RECONSTRUCTIONS[c][1] for c in configs}

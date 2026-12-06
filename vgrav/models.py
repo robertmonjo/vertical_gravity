@@ -11,8 +11,7 @@ difference Phi(R, z) - Phi(R, 0) at the points of the vertical data, from the ba
   f(R)             nu = 1 + delta_sc exp(-x / x_c), x = g_N / a0 (nu_fr)
   VEG              apparent dark matter of Verlinde (2016, Eq. 7.40), added as a spherical halo
   CDM              NFW and Einasto haloes parametrised by the local dark-matter density
-  HMG              s-HMG: radial and vertical fields of hmg_radial and hmg_vertical;
-                   s/ell-HMG: hmg_radial and the vertical field of vgrav.vicinity
+  HMG              rotation curve of hmg_radial and the vertical field of vgrav.vicinity
 
 Numbers that are not universal constants are read from data/parameters.json.
 """
@@ -70,36 +69,6 @@ def hmg_radial(v2_n: np.ndarray, radius: np.ndarray, s: float) -> np.ndarray:
     x = np.sqrt(2.0 * np.maximum(v2_n, 1e-12)) / (epsilon_from_s(v2_n, radius, s) * v_h)
     extra = 2.0 * C_KMS / t0() * hmg_angular_q_from_x(x)
     return np.sqrt(np.maximum(np.sqrt(1.0 + extra / g_n) * v2_n, 0.0))
-
-
-def integrate_delta_force(delta_k: np.ndarray, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
-    """Integral over z, from 0 to each point, of an extra vertical force (trapezoidal rule)."""
-    out = np.zeros_like(delta_k)
-    for radius in sorted(set(rv)):
-        idx = np.where(np.abs(rv - radius) < 1e-8)[0]
-        order = idx[np.argsort(zv[idx])]
-        z, dk = zv[order], delta_k[order]
-        starts_at_zero = len(z) and z[0] <= 1e-12
-        z0, dk0 = (z, dk) if starts_at_zero else (np.r_[0.0, z], np.r_[0.0, dk])
-        cumulative = np.zeros_like(z0)
-        for i in range(1, len(z0)):
-            cumulative[i] = cumulative[i - 1] + 0.5 * (dk0[i] + dk0[i - 1]) * (z0[i] - z0[i - 1])
-        out[order] = cumulative if starts_at_zero else cumulative[1:]
-    return out
-
-
-def hmg_vertical(rv, zv, v2_n_vert, phi_n, s: float) -> np.ndarray:
-    """s-HMG vertical potential: spatial projection of the HMG correction a_s(r) z / r."""
-    from vgrav.likelihood import vertical_force_from_phi
-
-    rv, zv = np.asarray(rv, dtype=float), np.asarray(zv, dtype=float)
-    r = np.sqrt(rv * rv + zv * zv)
-    k_z_n = vertical_force_from_phi(phi_n, rv, zv)
-    g_r_n = np.maximum(v2_n_vert / np.maximum(rv, 1e-9), 1e-12)
-    v2_space = np.maximum(r * np.sqrt(g_r_n * g_r_n + k_z_n * k_z_n), 1e-12)
-    x_z = np.sqrt(2.0 * v2_space) / (epsilon_from_s(v2_space, r, s) * (r / t0()))
-    extra_space = C_KMS / t0() * hmg_angular_q_from_x(x_z)
-    return phi_n + integrate_delta_force(extra_space * zv / np.maximum(r, 1e-12), rv, zv)
 
 
 # ── f(R) gravity ──────────────────────────────────────────────────────────────
