@@ -1,21 +1,21 @@
 """Vertical field of the HMG models with the vicinity centred on each point (paper, App. B,
-Hyperconical modified gravity): the sphere of radius ell centred on (R, z). In s/r_m-HMG, ell = r_m is a
-fitted constant; in s-HMG, ell = r; in s/r_m-HMG with r_g = r, ell = r / s (TIED_ELL). The rotation curve
+Hyperconical modified gravity): the sphere of radius r_m centred on (R, z). In s/r_m-HMG, r_m is a
+fitted constant; in s-HMG, r_m = r; in s/r_m-HMG with r_g = r, r_m = r / s (TIED_RM). The rotation curve
 of the three models is that of vgrav.models.hmg_radial.
 
-    eps^2(R, z) = rho_ell(R, z) / (s^3 rho_vac) + 1/6,      rho_vac = 3 / (8 pi G t0^2),
-    rho_ell(R, z) = M_b(sphere of radius ell centred on (R, z)) / (4 pi ell^3 / 3).
+    eps^2(R, z) = rho_rm(R, z) / (s^3 rho_vac) + 1/6,      rho_vac = 3 / (8 pi G t0^2),
+    rho_rm(R, z) = M_b(sphere of radius r_m centred on (R, z)) / (4 pi r_m^3 / 3).
 
-For a uniform sphere, with rho_ell replaced by the mean density within r, eps^2 is that of
+For a uniform sphere, with rho_rm replaced by the mean density within r, eps^2 is that of
 s-HMG (vgrav.models.epsilon_from_s). The extra vertical force (c/t0) q(x) z/r, with
 x = sqrt(2 v^2) / (eps r / t0) and v^2 = r |grad Phi_N(R, z)|, is integrated from z = 0 on
-vertical nodes of each radius of the vertical data (quadrature.hmg_ell_vicinity); g_N comes
+vertical nodes of each radius of the vertical data (quadrature.hmg_rm_vicinity); g_N comes
 from the Poisson solution of the baryonic density on the grid of the analysis. The sphere
 mean is exact on the grid: each ring (R', z') contributes its mass times the fraction of its
 circumference inside the sphere.
 
-s-HMG and s/r_m-HMG with r_g = r use the same vertical field with ell tied to the Galactocentric
-radius r of each point (TIED_ELL).
+s-HMG and s/r_m-HMG with r_g = r use the same vertical field with r_m tied to the Galactocentric
+radius r of each point (TIED_RM).
 """
 from __future__ import annotations
 
@@ -30,9 +30,9 @@ from vgrav.parameters import t0, value
 from vgrav.solver import gradients, interp2, monopole_boundary
 
 
-def log_ell_nodes() -> np.ndarray:
-    lo, hi = value("models.hmg_ell_bounds")
-    return np.linspace(math.log10(lo), math.log10(hi), int(value("quadrature.hmg_ell_vicinity")["ell_nodes"]))
+def log_rm_nodes() -> np.ndarray:
+    lo, hi = value("models.hmg_rm_bounds")
+    return np.linspace(math.log10(lo), math.log10(hi), int(value("quadrature.hmg_rm_vicinity")["rm_nodes"]))
 
 
 def rho_vac() -> float:
@@ -42,7 +42,7 @@ def rho_vac() -> float:
 
 def fine_nodes(rv: np.ndarray, zv: np.ndarray):
     """(radii, R, z) of the vertical integration: nodes from z = 0 to the highest point of each radius."""
-    n = int(value("quadrature.hmg_ell_vicinity")["vertical_nodes"])
+    n = int(value("quadrature.hmg_rm_vicinity")["vertical_nodes"])
     radii = np.unique(rv)
     fr = np.concatenate([np.full(n, r0) for r0 in radii])
     fz = np.concatenate([np.linspace(0.0, zv[rv == r0].max(), n) for r0 in radii])
@@ -58,31 +58,31 @@ def newtonian_field(grid, rho: np.ndarray, operator, fr: np.ndarray, fz: np.ndar
 
 
 def sphere_means(grid, rhos, r_pts: np.ndarray, z_pts: np.ndarray) -> np.ndarray:
-    """Mean density of each density of rhos within the spheres of radius 10**log_ell_nodes()
+    """Mean density of each density of rhos within the spheres of radius 10**log_rm_nodes()
     centred on (r_pts, z_pts): array (len(rhos), number of radii, number of points)."""
-    log_ell = log_ell_nodes()
+    log_rm = log_rm_nodes()
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
     total = np.sum(rhos, axis=0)
-    keep = total > total.max() * float(value("quadrature.hmg_ell_vicinity")["cell_floor"])
+    keep = total > total.max() * float(value("quadrature.hmg_rm_vicinity")["cell_floor"])
     rc, zc = rr[keep], zz[keep]
     weight = 2.0 * math.pi * rr * grid.dR * grid.dz
     mass = np.array([(r * weight)[keep] for r in rhos])
-    out = np.empty((len(rhos), len(log_ell), len(r_pts)))
+    out = np.empty((len(rhos), len(log_rm), len(r_pts)))
     for j, (r0, z0) in enumerate(zip(np.asarray(r_pts, float), np.asarray(z_pts, float))):
         dz2 = (zc - z0) ** 2
         base = rc ** 2 + max(r0, 1e-6) ** 2
         den = 2.0 * np.maximum(rc, 1e-9) * max(r0, 1e-6)
-        for k, ell in enumerate(10.0 ** log_ell):
-            a2 = ell * ell - dz2
+        for k, r_m in enumerate(10.0 ** log_rm):
+            a2 = r_m * r_m - dz2
             frac = np.where(a2 > 0, np.arccos(np.clip((base - a2) / den, -1.0, 1.0)) / math.pi, 0.0)
-            out[:, k, j] = mass @ frac / (4.0 / 3.0 * math.pi * ell ** 3)
+            out[:, k, j] = mass @ frac / (4.0 / 3.0 * math.pi * r_m ** 3)
     return out
 
 
-def density_at(log_table: np.ndarray, log10_ell: float) -> np.ndarray:
-    """Interpolation of a table of ln densities (len(log_ell_nodes()), n), linear in log10 ell."""
-    nodes = log_ell_nodes()
-    lg = float(np.clip(log10_ell, nodes[0], nodes[-1]))
+def density_at(log_table: np.ndarray, log10_r_m: float) -> np.ndarray:
+    """Interpolation of a table of ln densities (len(log_rm_nodes()), n), linear in log10 r_m."""
+    nodes = log_rm_nodes()
+    lg = float(np.clip(log10_r_m, nodes[0], nodes[-1]))
     j = int(np.clip(np.searchsorted(nodes, lg) - 1, 0, len(nodes) - 2))
     w = (lg - nodes[j]) / (nodes[j + 1] - nodes[j])
     return np.exp((1 - w) * log_table[j] + w * log_table[j + 1])
@@ -109,23 +109,23 @@ def vertical_potential(phi_n: np.ndarray, x: np.ndarray, nodes, rv: np.ndarray, 
 
 def start_grid() -> tuple[np.ndarray, np.ndarray]:
     """Grid of (log10 s, log10 r_m) from which the fits of s/r_m-HMG start."""
-    step = float(value("optimisers.hmg_ell_start_grid")["step_dex"])
+    step = float(value("optimisers.hmg_rm_start_grid")["step_dex"])
     s_lo, s_hi = (math.log10(v) for v in value("models.hmg_s_bounds"))
-    l_lo, l_hi = (math.log10(v) for v in value("models.hmg_ell_bounds"))
+    l_lo, l_hi = (math.log10(v) for v in value("models.hmg_rm_bounds"))
     return np.arange(s_lo, s_hi + 1e-9, step), np.arange(l_lo, l_hi + 1e-9, step)
 
 
 def bounds() -> list[tuple[float, float]]:
     """Bounds of (log10 s, log10 r_m)."""
     return [tuple(math.log10(v) for v in value("models.hmg_s_bounds")),
-            tuple(math.log10(v) for v in value("models.hmg_ell_bounds"))]
+            tuple(math.log10(v) for v in value("models.hmg_rm_bounds"))]
 
 
 def simplex(x) -> np.ndarray:
-    """Initial Nelder-Mead simplex: x and x + step along each coordinate (optimisers.hmg_ell_simplex),
+    """Initial Nelder-Mead simplex: x and x + step along each coordinate (optimisers.hmg_rm_simplex),
     so that a coordinate equal to zero is not given a vanishing step."""
     x = np.asarray(x, dtype=float)
-    step = float(value("optimisers.hmg_ell_simplex")["step"])
+    step = float(value("optimisers.hmg_rm_simplex")["step"])
     return np.vstack([x] + [x + step * e for e in np.eye(len(x))])
 
 
@@ -133,7 +133,7 @@ def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
     """Minimum of objective(p), p = [*extra, log10 s, log10 r_m]: for every extra start, the best
     point of the start grid in (log10 s, log10 r_m), then Nelder-Mead over all coordinates.
     With with_starts, also the best grid point of every interval of log10 r_m of width
-    optimisers.hmg_ell_start_grid.basin_dex, with the extra coordinates of the minimum."""
+    optimisers.hmg_rm_start_grid.basin_dex, with the extra coordinates of the minimum."""
     log_s, log_l = start_grid()
     grid_pts = [[a, b] for a in log_s for b in log_l]
     extra_starts = extra_starts if extra_starts is not None else [[]]
@@ -149,7 +149,7 @@ def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
             best, best_values = (x, f), values
     if not with_starts:
         return best
-    width = float(value("optimisers.hmg_ell_start_grid")["basin_dex"])
+    width = float(value("optimisers.hmg_rm_start_grid")["basin_dex"])
     l_lo = bounds()[1][0]
     basin = np.array([int(np.floor((g[1] - l_lo) / width + 1e-9)) for g in grid_pts])
     extra = list(best[0][:-2])
@@ -161,9 +161,9 @@ def fit(objective, extra_starts=None, extra_bounds=None, with_starts=False):
 
 
 def refine(objective, x0, starts=(), extra_bounds=None):
-    """Nelder-Mead (optimisers.hmg_ell_curl_free) from x0 and from the point of starts with the lowest
+    """Nelder-Mead (optimisers.hmg_rm_curl_free) from x0 and from the point of starts with the lowest
     objective: (x, objective value) of the lower of the two minima."""
-    opts = value("optimisers.hmg_ell_curl_free")
+    opts = value("optimisers.hmg_rm_curl_free")
     full_bounds = list(extra_bounds or []) + bounds()
     candidates = [np.asarray(x0, dtype=float)]
     if len(starts):
@@ -187,21 +187,21 @@ def to_params(p) -> dict:
 
 
 # ── Sphere radius tied to the Galactocentric radius r = sqrt(R^2 + z^2) ─────────────────
-# With s = r_g / r_m, the vertical field of s/r_m-HMG takes the mass within r_m of the point
-# (ell = r_m). Two one-parameter models fix one of the two radii to r:
-#     hmg_s      s-HMG,               r_m = r      (ell = r)
-#     hmg_s_rg   s/r_m-HMG, r_g = r   r_m = r / s  (ell = r / s)
+# With s = r_g / r_m, the vertical field of s/r_m-HMG takes the mass within r_m of the point,
+# diluted over the radius r_g. Two one-parameter models fix one of the two radii to r:
+#     hmg_s      s-HMG,               r_m = r
+#     hmg_s_rg   s/r_m-HMG, r_g = r   r_m = r / s
 # For every realisation (disc fixed) or reconstruction (disc fitted), s is fitted separately in
 # s < 1 and s > 1 (tied_branches) and the lower of the two minima is kept.
-TIED_ELL = {"hmg_s": lambda s, r: r, "hmg_s_rg": lambda s, r: r / s}
+TIED_RM = {"hmg_s": lambda s, r: r, "hmg_s_rg": lambda s, r: r / s}
 
 
 def tied_density(table, model: str, s: float, interp, shape) -> np.ndarray:
-    """As density_on_grid, with ell(R, z) = TIED_ELL[model](s, r) at every node of the coarse grid."""
-    nodes = log_ell_nodes()
+    """As density_on_grid, with r_m(R, z) = TIED_RM[model](s, r) at every node of the coarse grid."""
+    nodes = log_rm_nodes()
     r_nodes, z_nodes = coarse_grid()
     r = np.hypot(r_nodes[:, None], z_nodes[None, :])
-    lg = np.clip(np.log10(np.maximum(TIED_ELL[model](s, r), 1e-12)), nodes[0], nodes[-1])
+    lg = np.clip(np.log10(np.maximum(TIED_RM[model](s, r), 1e-12)), nodes[0], nodes[-1])
     k = np.clip(np.searchsorted(nodes, lg) - 1, 0, len(nodes) - 2)
     w = (lg - nodes[k]) / (nodes[k + 1] - nodes[k])
     ii, jj = np.indices(r.shape)
@@ -246,8 +246,8 @@ def fit_tied(objective) -> tuple[float, float]:
 # a_s = a_s(r), dPsi/dr = a_s everywhere and Psi is the potential Psi_s of s-HMG.
 
 def coarse_grid():
-    """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_ell_curl_free)."""
-    c = value("quadrature.hmg_ell_curl_free")
+    """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_rm_curl_free)."""
+    c = value("quadrature.hmg_rm_curl_free")
     r_max = float(value("grid.cylindrical")["R_max"])
     z_max = float(value("grid.cylindrical")["z_max"])
     r_nodes = np.arange(0.0, r_max + 1e-9, c["R_step"])
@@ -257,35 +257,35 @@ def coarse_grid():
 
 
 def sphere_means_coarse(grid, rhos) -> np.ndarray:
-    """Mean density of each density of rhos within the spheres of radius 10**log_ell_nodes() centred on
+    """Mean density of each density of rhos within the spheres of radius 10**log_rm_nodes() centred on
     the nodes of coarse_grid(): array (len(rhos), number of radii, number of R nodes, number of z nodes).
     Exact ring fractions over the cells that can intersect each sphere."""
-    log_ell = log_ell_nodes()
+    log_rm = log_rm_nodes()
     r_nodes, z_nodes = coarse_grid()
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
     total = np.sum(rhos, axis=0)
-    keep = total > total.max() * float(value("quadrature.hmg_ell_vicinity")["cell_floor"])
+    keep = total > total.max() * float(value("quadrature.hmg_rm_vicinity")["cell_floor"])
     rc, zc = rr[keep], zz[keep]
     weight = 2.0 * math.pi * rr * grid.dR * grid.dz
     mass = np.array([(r * weight)[keep] for r in rhos])
-    out = np.zeros((len(rhos), len(log_ell), len(r_nodes), len(z_nodes)))
-    ells = 10.0 ** log_ell
+    out = np.zeros((len(rhos), len(log_rm), len(r_nodes), len(z_nodes)))
+    rm_values = 10.0 ** log_rm
     for i, r0 in enumerate(r_nodes):
         near_r = np.abs(rc - r0)
         for j, z0 in enumerate(z_nodes):
             dz = np.abs(zc - z0)
             order = np.argsort(np.maximum(near_r, dz))
             reach = np.maximum(near_r, dz)[order]
-            ends = np.searchsorted(reach, ells)
+            ends = np.searchsorted(reach, rm_values)
             rs_o, dz_o, m_o = rc[order], dz[order], mass[:, order]
-            for k, ell in enumerate(ells):
+            for k, r_m in enumerate(rm_values):
                 n = ends[k]
                 if n == 0:
                     continue
-                a2 = ell * ell - dz_o[:n] ** 2
+                a2 = r_m * r_m - dz_o[:n] ** 2
                 den = 2.0 * np.maximum(rs_o[:n], 1e-9) * max(r0, 1e-6)
                 frac = np.arccos(np.clip((rs_o[:n] ** 2 + max(r0, 1e-6) ** 2 - a2) / den, -1.0, 1.0)) / math.pi
-                out[:, k, i, j] = m_o[:, :n] @ frac / (4.0 / 3.0 * math.pi * ell ** 3)
+                out[:, k, i, j] = m_o[:, :n] @ frac / (4.0 / 3.0 * math.pi * r_m ** 3)
     return out
 
 
@@ -306,11 +306,11 @@ def coarse_to_grid(grid):
     return csr_matrix((vals, (rows, cols)), shape=(rq.size, len(r_nodes) * nz))
 
 
-def density_on_grid(table, log10_ell: float, interp, shape) -> np.ndarray:
-    """Sphere mean at radius 10**log10_ell on the grid from a coarse table (number of radii, nR_c, nz_c),
-    interpolated linearly in log10 ell and ln density, then bilinearly in (R, |z|)."""
-    nodes = log_ell_nodes()
-    lg = float(np.clip(log10_ell, nodes[0], nodes[-1]))
+def density_on_grid(table, log10_r_m: float, interp, shape) -> np.ndarray:
+    """Sphere mean at radius 10**log10_r_m on the grid from a coarse table (number of radii, nR_c, nz_c),
+    interpolated linearly in log10 r_m and ln density, then bilinearly in (R, |z|)."""
+    nodes = log_rm_nodes()
+    lg = float(np.clip(log10_r_m, nodes[0], nodes[-1]))
     k = int(np.clip(np.searchsorted(nodes, lg) - 1, 0, len(nodes) - 2))
     w = (lg - nodes[k]) / (nodes[k + 1] - nodes[k])
     log_t = (1 - w) * np.log(np.maximum(table[k], 1e-30)) + w * np.log(np.maximum(table[k + 1], 1e-30))
@@ -326,7 +326,7 @@ def curl_free_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
     inv = np.where(r > 0, 1.0 / np.maximum(r, 1e-12), 0.0)
     source = cylindrical_divergence(grid, a_s * rr * inv, a_s * zz * inv)
     weight = (2.0 * math.pi * rr * grid.dR * grid.dz).ravel()
-    edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_ell_curl_free")["shells"]) + 1)
+    edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_rm_curl_free")["shells"]) + 1)
     shell = np.clip(np.searchsorted(edges, r.ravel()) - 1, 0, len(edges) - 2)
     w_sum = np.bincount(shell, weights=weight, minlength=len(edges) - 1)
     a_mean = np.bincount(shell, weights=weight * a_s.ravel(), minlength=len(edges) - 1) / np.maximum(w_sum, 1e-300)

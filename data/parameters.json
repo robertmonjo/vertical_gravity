@@ -725,13 +725,13 @@
       "unit": "",
       "source": "analysis choice: range of the vicinity scale s"
     },
-    "hmg_ell_bounds": {
+    "hmg_rm_bounds": {
       "value": [
         0.03,
         100.0
       ],
       "unit": "kpc",
-      "source": "analysis choice: range of the radius ell of the sphere centred on each point whose mean baryonic density enters the vertical vicinity ratio of s/r_m-HMG (paper, App. B, Hyperconical modified gravity)"
+      "source": "analysis choice: range of the radius r_m of the sphere centred on each point whose mean baryonic density enters the vertical vicinity ratio of s/r_m-HMG (paper, App. B, Hyperconical modified gravity)"
     },
     "refracted_mcmc_start": {
       "value": {
@@ -896,29 +896,29 @@
       "unit": "",
       "source": "numerical setting: Nelder-Mead for refracted gravity with free parameters restarted from its own result, at most passes times, while -2 ln L falls by more than min_gain"
     },
-    "hmg_ell_start_grid": {
+    "hmg_rm_start_grid": {
       "value": {
         "step_dex": 0.1,
         "basin_dex": 1.0
       },
       "unit": "dex",
-      "source": "numerical setting: s/r_m-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 r_m) with step step_dex over models.hmg_s_bounds and models.hmg_ell_bounds; the refinement with the curl-free part of the correction (optimisers.hmg_ell_curl_free) also starts from the best grid point of the intervals of log10 ell of width basin_dex"
+      "source": "numerical setting: s/r_m-HMG is fitted with Nelder-Mead (optimisers.Nelder-Mead) from the best point of a grid in (log10 s, log10 r_m) with step step_dex over models.hmg_s_bounds and models.hmg_rm_bounds; the refinement with the curl-free part of the correction (optimisers.hmg_rm_curl_free) also starts from the best grid point of the intervals of log10 r_m of width basin_dex"
     },
-    "hmg_ell_curl_free": {
+    "hmg_rm_curl_free": {
       "value": {
         "maxfev": 300,
         "xatol": 0.001,
         "fatol": 0.01
       },
       "unit": "",
-      "source": "numerical setting: Nelder-Mead refinement of s/r_m-HMG with the curl-free part of its spatial correction, from the fit with the vertical integral and from the start (optimisers.hmg_ell_start_grid) with the lowest -2 ln L in that refinement"
+      "source": "numerical setting: Nelder-Mead refinement of s/r_m-HMG with the curl-free part of its spatial correction, from the fit with the vertical integral and from the start (optimisers.hmg_rm_start_grid) with the lowest -2 ln L in that refinement"
     },
-    "hmg_ell_simplex": {
+    "hmg_rm_simplex": {
       "value": {
         "step": 0.05
       },
       "unit": "",
-      "source": "numerical setting: initial Nelder-Mead simplex of the s/r_m-HMG fits, the starting point and its displacement by this step along each coordinate (log10 s, log10 ell and the disc factors)"
+      "source": "numerical setting: initial Nelder-Mead simplex of the s/r_m-HMG fits, the starting point and its displacement by this step along each coordinate (log10 s, log10 r_m and the disc factors)"
     },
     "hmg_s_tied": {
       "value": {
@@ -974,16 +974,16 @@
       "unit": "points, -",
       "source": "potential of the spherical QUMOND field of the enclosed mass on the grid boundary, integrated on logarithmic radii up to margin x the largest radius of the grid"
     },
-    "hmg_ell_vicinity": {
+    "hmg_rm_vicinity": {
       "value": {
-        "ell_nodes": 36,
+        "rm_nodes": 36,
         "vertical_nodes": 81,
         "cell_floor": 1e-08
       },
       "unit": "nodes, nodes, -",
-      "source": "mean baryonic density within spheres of radius ell, tabulated at ell_nodes radii evenly spaced in log10 ell over models.hmg_ell_bounds and interpolated linearly in log10 ell and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/r_m-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
+      "source": "mean baryonic density within spheres of radius r_m, tabulated at rm_nodes radii evenly spaced in log10 r_m over models.hmg_rm_bounds and interpolated linearly in log10 r_m and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/r_m-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
     },
-    "hmg_ell_curl_free": {
+    "hmg_rm_curl_free": {
       "value": {
         "R_step": 0.5,
         "z_breaks": [

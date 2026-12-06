@@ -61,8 +61,8 @@ OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto")
 # s-HMG and s/r_m-HMG with r_g = r: vertical field of s/r_m-HMG with the sphere radius tied to r
-# (vgrav.vicinity.TIED_ELL), s fitted by vgrav.vicinity.fit_tied
-TIED = tuple(vicinity.TIED_ELL)
+# (vgrav.vicinity.TIED_RM), s fitted by vgrav.vicinity.fit_tied
+TIED = tuple(vicinity.TIED_RM)
 # s/r_m-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
 # Nelder-Mead), refined with Nelder-Mead with the curl-free part of its spatial correction
 # (vgrav.vicinity.curl_free_potential), which defines the model, from that point and from the best

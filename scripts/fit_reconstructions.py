@@ -20,7 +20,7 @@ factors, and N the kinematic points plus the two local densities.
 
 Models solved on the grid with no free gravity parameter (QUMOND, refracted gravity with
 the DiskMass parameters) are fitted by a grid search over the disc factors; s-HMG and s/r_m-HMG
-with r_g = r (sphere radius of the vertical field tied to r, vgrav.vicinity.TIED_ELL) by Nelder-Mead
+with r_g = r (sphere radius of the vertical field tied to r, vgrav.vicinity.TIED_RM) by Nelder-Mead
 over the disc factors and log10 s in each branch of s (vgrav.vicinity.tied_branches), from the best
 node of a profile in log10 s with the disc factors minimised at each node and from the disc starts
 below at that s; s/r_m-HMG by
@@ -648,7 +648,7 @@ def run(pool_map, configs, models):
             for v in RADIAL_VARIANTS:
                 rows += [r for r in fit_stvg(c, v, kernels) if r["model"] in models]
         print(f"  [{time.time() - t0:7.0f} s] STVG", flush=True)
-    tied = [m for m in vicinity.TIED_ELL if m in models]
+    tied = [m for m in vicinity.TIED_RM if m in models]
     for out in pool_map(fit_tied, [(c, v, m) for c in configs for v in RADIAL_VARIANTS for m in tied]):
         rows += out
         print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} {out[0]['model']} {out[0]['variant']}", flush=True)

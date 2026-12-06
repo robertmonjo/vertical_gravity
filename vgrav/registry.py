@@ -62,7 +62,7 @@ def gravity_space(model: str, r_data_max: dict | None = None):
     if model == "cdm_einasto":
         return ([tuple(cdm["log10_rho_sun_GeV"]), tuple(cdm["log10_r_s"]), tuple(cdm["alpha_einasto"])],
                 lambda p: {"log10_rho_sun_GeV": p[0], "log10_r_s": p[1], "alpha": p[2]})
-    if model in vicinity.TIED_ELL:
+    if model in vicinity.TIED_RM:
         return [tuple(math.log10(x) for x in value("models.hmg_s_bounds"))], lambda p: {"s": 10.0 ** p[-1]}
     if model == "hmg_s_rm":
         return vicinity.bounds(), vicinity.to_params
