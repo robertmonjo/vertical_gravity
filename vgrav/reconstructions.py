@@ -120,10 +120,11 @@ def barros2016_mi(grid) -> np.ndarray:
     for rd, rch, hz, sigma_sun in value("barros2016_mi.stellar"):
         sigma = sigma_sun * 1.0e6 * np.exp(-(safe_R - R0) / rd - rch * (1.0 / safe_R - 1.0 / R0))
         rho += sigma / (2.0 * hz) * np.exp(-np.abs(z) / hz)
+    c_norm, c_width = value("barros2016_mi.gas_vertical")
     for rd, rch, zhalf, sigma_sun, power in value("barros2016_mi.gas"):
         sigma = sigma_sun * 1.0e6 * np.exp(-(safe_R ** power - R0 ** power) / rd ** power
                                            - rch ** 2 * (1.0 / safe_R ** 2 - 1.0 / R0 ** 2))
-        rho += sigma / (2.12 * zhalf) * np.exp(-(z / (1.18 * zhalf)) ** 2)
+        rho += sigma / (c_norm * zhalf) * np.exp(-(z / (c_width * zhalf)) ** 2)
     return rho
 
 

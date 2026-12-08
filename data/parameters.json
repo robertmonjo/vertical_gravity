@@ -291,6 +291,14 @@
       ],
       "unit": "kpc, kpc, kpc, Msun pc^-2, -",
       "source": "Barros et al. (2016): (r_d, r_ch, z_half, Sigma_sun, power)"
+    },
+    "gas_vertical": {
+      "value": [
+        2.12,
+        1.18
+      ],
+      "unit": "-, -",
+      "source": "Barros et al. (2016): rho = Sigma / (c_1 z_half) exp[-(z / (c_2 z_half))^2], (c_1, c_2), for the H I and H2 discs"
     }
   },
   "reconstructions": {

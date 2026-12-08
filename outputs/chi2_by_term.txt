@@ -1,0 +1,6 @@
+State built in 309 s; c_sun MI 1.285, LW 1.624, B2 0.850, MM 1.471; template local densities 0.0263, 0.00306 Msun pc^-3
+statistical uncertainty of the 118 radial points outside the Wang et al. curve, with the floor, in per cent of v_c: 16th-84th percentiles 1.25--1.43
+MI | hmg_s_rm | systematic budget: chi2_rad/N_rot 0.18, chi2_vert/N_vert 1.31, chi2_nu 0.45 | statistical only: chi2_rad/N_rot 3.42, chi2_vert/N_vert 1.75, chi2_nu 3.11
+LW | cdm_einasto | systematic budget: chi2_rad/N_rot 0.26, chi2_vert/N_vert 2.21, chi2_nu 0.72 | statistical only: chi2_rad/N_rot 6.06, chi2_vert/N_vert 2.89, chi2_nu 5.49
+B2 | hmg_s_rm | systematic budget: chi2_rad/N_rot 0.23, chi2_vert/N_vert 0.88, chi2_nu 0.38 | statistical only: chi2_rad/N_rot 4.59, chi2_vert/N_vert 1.16, chi2_nu 3.90
+MM | hmg_s_rm | systematic budget: chi2_rad/N_rot 0.18, chi2_vert/N_vert 1.31, chi2_nu 0.44 | statistical only: chi2_rad/N_rot 3.87, chi2_vert/N_vert 1.74, chi2_nu 3.46

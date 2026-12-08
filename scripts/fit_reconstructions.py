@@ -39,8 +39,11 @@ restarted from its own result while -2 ln L keeps falling (optimisers.refracted_
 
 Usage
 -----
-  python scripts/fit_reconstructions.py --workers 24      (about 1.5 h on 32 cores)
+  python scripts/fit_reconstructions.py --workers 24      (about 7 h with 24 workers)
   python scripts/fit_reconstructions.py --summary         (table from outputs/reconstructions/fits.csv)
+  python scripts/fit_reconstructions.py --chi2-by-term > outputs/chi2_by_term.txt
+      (radial and vertical chi2 of the best model of each reconstruction, with the systematic
+       budget and with statistical errors only; about 5 min)
 """
 from __future__ import annotations
 
@@ -63,13 +66,14 @@ from vgrav.baryonic import (calibrate_imig_draw, control_radii, disc_fractions, 
                             imig_precompute, stellar_density)
 from vgrav.fitting import interior_starts, minimise  # noqa: E402
 from vgrav.likelihood import minus_two_ln_l  # noqa: E402
-from vgrav import vicinity  # noqa: E402
+from vgrav import likelihood, observations, vicinity  # noqa: E402
 from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial,  # noqa: E402
                           nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
 from vgrav.parameters import a0, r_sun, value  # noqa: E402
-from vgrav.registry import FITTING_METHOD, MODELS, RECONSTRUCTIONS, gravity_space  # noqa: E402
+from vgrav.registry import FITTING_METHOD, MODELS, RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS, gravity_space  # noqa: E402
+from vgrav.results import reconstruction_fits  # noqa: E402
 from vgrav.solver import (axisymmetric_operator, blend_outer, gradients, make_grid, monopole_boundary,  # noqa: E402
                           phi_difference, radial_speed)
 
@@ -687,6 +691,63 @@ def run(pool_map, configs, models):
     print(f"Done in {(time.time() - t0) / 60:.1f} min: {OUT_CSV}")
 
 
+def statistical_radial():
+    """Model-independent rotation-curve points with their published uncertainties and the floor,
+    without the systematic term; and the mask of the points outside the Wang et al. curve."""
+    rows = [r for r in observations._read(observations.CATALOG)
+            if r["kind"] == "direct_rotation" and r["used_in_fit"].lower() == "true"]
+    rr = np.array([float(r["R_kpc"]) for r in rows])
+    vv = np.array([float(r["vc_kms"]) for r in rows])
+    ss = np.maximum(np.array([float(r["sigma_v_kms"]) for r in rows]), value("observations.sigma_v_floor"))
+    outside = np.array([not r["dataset"].startswith("Wang2026") for r in rows])
+    order = np.argsort(rr)
+    return (rr[order], vv[order], ss[order]), outside[order]
+
+
+def prediction(key, model, zt, zk, par):
+    if model == "hmg_s_rm":
+        return predict_curl_free(key, [zt, zk, math.log10(par["s"]), math.log10(par["r_m"])])
+    if model in ("hmg_s", "hmg_s_rg"):
+        return predict_tied(key, model, [zt, zk, math.log10(par["s"])])
+    return predict(model, key, list(par.values()), zt, zk)
+
+
+def chi2_by_term() -> None:
+    """Radial and vertical terms of chi2 for the preferred model of each reconstruction (disc fitted,
+    full radial vector) with the systematic uncertainties of the analysis and with the statistical
+    uncertainties alone, and the statistical uncertainties of the radial points outside the Wang et al.
+    (2026) curve as a fraction of v_c (paper, Sect. Physical interpretation, "Statistic scale")."""
+    keys = {lab: key for key, (_, lab) in RECONSTRUCTIONS.items()}
+    build_state(list(keys.values()))
+    radial_stat, outside = statistical_radial()
+    rv, zv, phi_obs, sig_phi_sys, sig_z = STATE["vertical"]
+    sig_phi_stat = np.sqrt(np.maximum(
+        sig_phi_sys ** 2 - (value("observations.phi_systematic_fraction") * phi_obs) ** 2, 0.0))
+    n_rot, n_vert = len(STATE["radial"]["all"][0]), len(rv)
+
+    frac = 100.0 * radial_stat[2][outside] / radial_stat[1][outside]
+    p16, p84 = np.percentile(frac, [16, 84])
+    print(f"statistical uncertainty of the {outside.sum()} radial points outside the Wang et al. curve, "
+          f"with the floor, in per cent of v_c: 16th-84th percentiles {p16:.2f}--{p84:.2f}")
+
+    fits = reconstruction_fits("all")
+    for lab, key in keys.items():
+        sub = [r for r in fits if r["reconstruction"] == lab and r["model"] in TABLE_RECONSTRUCTIONS]
+        best = min(sub, key=lambda r: float(r["BIC"]))
+        zt, zk = float(best["z_thin"]), float(best["z_thick"])
+        vc, phi = prediction(key, best["model"], zt, zk, json.loads(best["parameters"]))
+        r_line = STATE["bases"][key]["r_line"]
+        k = MODELS[best["model"]]["k"] + 2
+        out = [lab, best["model"]]
+        for name, radial, sphi in (("systematic budget", STATE["radial"]["all"], sig_phi_sys),
+                                   ("statistical only", radial_stat, sig_phi_stat)):
+            c_r = likelihood.radial_terms(vc, r_line, *radial)[0]
+            c_z = likelihood.vertical_terms(phi, rv, zv, phi_obs, sphi, sig_z)[0]
+            out.append(f"{name}: chi2_rad/N_rot {c_r / n_rot:.2f}, chi2_vert/N_vert {c_z / n_vert:.2f}, "
+                       f"chi2_nu {(c_r + c_z) / (n_rot + n_vert - k):.2f}")
+        print(" | ".join(out), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workers", type=int, default=1)
@@ -694,9 +755,14 @@ def main():
                         help="subset of " + ", ".join(RECONSTRUCTIONS))
     parser.add_argument("--models", default=",".join(MODELS), help="subset of the models (default: all)")
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--chi2-by-term", action="store_true",
+                        help="radial and vertical chi2 of the preferred models (outputs/chi2_by_term.txt)")
     args = parser.parse_args()
     if args.summary:
         summary()
+        return
+    if args.chi2_by_term:
+        chi2_by_term()
         return
     configs = args.reconstructions.split(",")
     build_state(configs)

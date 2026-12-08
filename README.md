@@ -26,14 +26,15 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 | Table C1, realisations of the ensembles of Table 2 | the same | `tables/bic_mc100_rows.tex` | seconds |
 | Tables C2-C7, the other radial vectors (`bird_jeans`, `fig2_all`, `no_eilers`, `no_wang`, `overlap_correlated`, `wang_only`) | `python scripts/bic_tables.py --variant <v> --rows-dir tables` | `tables/bic_reconstruction_rows_<v>.tex` | seconds |
 | Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py --variant <v>` | `outputs/marginal_bic_<v>.txt` | seconds |
+| Radial and vertical chi2 of the best model of each reconstruction, with the systematic budget and with statistical errors only (Discussion, statistic scale) | `python scripts/fit_reconstructions.py --chi2-by-term` | `outputs/chi2_by_term.txt` | 5 min |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
 | Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |
 
 These commands read the fits bundled in `outputs/`. The whole analysis is rebuilt in two steps:
 
 ```bash
-bash scripts/run_baryonic_ensembles.sh                   # baryonic inputs, about 20 min
-WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 25 h on 32 cores
+bash scripts/run_baryonic_ensembles.sh                   # baryonic inputs, about 15 min
+WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 9 days with 24 workers
 ```
 
 ## Method
@@ -70,7 +71,7 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 
 ### Two frameworks
 
-* **Monte Carlo ensembles, disc fixed** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `fits.csv` in `outputs/ensembles/<variant>/<ensemble>/` and the curves of every realisation in `outputs/ensembles/all/`. The BIC marginalised over the realisations, with its bootstrap interval (`monte_carlo.bootstrap`), gives the main comparison of the paper. Refracted gravity with free parameters solves its field equation at every step of the minimisation (about 66 core-minutes per realisation) and is fitted only with `--models reg_free`, to the ensembles of Table 2 and the full radial vector; the rows of the other models are kept.
+* **Monte Carlo ensembles, disc fixed** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `fits.csv` in `outputs/ensembles/<variant>/<ensemble>/` and the curves of every realisation in `outputs/ensembles/all/`. The BIC marginalised over the realisations, with its bootstrap interval (`monte_carlo.bootstrap`), gives the main comparison of the paper. Refracted gravity with free parameters solves its field equation at every step of the minimisation (about 10 core-hours per realisation) and is fitted only with `--models reg_free`, to the ensembles of Table 2 and the full radial vector; the rows of the other models are kept.
 * **One fit per reconstruction, disc fitted** (`scripts/fit_reconstructions.py`). The Imig-based density is calibrated to the circular speed of each reconstruction, and the thin- and thick-disc factors are fitted with every model. Output: `outputs/reconstructions/fits.csv`.
 
 `vgrav/marginal.py` gives the BIC marginalised over the reconstructions or realisations, `-2 ln[(1/N) sum_i exp(-BIC_i/2)]`, from the BIC of each one.
