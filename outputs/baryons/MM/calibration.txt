@@ -1,0 +1,12 @@
+Written outputs/baryons/MM
+|v_c of the calibrated density / v_c of the realisation - 1| in per cent at the knot radii (median and 84th percentile over the realisations):
+  R = 1 kpc: median 8.33, p84 11.38
+  R = 1.6 kpc: median 4.27, p84 7.51
+  R = 2.5 kpc: median 2.88, p84 3.21
+  R = 4 kpc: median 1.30, p84 1.43
+  R = 6.5 kpc: median 0.39, p84 0.52
+  R = 10 kpc: median 0.33, p84 0.53
+  R = 16 kpc: median 0.86, p84 1.73
+  R = 25 kpc: median 0.99, p84 1.52
+  R = 40 kpc: median 2.17, p84 3.82
+  R = 65 kpc: median 6.70, p84 11.69

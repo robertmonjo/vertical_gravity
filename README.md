@@ -22,11 +22,21 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 
 | Paper item | Command | Output | Time |
 |---|---|---|---|
+| Table 1, kinematic data: points and ranges of each data set; sizes of the radial data vectors; systematic fraction of the radial points | `python scripts/data_summary.py` | `outputs/data_summary.txt` | seconds |
+| Table 1, baryonic mass of each reconstruction | `python scripts/baryonic_reconstructions.py` | `outputs/baryons/reconstruction_masses.csv` | 4 min |
+| Mean weights of the reconstructions in the band (Sect. 2.2) | `python scripts/baryon_band.py --ensemble 4` | `outputs/baryons/ensemble4/band_weights.txt` | seconds |
+| Agreement of the calibrated density with each realisation (Sect. 2.2) | `python scripts/baryonic_realisations.py --ensemble 4` | `outputs/baryons/ensemble4/calibration.txt` | 4 min |
 | Table 2, model comparison per reconstruction: disc fixed (ensemble of each reconstruction alone and of the four) and disc fitted | `python scripts/bic_tables.py --rows-dir tables` | `tables/bic_reconstruction_rows.tex` | seconds |
 | Table C1, realisations of the ensembles of Table 2 | the same | `tables/bic_mc100_rows.tex` | seconds |
 | Tables C2-C7, the other radial vectors (`bird_jeans`, `fig2_all`, `no_eilers`, `no_wang`, `overlap_correlated`, `wang_only`) | `python scripts/bic_tables.py --variant <v> --rows-dir tables` | `tables/bic_reconstruction_rows_<v>.tex` | seconds |
 | Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py --variant <v>` | `outputs/marginal_bic_<v>.txt` | seconds |
+| Statistics quoted in the text: Delta BIC ranges, realisation counts, fitted parameters (s, r_m, disc factors, f(R), refracted gravity, STVG), fits at the bounds of the disc densities, medians of s/r_m-HMG over the ensembles | `python scripts/results_summary.py` | `outputs/results_summary.txt` | seconds |
+| Analytic scales: a_EG, rho_c of refracted gravity, a_0,s, time-scales at the Sun, v_H^2/(12 v_N^2) | `python scripts/analytic_scales.py` | `outputs/analytic_scales.txt` | seconds |
 | Radial and vertical chi2 of the best model of each reconstruction, with the systematic budget and with statistical errors only (Discussion, statistic scale) | `python scripts/fit_reconstructions.py --chi2-by-term` | `outputs/chi2_by_term.txt` | 5 min |
+| Profile of s/r_m-HMG in r_m (0.3-3 kpc), vicinity ratio and cos(gamma_s)/gamma_s at the vertical data, ensemble of the four reconstructions (Discussion) | `python scripts/hmg_vicinity_profile.py --workers 4` | `outputs/hmg_vicinity_profile.txt`, `.csv` | 12 min |
+| Pointwise field of the f(R) prescription: loop integrals and change of -2 ln L (App. B) | `python scripts/fr_pointwise_field.py --workers 2` | `outputs/fr_pointwise_field.txt`, `.csv` | 2 min |
+| Accuracy of the sphere means and of the two definitions of Phi_z of s/r_m-HMG (App. B) | `python scripts/numerical_accuracy.py` | `outputs/numerical_accuracy.txt` | 1 min |
+| Refracted gravity with the DiskMass parameters: outer grid, permittivity at the vertical data, radius where the mid-plane density equals rho_c (App. B) | `python scripts/refracted_gravity_field.py` | `outputs/refracted_gravity_field.txt` | 2 min |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
 | Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |
 

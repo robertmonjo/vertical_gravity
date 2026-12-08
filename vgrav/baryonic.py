@@ -271,7 +271,7 @@ def _knot_covariance() -> tuple[np.ndarray, np.ndarray]:
 
 
 def _quantile_map(u_line, q05, q16, q50, q84, q95) -> np.ndarray:
-    probs = np.array([0.05, 0.16, 0.50, 0.84, 0.95])
+    probs = np.asarray(value("reporting.band_percentiles"), dtype=float) / 100.0
     out = np.empty_like(u_line)
     for j in range(len(u_line)):
         out[j] = np.interp(u_line[j], probs, [q05[j], q16[j], q50[j], q84[j], q95[j]])

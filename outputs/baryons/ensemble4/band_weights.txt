@@ -1,0 +1,3 @@
+Written outputs/baryons/ensemble4/band.csv (MI + LW + B2 + MM)
+mean weight over the radii of the band between the innermost and outermost radial points (2.63-24.82 kpc): MI 0.43, LW 0.10, B2 0.24, MM 0.23
+mean weight over the radii of the band beyond the outermost radial point (24.82 kpc): MI 0.33, LW 0.19, B2 0.21, MM 0.27

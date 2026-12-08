@@ -1008,5 +1008,169 @@
       "unit": "kpc, kpc, kpc, -",
       "source": "nodes on which the sphere means of s/r_m-HMG are computed for the curl-free part of its spatial correction: R in steps of R_step from 0 to grid.cylindrical R_max, |z| in steps z_steps between 0, z_breaks and z_max; the means are interpolated bilinearly to the grid; the boundary values of the potential of that part integrate over r the mean of a_s in shells equally spaced in r"
     }
+  },
+  "reporting": {
+    "_source": "radii and percentiles at which the paper quotes results",
+    "hmg_rotation_curve_radii": {
+      "value": [
+        50.0,
+        200.0,
+        400.0
+      ],
+      "unit": "kpc",
+      "source": "radii at which the paper quotes the median rotation curve of s/r_m-HMG for the ensemble of the four reconstructions (Appendix on the tracers beyond the disc): at the first, and between the second and the third"
+    },
+    "interval_percentiles": {
+      "value": [
+        16,
+        84
+      ],
+      "unit": "per cent",
+      "source": "convention: percentiles of one standard deviation of a Gaussian, used for the bootstrap intervals of Delta BIC^marg, the spread of Delta BIC over the realisations and the bands of Fig. 2"
+    },
+    "band_percentiles": {
+      "value": [
+        5,
+        16,
+        50,
+        84,
+        95
+      ],
+      "unit": "per cent",
+      "source": "convention: percentiles of the band of the baryons (scripts/baryon_band.py) to which the realisations are mapped, and the outer band of Fig. 2"
+    },
+    "hmg_s_quoted": {
+      "value": [
+        2.0,
+        3.0
+      ],
+      "unit": "-",
+      "source": "vicinity scales at which the paper quotes the equivalent MOND scale a_0,s (Discussion): s = 2, close to the fitted values, and s = 3, the value in external galaxies (Monjo & Banik 2025)"
+    }
+  },
+  "diagnostics": {
+    "_source": "analysis choices of the paper for the quantities quoted in the Discussion and Appendix B",
+    "reference_realisation": {
+      "value": {
+        "ensemble": 4,
+        "draw": 1
+      },
+      "unit": "-, -",
+      "source": "analysis choice (paper, App. B, Hyperconical modified gravity and Refracted gravity): realisation of the ensemble of the four reconstructions on which the accuracy of the sphere means, the two definitions of Phi_z of a central correction and the outer grid of refracted gravity are evaluated"
+    },
+    "hmg_profile_ensemble": {
+      "value": 4,
+      "unit": "-",
+      "source": "paper, Sect. Discussion: ensemble of the four reconstructions, disc fixed, full radial vector"
+    },
+    "hmg_profile_rm": {
+      "value": [
+        0.3,
+        1.0,
+        3.0
+      ],
+      "unit": "kpc",
+      "source": "paper, Sect. Discussion: radii r_m of the size of the vertical extent of the data at which -2 ln L of s/r_m-HMG is minimised over s"
+    },
+    "fr_pointwise_ensembles": {
+      "value": [
+        1,
+        4
+      ],
+      "unit": "-",
+      "source": "paper, App. B, Vertical potential of the algebraic prescriptions: ensembles of MI and of the four reconstructions"
+    },
+    "fr_pointwise_draws": {
+      "value": 10,
+      "unit": "realisations",
+      "source": "paper, App. B, Vertical potential of the algebraic prescriptions: the first realisations of each ensemble"
+    },
+    "fr_pointwise_regions": {
+      "value": {
+        "large": [
+          3.0,
+          16.0,
+          0.0,
+          4.0
+        ],
+        "small": [
+          5.0,
+          14.0,
+          0.0,
+          2.5
+        ]
+      },
+      "unit": "kpc (R_min, R_max, z_min, z_max)",
+      "source": "analysis choice: two rectangles of the (R, z) plane that contain the vertical data, on which the conservative part of the pointwise field is computed"
+    },
+    "fr_pointwise_step": {
+      "value": 0.05,
+      "unit": "kpc",
+      "source": "numerical setting: spacing in R and z of the nodes of the regions"
+    },
+    "fr_loop": {
+      "value": {
+        "side": 1.0,
+        "nodes": 201
+      },
+      "unit": "kpc, points",
+      "source": "analysis choice: closed square paths (R, 0) -> (R, side) -> (R + side, side) -> (R + side, 0) -> (R, 0) at the radii of the vertical data; trapezoidal rule with the given points per side"
+    },
+    "accuracy_rm": {
+      "value": [
+        0.3,
+        0.7,
+        1.5,
+        3.0,
+        7.0,
+        15.0,
+        30.0
+      ],
+      "unit": "kpc",
+      "source": "analysis choice (paper, App. B, Hyperconical modified gravity): radii r_m at which the sphere means interpolated from the coarse nodes are compared with the exact sphere means at the vertical integration nodes"
+    },
+    "accuracy_rm_min": {
+      "value": 1.5,
+      "unit": "kpc",
+      "source": "paper, App. B, Hyperconical modified gravity: smallest r_m for which the accuracy of the interpolated sphere means is quoted"
+    },
+    "refracted_outer_grids": {
+      "value": [
+        [
+          0.5,
+          400.0
+        ],
+        [
+          1.0,
+          250.0
+        ]
+      ],
+      "unit": "kpc (step, extent)",
+      "source": "paper, App. B, Refracted gravity: outer grids compared with that of grid.refracted_outer_grid (spacing halved; extent reduced)"
+    },
+    "refracted_radial_variants": {
+      "value": [
+        "all",
+        "fig2_all"
+      ],
+      "unit": "-",
+      "source": "analysis choice: radial data vectors (vgrav.observations.radial_variant_arrays) at whose radii the refracted-gravity solutions on the outer grids are compared"
+    },
+    "refracted_permittivity_radii": {
+      "value": [
+        8.0,
+        10.0
+      ],
+      "unit": "kpc",
+      "source": "paper, App. B, Refracted gravity: radii at which the permittivity is quoted"
+    },
+    "refracted_permittivity_heights": {
+      "value": [
+        0.5,
+        1.4
+      ],
+      "unit": "kpc",
+      "source": "paper, App. B, Refracted gravity: heights |z| at which the permittivity is quoted"
+    }
   }
 }

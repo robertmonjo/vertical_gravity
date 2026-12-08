@@ -43,5 +43,5 @@ def delta_marginal_bootstrap(bics: dict[str, np.ndarray]) -> dict[str, tuple[flo
 
     base = deltas(np.arange(stack.shape[1]))
     boot = np.array([deltas(rng.integers(0, stack.shape[1], stack.shape[1])) for _ in range(int(settings["n_resamples"]))])
-    lo, hi = np.percentile(boot, [16, 84], axis=0)
+    lo, hi = np.percentile(boot, value("reporting.interval_percentiles"), axis=0)
     return {m: (float(base[k]), float(lo[k]), float(hi[k])) for k, m in enumerate(models)}

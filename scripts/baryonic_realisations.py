@@ -9,9 +9,12 @@ to the same directory:
   mc100_baryonic_vertical.csv   R_kpc, z_kpc, b1 ... b100: Phi(R, z) - Phi(R, 0) at the
                                 44 vertical points
 
+and printed: the deviation of the circular speed of the calibrated density from that of the
+realisation at the knot radii of the realisations (monte_carlo.knot_radii) within the grid.
+
 Usage
 -----
-  python scripts/baryonic_realisations.py --ensemble 4     (about 4 min)
+  python scripts/baryonic_realisations.py --ensemble 4 > outputs/baryons/ensemble4/calibration.txt     (about 4 min)
 """
 from __future__ import annotations
 
@@ -59,17 +62,26 @@ def main() -> None:
     g = value("grid.cylindrical")
     grid = make_grid(r_min=0.0, r_max=g["R_max"], z_max=g["z_max"], nR=g["n_R"], nz=g["n_z"])
     precomp = imig_precompute(grid)
-    radial, vertical = [], []
+    knots = np.asarray(value("monte_carlo.knot_radii"), dtype=float)
+    knots = knots[knots <= g["R_max"]]
+    radial, vertical, deviation = [], [], []
     for i, (_, target, _) in enumerate(draws, 1):
         _, mass, phi, _ = calibrate_imig_draw(precomp, target, r_line)
         vc = radial_speed(grid, phi, radii)
+        v_knots = radial_speed(grid, phi, knots)
+        deviation.append(np.abs(v_knots / np.interp(np.log(knots), np.log(r_line), target) - 1.0))
         radial.append(blend_outer(radii, vc, np.sqrt(G * mass / np.maximum(radii, 1e-9)), *value("grid.newtonian_blend")))
         vertical.append(phi_difference(grid, phi, rv, zv))
         if i % 20 == 0:
-            print(f"  {i}/{len(draws)}", flush=True)
+            print(f"  {i}/{len(draws)}", file=sys.stderr, flush=True)
     write(out / "mc100_baryonic_radial.csv", radii, ["R_kpc"], radial)
     write(out / "mc100_baryonic_vertical.csv", np.column_stack([rv, zv]), ["R_kpc", "z_kpc"], vertical)
-    print(f"Written {out}")
+    print(f"Written {out.relative_to(ROOT).as_posix()}")
+    dev = 100.0 * np.array(deviation)
+    print("|v_c of the calibrated density / v_c of the realisation - 1| in per cent at the knot radii "
+          "(median and 84th percentile over the realisations):")
+    for k, r in enumerate(knots):
+        print(f"  R = {r:g} kpc: median {np.median(dev[:, k]):.2f}, p84 {np.percentile(dev[:, k], value('reporting.interval_percentiles')[1]):.2f}")
 
 
 if __name__ == "__main__":

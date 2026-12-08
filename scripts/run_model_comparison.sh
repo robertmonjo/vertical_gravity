@@ -7,6 +7,8 @@
 #   tables/                                       rows of the BIC tables of the paper (Tables 2, C1-C7)
 #   outputs/marginal_bic_<variant>.txt            Delta BIC marginalised over the baryons
 #   outputs/chi2_by_term.txt                      radial and vertical chi2 of the best model of each reconstruction
+#   outputs/*.txt                                 statistics quoted in the text (results_summary.py, data_summary.py,
+#                                                 analytic_scales.py) and the diagnostics of App. B
 #   figs/                                         Figs. 1 and 2
 # Usage: WORKERS=24 bash scripts/run_model_comparison.sh
 set -euo pipefail
@@ -25,7 +27,13 @@ done
 for v in all no_eilers no_wang overlap_correlated wang_only bird_jeans fig2_all; do
   python scripts/marginal_bic.py --variant $v > outputs/marginal_bic_$v.txt
 done
+python scripts/data_summary.py > outputs/data_summary.txt
 python scripts/results_summary.py > outputs/results_summary.txt
+python scripts/analytic_scales.py > outputs/analytic_scales.txt
 python scripts/fit_reconstructions.py --chi2-by-term > outputs/chi2_by_term.txt
+python scripts/hmg_vicinity_profile.py --workers "$WORKERS" > outputs/hmg_vicinity_profile.txt
+python scripts/fr_pointwise_field.py --workers "$WORKERS" > outputs/fr_pointwise_field.txt
+python scripts/numerical_accuracy.py > outputs/numerical_accuracy.txt
+python scripts/refracted_gravity_field.py > outputs/refracted_gravity_field.txt
 python scripts/fig1.py
 python scripts/fig2.py

@@ -1,0 +1,26 @@
+== emergent gravity (Verlinde 2016)
+  a_EG = c H0 / 6 with H0 = 70 km s^-1 Mpc^-1: 3497.6 km^2 s^-2 kpc^-1 = 1.133e-10 m s^-2
+  a_EG / a0, with a0 = 1.2e-10 m s^-2 the MOND scale of QUMOND: 0.945
+
+== refracted gravity (Cesare et al. 2020)
+  critical density rho_c of the DiskMass parameters, log10(rho_c / g cm^-3) = -24.54: 4.260e-03 Msun pc^-3
+
+== HMG rotation curve in the disc
+  t0 = 13.8 Gyr
+  s-HMG fitted with the disc factors free, MI: s = 2.627 (1/s = 0.381); xi_s^2 = s^-3 = 0.055; cos(gamma_s)/gamma_s = 0.1148; a_0,s = 1.580e-10 m s^-2
+  s-HMG fitted with the disc factors free, LW: s = 1.521 (1/s = 0.658); xi_s^2 = s^-3 = 0.284; cos(gamma_s)/gamma_s = 0.2701; a_0,s = 3.719e-10 m s^-2
+  s-HMG fitted with the disc factors free, B2: s = 0.499 (1/s = 2.005); xi_s^2 = s^-3 = 8.066; cos(gamma_s)/gamma_s = 0.1761; a_0,s = 2.424e-10 m s^-2
+  s-HMG fitted with the disc factors free, MM: s = 2.174 (1/s = 0.460); xi_s^2 = s^-3 = 0.097; cos(gamma_s)/gamma_s = 0.1550; a_0,s = 2.134e-10 m s^-2
+  s = 2: xi_s^2 = 0.125; cos(gamma_s)/gamma_s = 0.1768; a_0,s = 2.435e-10 m s^-2
+  s = 3: xi_s^2 = 0.037; cos(gamma_s)/gamma_s = 0.0930; a_0,s = 1.281e-10 m s^-2
+  largest v_H^2 / (12 v_N^2) at the radii of the 152 model-independent points (2.6--24.8 kpc), v_N of MI: 1.82e-05 at R = 24.82 kpc
+  largest v_H^2 / (12 v_N^2) at the radii of the 152 model-independent points (2.6--24.8 kpc), v_N of LW: 2.64e-05 at R = 24.82 kpc
+  largest v_H^2 / (12 v_N^2) at the radii of the 152 model-independent points (2.6--24.8 kpc), v_N of B2: 2.45e-05 at R = 24.82 kpc
+  largest v_H^2 / (12 v_N^2) at the radii of the 152 model-independent points (2.6--24.8 kpc), v_N of MM: 2.05e-05 at R = 24.82 kpc
+
+== dynamical time-scales at the Sun
+  orbital period 2 pi R_sun / v_c at R_sun = 8.178 kpc, v_c = 236.7 km/s of the Wang et al. (2026) rotation curve interpolated at R_sun: 212 Myr
+  orbital period 2 pi R_0 / v_c with the solar-circle point of Reid et al. (2019), R_0 = 8.15 kpc, v_c = 236 km/s: 212 Myr
+  mid-plane baryonic density at R_sun (stellar discs of Wang et al. 2026, gas of McMillan 2017, bulge): thin stellar disc 0.0450, thick stellar disc 0.0053, H I 0.0298, H2 0.0120, bulge 0.0000; total 0.0920 Msun pc^-3
+  vertical oscillation period 2 pi / (4 pi G rho_0)^(1/2) for that total: 87 Myr
+  age of the Universe t0: 13800 Myr

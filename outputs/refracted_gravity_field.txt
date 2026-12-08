@@ -1,0 +1,8 @@
+refracted gravity, eps0 = 0.661, Q = 1.79, log10(rho_c / g cm^-3) = -24.54; ensemble 4, 100 realisations; reference realisation 1
+outer grid step 0.5 kpc, extent 400 kpc: v_c at the 152 radii of 'all' (2.6-24.8 kpc): largest change 0.0382 km s^-1 (0.0308 per cent); v_c at the 217 radii of 'fig2_all' (2.6-300.0 kpc): largest change 0.0433 km s^-1 (0.0472 per cent); Phi_z at the vertical data: largest change 0.0916 km^2 s^-2 (0.0269 per cent)
+outer grid step 1 kpc, extent 250 kpc: v_c at the 152 radii of 'all' (2.6-24.8 kpc): largest change 0.0000 km s^-1 (0.0000 per cent); v_c at the 217 radii of 'fig2_all' (2.6-300.0 kpc): largest change 0.0225 km s^-1 (0.0605 per cent); Phi_z at the vertical data: largest change 0.0001 km^2 s^-2 (0.0001 per cent)
+permittivity at R = 8 kpc, |z| = 0.5 kpc: 0.985 (reference realisation); percentiles 16-84 over the realisations 0.991-0.995
+permittivity at R = 8 kpc, |z| = 1.4 kpc: 0.704 (reference realisation); percentiles 16-84 over the realisations 0.730-0.766
+permittivity at R = 10 kpc, |z| = 0.5 kpc: 0.780 (reference realisation); percentiles 16-84 over the realisations 0.793-0.950
+permittivity at R = 10 kpc, |z| = 1.4 kpc: 0.662 (reference realisation); percentiles 16-84 over the realisations 0.663-0.677
+rho_c = 4.260e-03 Msun pc^-3; mid-plane density below rho_c beyond R = 24.0 kpc (reference realisation); percentiles 16-84 over the realisations 24.0-24.1 kpc

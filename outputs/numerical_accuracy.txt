@@ -1,0 +1,10 @@
+ensemble 4, realisation 1
+sphere means interpolated from the coarse nodes, r_m = 0.3 kpc: relative error at the vertical integration nodes, median 2.66 per cent, largest 12.08 per cent
+sphere means interpolated from the coarse nodes, r_m = 0.7 kpc: relative error at the vertical integration nodes, median 0.69 per cent, largest 3.87 per cent
+sphere means interpolated from the coarse nodes, r_m = 1.5 kpc: relative error at the vertical integration nodes, median 0.33 per cent, largest 1.25 per cent
+sphere means interpolated from the coarse nodes, r_m = 3 kpc: relative error at the vertical integration nodes, median 0.43 per cent, largest 0.89 per cent
+sphere means interpolated from the coarse nodes, r_m = 7 kpc: relative error at the vertical integration nodes, median 0.37 per cent, largest 0.89 per cent
+sphere means interpolated from the coarse nodes, r_m = 15 kpc: relative error at the vertical integration nodes, median 0.04 per cent, largest 0.12 per cent
+sphere means interpolated from the coarse nodes, r_m = 30 kpc: relative error at the vertical integration nodes, median 0.00 per cent, largest 0.00 per cent
+largest relative error for r_m >= 1.5 kpc: 1.25 per cent
+central correction of s-HMG, s = 0.6455: largest |Phi_z(curl-free part) - Phi_z(integral along z)| at the vertical data 0.28 km^2 s^-2; largest correction 396.1 km^2 s^-2; ratio 0.071 per cent

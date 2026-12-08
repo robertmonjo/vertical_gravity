@@ -18,7 +18,7 @@ reconstruction).
 
 Usage
 -----
-  python scripts/baryon_band.py --ensemble 4
+  python scripts/baryon_band.py --ensemble 4 > outputs/baryons/ensemble4/band_weights.txt
   python scripts/baryon_band.py --ensemble LW
 """
 from __future__ import annotations
@@ -74,7 +74,7 @@ def band(names, r, centers, weights):
     w = np.vstack([weights[f] for f in names])
     v = np.vstack([centers[f] for f in names])
     center = np.sum(w * v, axis=0)
-    z95 = norm.ppf(0.95)   # p5 and p95 of each reconstruction
+    z95 = norm.ppf(value("reporting.band_percentiles")[-1] / 100.0)   # outer percentiles of each reconstruction
     within, between, lows, highs = np.zeros(len(r)), np.zeros(len(r)), [], []
     for k, f in enumerate(names):
         sigma = fractional_sigma(f, r) * centers[f]
@@ -109,7 +109,15 @@ def main():
             row = [r[i], p5[i], p16[i], center[i], p84[i], p95[i]]
             row += [weights[f][i] if f in weights else 0.0 for f in order] + [centers[f][i] for f in order]
             w.writerow([f"{float(x):.9g}" for x in row])
-    print(f"Written {out} ({' + '.join(value('reconstructions.labels')[f] for f in names)})")
+    print(f"Written {out.relative_to(ROOT).as_posix()} ({' + '.join(value('reconstructions.labels')[f] for f in names)})")
+    if len(names) > 1:
+        r_obs = catalog_points()[0]
+        labels = value("reconstructions.labels")
+        for text, inside in ((f"between the innermost and outermost radial points ({r_obs.min():.2f}-{r_obs.max():.2f} kpc)",
+                              (r >= r_obs.min()) & (r <= r_obs.max())),
+                             (f"beyond the outermost radial point ({r_obs.max():.2f} kpc)", r > r_obs.max())):
+            means = ", ".join(f"{labels[f]} {np.mean(weights[f][inside]):.2f}" for f in names)
+            print(f"mean weight over the radii of the band {text}: {means}")
 
 
 if __name__ == "__main__":

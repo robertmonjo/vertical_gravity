@@ -1,0 +1,5 @@
+f(R) gravity, ensembles 1, 4, first 10 realisations of each, disc fixed, full radial vector
+largest |-2 ln L with nu in the mid-plane - -2 ln L of the fit|: 0.001
+ensemble 1: largest |integral around the closed paths| 0.829 km^2 s^-2; change of -2 ln L, pointwise field integrated along z -1.11 to -0.14, its conservative part -1.10 to -0.12
+ensemble 4: largest |integral around the closed paths| 0.501 km^2 s^-2; change of -2 ln L, pointwise field integrated along z -0.58 to +3.47, its conservative part -0.63 to +3.56
+all: largest |integral around the closed paths| 0.829 km^2 s^-2; change of -2 ln L with the pointwise field -1.11 to +3.56

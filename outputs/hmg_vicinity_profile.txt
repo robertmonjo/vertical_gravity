@@ -1,0 +1,8 @@
+s/r_m-HMG, ensemble 4, disc fixed, full radial vector: 100 realisations
+increase of -2 ln L with r_m fixed at 0.3 kpc and s fitted (median over the realisations): 16.0
+increase of -2 ln L with r_m fixed at 1 kpc and s fitted (median over the realisations): 22.4
+increase of -2 ln L with r_m fixed at 3 kpc and s fitted (median over the realisations): 37.2
+vicinity ratio xi_vert^2 at the vertical integration nodes at the fitted parameters: percentiles 16-84 of the medians over the nodes 0.26-0.52; minimum 0.08, maximum 0.99 over all nodes
+cos(gamma_s)/gamma_s at the vertical integration nodes at the fitted parameters: percentiles 16-84 of the medians over the nodes 0.256-0.360; minimum 0.140, maximum 0.476 over all nodes
+vicinity ratio of the rotation curve in the disc plane xi_s^2 = s^-3 (median over the realisations): 8.08
+cos(gamma_s)/gamma_s in the disc plane, xi_s^2 = s^-3 (median over the realisations): 0.176

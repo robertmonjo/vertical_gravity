@@ -726,7 +726,7 @@ def chi2_by_term() -> None:
     n_rot, n_vert = len(STATE["radial"]["all"][0]), len(rv)
 
     frac = 100.0 * radial_stat[2][outside] / radial_stat[1][outside]
-    p16, p84 = np.percentile(frac, [16, 84])
+    p16, p84 = np.percentile(frac, value("reporting.interval_percentiles"))
     print(f"statistical uncertainty of the {outside.sum()} radial points outside the Wang et al. curve, "
           f"with the floor, in per cent of v_c: 16th-84th percentiles {p16:.2f}--{p84:.2f}")
 

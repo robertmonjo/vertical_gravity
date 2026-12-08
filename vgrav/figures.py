@@ -183,7 +183,8 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
     ax = fig.add_subplot(gs[0])
 
     # baryonic band: percentiles of the realisations; curve of each reconstruction
-    p5, p16, p84, p95 = (np.percentile(v_bary, q, axis=1) for q in (5, 16, 84, 95))
+    q5, q16, _, q84, q95 = value("reporting.band_percentiles")
+    p5, p16, p84, p95 = (np.percentile(v_bary, q, axis=1) for q in (q5, q16, q84, q95))
     ax.fill_between(r_bary, sm_band(p5), sm_band(p95), color=BARYON_COLOR, alpha=0.075, lw=0, zorder=0)
     ax.fill_between(r_bary, sm_band(p16), sm_band(p84), color=BARYON_COLOR, alpha=0.18, lw=0, zorder=0.05)
     for name, (color, _) in RECONSTRUCTION_STYLES.items():
@@ -193,7 +194,7 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
     model_handles = []
     for key, ((r, curves), _) in models.items():
         color, ls, lw = MODEL_STYLES[key]
-        ax.fill_between(r, sm_model(np.percentile(curves, 16, axis=1)), sm_model(np.percentile(curves, 84, axis=1)),
+        ax.fill_between(r, sm_model(np.percentile(curves, q16, axis=1)), sm_model(np.percentile(curves, q84, axis=1)),
                         color=color, alpha=0.08, lw=0)
         suffix = "" if key == "baryonic" else f" (${legend_symbol}={legend_values[key]:.1f}$)"
         h, = ax.plot(r, sm_model(np.median(curves, axis=1)), color=color, ls=ls, lw=lw, alpha=0.82, zorder=3,
@@ -260,16 +261,16 @@ def plot_fig2(models_dir: Path, baryons_dir: Path, reconstructions: Path, observ
                      elinewidth=0.9, capsize=2.4, capthick=0.9, zorder=8)
         mask = np.abs(zv_bary[:, 0] - R) < 0.05
         zb = zv_bary[mask, 1]
-        axp.fill_between(z_dense, dense(zb, np.percentile(phi_bary[mask], 16, axis=1)),
-                         dense(zb, np.percentile(phi_bary[mask], 84, axis=1)), color=BARYON_COLOR, alpha=0.18, lw=0)
+        axp.fill_between(z_dense, dense(zb, np.percentile(phi_bary[mask], q16, axis=1)),
+                         dense(zb, np.percentile(phi_bary[mask], q84, axis=1)), color=BARYON_COLOR, alpha=0.18, lw=0)
         axp.plot(z_dense, dense(zb, np.median(phi_bary[mask], axis=1)), color=BARYON_COLOR, lw=2.8, alpha=0.35)
         for key, (_, (zv, curves)) in models.items():
             if key == "baryonic":
                 continue
             color, ls, lw = MODEL_STYLES[key]
             m = np.abs(zv[:, 0] - R) < 0.05
-            axp.fill_between(z_dense, dense(zv[m, 1], np.percentile(curves[m], 16, axis=1)),
-                             dense(zv[m, 1], np.percentile(curves[m], 84, axis=1)), color=color, alpha=0.08, lw=0)
+            axp.fill_between(z_dense, dense(zv[m, 1], np.percentile(curves[m], q16, axis=1)),
+                             dense(zv[m, 1], np.percentile(curves[m], q84, axis=1)), color=color, alpha=0.08, lw=0)
             axp.plot(z_dense, dense(zv[m, 1], np.median(curves[m], axis=1)), color=color, ls=ls, lw=lw, alpha=0.88)
         axp.set_title(rf"$R={R:.2f}$ kpc", pad=2, fontsize=11.5)
         axp.set_xlim(0, 1.12)

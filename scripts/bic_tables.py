@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from vgrav.marginal import delta_marginal_bootstrap, marginal_bic  # noqa: E402
+from vgrav.parameters import value  # noqa: E402
 from vgrav.registry import MODELS, RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
 from vgrav.results import (ensemble_bic, ensemble_chi2_nu, ensemble_models, ensemble_reconstructions,  # noqa: E402
                            reconstruction_fits)
@@ -122,7 +123,8 @@ def table_ensembles(variant: str) -> list[str]:
         stack = np.vstack([bic[m] for m in models])
         low = stack.min(axis=0)
         wins = {m: int(np.sum(np.argmin(stack, axis=0) == i)) for i, m in enumerate(models)}
-        pct = {m: np.percentile(bic[m] - low, [16, 50, 84]) for m in models}
+        p_lo, p_hi = value("reporting.interval_percentiles")
+        pct = {m: np.percentile(bic[m] - low, [p_lo, 50, p_hi]) for m in models}
         # best model of the ensemble: lowest median, then most realisations with the lowest BIC
         best = min(models, key=lambda m: (pct[m][1], -wins[m]))
         data[key] = (pct, wins, best)

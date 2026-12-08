@@ -1,0 +1,29 @@
+== Table 1, kinematic data
+  vertical potential Phi_z(R, z) of Wang et al. (2026): 44 points, R = 7.79--10.95 kpc, |z| = 0.283--1.055 kpc
+  Wang et al. (2026) rotation curve: 34 points, R = 6.23--24.68 kpc
+  H I terminal velocities of McClure-Griffiths & Dickey (2007, 2016): 67 points (34 and 33), R = 2.63084--7.66419 kpc
+  Gaia/APOGEE giants of Eilers et al. (2019) as compiled by McGaugh (2019): 38 points, R = 5.27--24.82 kpc
+  Cepheids of Feng et al. (2026): 12 points, R = 6.58--17.58 kpc
+  solar-circle point of Reid et al. (2019): 1 point, R = 8.15 kpc
+  enclosed-mass estimates of Watkins et al. (2019) and Deason et al. (2021) (comparison only): 2 points, R = 39.5, 100 kpc
+  K-giant and BHB profiles of Bird et al. (2022), Jeans and tracer-mass estimator (comparison only): 30 points, R = 6--73 kpc
+  historical M(<R) compilation of Wang et al. (2020) (comparison only): 33 points, R = 25--300 kpc
+
+== radial data vectors
+  model-independent rotation-curve points used in the fits: 152
+  of which from the Wang et al. (2026) curve: 34; from the other sources: 118
+  outermost of the 152 model-independent points: R = 24.82 kpc
+  overlap of the Wang et al. (2026) and Eilers/McGaugh curves: R = 6.23--24.68 kpc
+  points of the Jeans profiles of Bird et al. (2022): 16, R = 6--73 kpc
+  model-dependent estimates at large radii: 65 (33 points of the compilation, 30 profile points of Bird et al. (2022), 2 enclosed masses), R = 6--300 kpc
+  radial vector all, the model-independent points, primary vector: 152 points, N = 196 with the vertical points
+  radial vector no_eilers, without the Eilers/McGaugh curve: 114 points, N = 158 with the vertical points
+  radial vector no_wang, without the Wang et al. (2026) curve: 118 points, N = 162 with the vertical points
+  radial vector overlap_correlated, all points, overlap of the two curves treated as correlated: 152 points, N = 196 with the vertical points
+  radial vector wang_only, Wang et al. (2026) curve alone: 34 points, N = 78 with the vertical points
+  radial vector bird_jeans, with the Jeans profiles of Bird et al. (2022): 168 points, N = 212 with the vertical points
+  radial vector fig2_all, with all the model-dependent estimates at large radii: 217 points, N = 261 with the vertical points
+
+== systematic uncertainty of the radial points
+  systematic fraction of v_c of the Wang et al. (2026) points, sqrt(sigma_total^2 - sigma_obs^2) / v_c: 6.0--19.1 per cent
+  systematic fraction of v_c added to the 118 points outside the Wang et al. (2026) curve: 6.0--19.1 per cent
