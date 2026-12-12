@@ -29,7 +29,8 @@ abstract: >
   curve points and the 44 vertical-potential measurements of Wang et al. (2026)
   with their full likelihood, and ranked with the Bayesian information
   criterion. The baryons come from four published mass models, one at a time and
-  through four ensembles of 100 Monte Carlo realisations. Every number of the
+  through five ensembles of 100 Monte Carlo realisations (each model alone and
+  the four together). Every number of the
   analysis that is not a universal constant is listed with its source in
   data/parameters.json; the baryonic inputs are rebuilt from the published
   models.
