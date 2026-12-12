@@ -44,7 +44,7 @@ These commands read the fits bundled in `outputs/`. The whole analysis is rebuil
 
 ```bash
 bash scripts/run_baryonic_ensembles.sh                   # baryonic inputs, about 15 min
-WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 9 days with 24 workers
+WORKERS=24 bash scripts/run_model_comparison.sh          # all fits, tables and figures, about 5.3 days with 24 workers (4.9 of them for refracted gravity with free parameters)
 ```
 
 ## Method
@@ -81,7 +81,7 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 
 ### Two frameworks
 
-* **Monte Carlo ensembles, disc fixed** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `fits.csv` in `outputs/ensembles/<variant>/<ensemble>/` and the curves of every realisation in `outputs/ensembles/all/`. The BIC marginalised over the realisations, with its bootstrap interval (`monte_carlo.bootstrap`), gives the main comparison of the paper. Refracted gravity with free parameters solves its field equation at every step of the minimisation (about 10 core-hours per realisation) and is fitted only with `--models reg_free`, to the ensembles of Table 2 and the full radial vector; the rows of the other models are kept.
+* **Monte Carlo ensembles, disc fixed** (`scripts/fit_ensembles.py`). Every model is fitted to every realisation with its disc fixed. Output: `fits.csv` in `outputs/ensembles/<variant>/<ensemble>/` and the curves of every realisation in `outputs/ensembles/all/`. The BIC marginalised over the realisations, with its bootstrap interval (`monte_carlo.bootstrap`), gives the main comparison of the paper. Refracted gravity with free parameters solves its field equation at every step of the minimisation (about 10 core-hours per realisation, for the seven radial vectors together) and is fitted only with `--models reg_free`, to the five ensembles and every radial vector; the rows of the other models are kept.
 * **One fit per reconstruction, disc fitted** (`scripts/fit_reconstructions.py`). The Imig-based density is calibrated to the circular speed of each reconstruction, and the thin- and thick-disc factors are fitted with every model. Output: `outputs/reconstructions/fits.csv`.
 
 `vgrav/marginal.py` gives the BIC marginalised over the reconstructions or realisations, `-2 ln[(1/N) sum_i exp(-BIC_i/2)]`, from the BIC of each one.

@@ -1,0 +1,34 @@
+% one fit per reconstruction, variant wang_only: Delta BIC^marg over MI, LW, B2, MM (effective number of reconstructions)
+reg_free                   0.0   (1.11)
+hmg_s_rm                   1.0   (1.89)
+cdm_einasto               23.2   (1.01)
+hmg_s                     23.6   (1.00)
+hmg_s_rg                  27.6   (1.13)
+cdm_nfw                   28.4   (1.00)
+reg_dms                   29.0   (1.00)
+stvg_universal            34.5   (2.00)
+veg_verlinde_free         39.5   (1.00)
+veg_verlinde              52.9   (1.91)
+qumond_standard           62.4   (1.07)
+qumond_mls                99.1   (1.01)
+qumond_simple            107.9   (1.00)
+fr_bounded               193.0   (1.00)
+baryonic                 282.7   (1.00)
+
+% ensembles, variant wang_only: Delta BIC^marg over the realisations of each ensemble
+model                 ensemble 1 ensemble LW ensemble B2 ensemble MM  ensemble 4
+hmg_s_rm                     6.4         0.0         0.0         0.2         0.0
+reg_free                     0.0        10.9        22.6         0.0         5.6
+hmg_s                       23.1        42.0        36.9        19.8        19.0
+hmg_s_rg                    35.8        27.6        23.3        27.0        23.2
+cdm_einasto                 25.5        32.3        98.7        20.3        34.3
+stvg_universal              28.9       239.3       215.1        40.8        42.0
+cdm_nfw                     35.0        34.7       121.3        25.5        44.6
+qumond_standard             52.9       222.0       127.7        93.6        53.7
+veg_verlinde_free           48.2        40.0       131.6        33.1        54.7
+qumond_mls                 122.6       211.5        44.8       121.0        62.2
+qumond_simple              154.5       224.9        47.6       141.6        66.1
+veg_verlinde                94.3        36.4       130.8        50.9        67.2
+fr_bounded                 167.8       431.9       273.4       229.1       176.3
+reg_dms                    133.3       500.4       459.9       169.7       183.7
+baryonic                   328.9       793.0       745.2       400.9       380.4

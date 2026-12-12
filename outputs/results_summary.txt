@@ -1,343 +1,435 @@
 
 == one fit per reconstruction, variant all
-  MI: hmg_s_vertical_ell 0.0, reg_free 18.6, hmg_s 20.8, cdm_nfw 27.4, cdm_einasto 32.8, stvg_universal 73.3
-  LW: cdm_einasto 0.0, cdm_nfw 39.4, veg_verlinde_free 78.2, reg_free 98.2, hmg_s_vertical_ell 100.0, hmg_s 101.6
-  B2: hmg_s_vertical_ell 0.0, reg_free 27.3, qumond_mls 57.8, qumond_simple 64.0, cdm_einasto 95.6, hmg_s 107.9
-  MM: cdm_nfw 0.0, cdm_einasto 0.0, hmg_s_vertical_ell 4.7, reg_free 17.8, hmg_s 20.4, veg_verlinde_free 35.9
-  baryonic             Delta BIC 762.3--3602.5
-  fr_bounded           Delta BIC 372.9--1862.2
-  reg_dms              Delta BIC 146.9--2091.3
-  stvg_universal       Delta BIC 73.3--1594.8
-  veg_verlinde         Delta BIC 45.6--452.2
-  veg_verlinde_free    Delta BIC 35.9--370.5
-  VEG (both forms)     Delta BIC 35.9--452.2
-  reg_free parameters: eps0 0.21--0.40, Q 0.15--0.45, log10_rho_c -24.59---23.89
-  stvg_free MI: BIC - best table model 17.4; alpha 1.65, mu 0.300
-  stvg_free LW: BIC - best table model -110.9; alpha 3.88, mu 0.440
-  stvg_free B2: BIC - best table model 107.2; alpha 3.94, mu 0.095
-  stvg_free MM: BIC - best table model -55.9; alpha 2.18, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 1.260808, "x_c": 1000000.0}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.280261, "x_c": 7.939428}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.849962}
-  fr_unbounded B2: {"delta_sc": 3.015215, "x_c": 0.539902}
+  MI: hmg_s_rm 0.0, reg_free 2.6, hmg_s 13.7, hmg_s_rg 18.8, cdm_nfw 19.1, stvg_universal 20.6
+  LW: cdm_einasto 0.0, cdm_nfw 24.9, hmg_s_rm 46.2, reg_free 56.9, hmg_s 68.7, veg_verlinde 71.5
+  B2: hmg_s_rm 0.0, reg_free 33.2, hmg_s_rg 34.6, hmg_s 43.4, qumond_mls 53.6, cdm_einasto 54.1
+  MM: hmg_s_rm 0.0, reg_free 8.8, hmg_s 9.8, cdm_nfw 10.8, cdm_einasto 14.3, hmg_s_rg 18.0
+  baryonic             Delta BIC 553.1--1762.9
+  fr_bounded           Delta BIC 371.5--1324.3
+  reg_dms              Delta BIC 23.0--483.1
+  stvg_universal       Delta BIC 20.6--464.3
+  veg_verlinde         Delta BIC 71.5--446.6
+  veg_verlinde_free    Delta BIC 65.1--339.4
+  VEG (both forms)     Delta BIC 65.1--446.6
+  reg_free parameters: eps0 0.36--0.51, Q 0.52--1.11, log10_rho_c -24.65---24.18
+  stvg_free MI: BIC - best table model 24.6; alpha 2.91, mu 0.095
+  stvg_free LW: BIC - best table model -0.4; alpha 3.03, mu 0.300
+  stvg_free B2: BIC - best table model 80.6; alpha 5.65, mu 0.065
+  stvg_free MM: BIC - best table model 21.9; alpha 2.04, mu 0.204
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 12.482554}
+  fr_unbounded MI: {"delta_sc": 3.225495, "x_c": 0.369354}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 19.939176}
+  fr_unbounded LW: {"delta_sc": 2.190395, "x_c": 5.81735}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.969488}
+  fr_unbounded B2: {"delta_sc": 3.243624, "x_c": 0.487076}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.514662, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 3.973068, "x_c": 0.318681}
+  fr_unbounded delta_sc 2.19--3.97; coupling beta = (delta_sc / 2)^(1/2) 1.05--1.41
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (hmg_s_rm) 1.09, LW (cdm_einasto) 1.09, B2 (hmg_s_rm) 1.15, MM (hmg_s_rm) 1.15
+  hmg_s: MI s 2.63 (1/s 0.38), LW s 1.52 (1/s 0.66), B2 s 0.50 (1/s 2.01), MM s 2.17 (1/s 0.46)
+  hmg_s_rg: MI s 2.60 (1/s 0.38), LW s 1.50 (1/s 0.67), B2 s 0.53 (1/s 1.87), MM s 2.14 (1/s 0.47)
+  hmg_s_rm: MI s 0.40 (1/s 2.47), r_m 46 kpc, LW s 0.68 (1/s 1.48), r_m 22 kpc, B2 s 0.49 (1/s 2.03), r_m 23 kpc, MM s 0.47 (1/s 2.11), r_m 41 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 1762.9), LW reg_dms (thin-disc upper bound, Delta BIC 483.1), B2 veg_verlinde (thick-disc lower bound, Delta BIC 446.6), B2 veg_verlinde_free (thick-disc lower bound, Delta BIC 339.4)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 20.6
 
 == one fit per reconstruction, variant no_eilers
-  MI: hmg_s_vertical_ell 0.0, hmg_s 22.3, reg_free 27.5, cdm_nfw 36.2, cdm_einasto 41.5, stvg_universal 82.2
-  LW: cdm_einasto 0.0, hmg_s_vertical_ell 29.2, hmg_s 33.0, cdm_nfw 38.2, reg_free 68.2, veg_verlinde_free 84.9
-  B2: hmg_s_vertical_ell 0.0, reg_free 16.0, qumond_mls 55.9, qumond_simple 61.0, cdm_einasto 90.0, hmg_s 106.6
-  MM: hmg_s_vertical_ell 0.0, hmg_s 15.4, cdm_nfw 22.5, cdm_einasto 22.6, reg_free 36.2, veg_verlinde_free 60.7
-  baryonic             Delta BIC 546.2--2894.3
-  fr_bounded           Delta BIC 264.7--1466.2
-  reg_dms              Delta BIC 140.1--1775.4
-  stvg_universal       Delta BIC 82.2--1407.7
-  veg_verlinde         Delta BIC 67.3--447.0
-  veg_verlinde_free    Delta BIC 60.7--342.4
-  VEG (both forms)     Delta BIC 60.7--447.0
-  reg_free parameters: eps0 0.17--0.41, Q 0.14--0.51, log10_rho_c -24.68---23.93
-  stvg_free MI: BIC - best table model 24.0; alpha 1.68, mu 0.300
-  stvg_free LW: BIC - best table model -106.9; alpha 4.09, mu 0.440
-  stvg_free B2: BIC - best table model 107.5; alpha 4.16, mu 0.095
-  stvg_free MM: BIC - best table model -33.4; alpha 2.22, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 1.105614, "x_c": 1000000.0}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.048381, "x_c": 11.394369}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.87817}
-  fr_unbounded B2: {"delta_sc": 3.146357, "x_c": 0.521904}
+  MI: reg_free 0.0, hmg_s_rm 5.4, reg_dms 15.6, hmg_s 20.0, cdm_nfw 24.7, stvg_universal 24.9
+  LW: cdm_einasto 0.0, hmg_s_rm 18.2, cdm_nfw 26.0, reg_free 37.2, hmg_s 44.0, hmg_s_rg 45.5
+  B2: hmg_s_rm 0.0, reg_free 18.2, hmg_s_rg 31.5, hmg_s 42.7, cdm_einasto 51.5, qumond_mls 52.3
+  MM: hmg_s_rm 0.0, reg_free 4.1, hmg_s 12.1, cdm_nfw 16.1, hmg_s_rg 19.4, cdm_einasto 19.6
+  baryonic             Delta BIC 364.7--1352.2
+  fr_bounded           Delta BIC 267.5--1051.4
+  reg_dms              Delta BIC 15.6--443.1
+  stvg_universal       Delta BIC 24.9--444.0
+  veg_verlinde         Delta BIC 80.6--439.9
+  veg_verlinde_free    Delta BIC 65.5--305.1
+  VEG (both forms)     Delta BIC 65.5--439.9
+  reg_free parameters: eps0 0.33--0.58, Q 0.62--1.34, log10_rho_c -24.31---24.18
+  stvg_free MI: BIC - best table model 31.4; alpha 3.02, mu 0.095
+  stvg_free LW: BIC - best table model -1.5; alpha 3.24, mu 0.300
+  stvg_free B2: BIC - best table model 78.7; alpha 10.24, mu 0.044
+  stvg_free MM: BIC - best table model 26.5; alpha 2.13, mu 0.204
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 37.668079}
+  fr_unbounded MI: {"delta_sc": 3.649054, "x_c": 0.341134}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 43.742153}
+  fr_unbounded LW: {"delta_sc": 1.998206, "x_c": 7.76678}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.873799}
+  fr_unbounded B2: {"delta_sc": 3.447183, "x_c": 0.468252}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.350518, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 4.562406, "x_c": 0.290168}
+  fr_unbounded delta_sc 2.00--4.56; coupling beta = (delta_sc / 2)^(1/2) 1.00--1.51
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (reg_free) 1.23, LW (cdm_einasto) 1.09, B2 (hmg_s_rm) 1.12, MM (hmg_s_rm) 1.11
+  hmg_s: MI s 2.58 (1/s 0.39), LW s 1.38 (1/s 0.72), B2 s 0.52 (1/s 1.93), MM s 2.07 (1/s 0.48)
+  hmg_s_rg: MI s 2.55 (1/s 0.39), LW s 1.37 (1/s 0.73), B2 s 0.56 (1/s 1.80), MM s 2.02 (1/s 0.49)
+  hmg_s_rm: MI s 0.42 (1/s 2.38), r_m 43 kpc, LW s 0.74 (1/s 1.36), r_m 19 kpc, B2 s 0.51 (1/s 1.97), r_m 22 kpc, MM s 0.51 (1/s 1.97), r_m 36 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 1352.2), B2 veg_verlinde (thick-disc lower bound, Delta BIC 439.9)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 15.6
 
 == one fit per reconstruction, variant no_wang
-  MI: hmg_s_vertical_ell 0.0, hmg_s 21.9, reg_free 23.2, cdm_nfw 32.9, cdm_einasto 38.3, stvg_universal 76.5
-  LW: cdm_einasto 0.0, cdm_nfw 39.8, hmg_s_vertical_ell 44.9, hmg_s 48.0, veg_verlinde_free 80.3, reg_free 82.4
-  B2: hmg_s_vertical_ell 0.0, reg_free 19.2, qumond_mls 51.2, qumond_simple 55.8, cdm_einasto 97.8, hmg_s 107.9
-  MM: hmg_s_vertical_ell 0.0, hmg_s 15.6, cdm_nfw 15.9, cdm_einasto 16.2, reg_free 29.8, veg_verlinde_free 49.6
-  baryonic             Delta BIC 524.4--2918.4
-  fr_bounded           Delta BIC 246.4--1469.2
-  reg_dms              Delta BIC 133.0--1788.4
-  stvg_universal       Delta BIC 76.5--1421.9
-  veg_verlinde         Delta BIC 59.4--447.9
-  veg_verlinde_free    Delta BIC 49.6--333.3
-  VEG (both forms)     Delta BIC 49.6--447.9
-  reg_free parameters: eps0 0.16--0.42, Q 0.13--0.52, log10_rho_c -24.81---23.91
-  stvg_free MI: BIC - best table model 21.2; alpha 1.62, mu 0.300
-  stvg_free LW: BIC - best table model -105.8; alpha 4.01, mu 0.440
-  stvg_free B2: BIC - best table model 108.5; alpha 4.00, mu 0.095
-  stvg_free MM: BIC - best table model -41.0; alpha 2.17, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 1.067968, "x_c": 1000000.0}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.013035, "x_c": 11.705385}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.900213}
-  fr_unbounded B2: {"delta_sc": 3.021346, "x_c": 0.527278}
+  MI: reg_free 0.0, hmg_s_rm 2.8, reg_dms 11.8, hmg_s 16.3, cdm_nfw 21.1, hmg_s_rg 21.6
+  LW: cdm_einasto 0.0, cdm_nfw 26.5, hmg_s_rm 26.7, reg_free 49.1, hmg_s 52.2, hmg_s_rg 54.0
+  B2: hmg_s_rm 0.0, reg_free 21.3, hmg_s_rg 33.5, hmg_s 44.2, qumond_mls 48.8, cdm_einasto 57.6
+  MM: hmg_s_rm 0.0, reg_free 6.6, hmg_s 11.2, cdm_nfw 13.6, cdm_einasto 17.6, hmg_s_rg 18.9
+  baryonic             Delta BIC 345.4--1345.7
+  fr_bounded           Delta BIC 251.3--1044.1
+  reg_dms              Delta BIC 11.8--441.3
+  stvg_universal       Delta BIC 21.6--444.0
+  veg_verlinde         Delta BIC 73.0--442.6
+  veg_verlinde_free    Delta BIC 57.9--297.2
+  VEG (both forms)     Delta BIC 57.9--442.6
+  reg_free parameters: eps0 0.34--0.59, Q 0.64--1.43, log10_rho_c -24.30---24.18
+  stvg_free MI: BIC - best table model 28.7; alpha 2.88, mu 0.095
+  stvg_free LW: BIC - best table model 1.1; alpha 3.17, mu 0.300
+  stvg_free B2: BIC - best table model 79.1; alpha 10.54, mu 0.042
+  stvg_free MM: BIC - best table model 25.8; alpha 2.05, mu 0.204
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 49.030342}
+  fr_unbounded MI: {"delta_sc": 3.605154, "x_c": 0.3345}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 47.276548}
+  fr_unbounded LW: {"delta_sc": 1.970028, "x_c": 7.878414}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.875497}
+  fr_unbounded B2: {"delta_sc": 3.344068, "x_c": 0.467908}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.316854, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 4.524269, "x_c": 0.284415}
+  fr_unbounded delta_sc 1.97--4.52; coupling beta = (delta_sc / 2)^(1/2) 0.99--1.50
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (reg_free) 1.24, LW (cdm_einasto) 1.09, B2 (hmg_s_rm) 1.11, MM (hmg_s_rm) 1.12
+  hmg_s: MI s 2.66 (1/s 0.38), LW s 1.40 (1/s 0.71), B2 s 0.50 (1/s 1.98), MM s 2.11 (1/s 0.47)
+  hmg_s_rg: MI s 2.62 (1/s 0.38), LW s 1.37 (1/s 0.73), B2 s 0.55 (1/s 1.82), MM s 2.07 (1/s 0.48)
+  hmg_s_rm: MI s 0.41 (1/s 2.46), r_m 46 kpc, LW s 0.73 (1/s 1.37), r_m 19 kpc, B2 s 0.50 (1/s 2.02), r_m 22 kpc, MM s 0.49 (1/s 2.02), r_m 38 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 1345.7), B2 veg_verlinde (thick-disc lower bound, Delta BIC 442.6)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 11.8
 
 == one fit per reconstruction, variant overlap_correlated
-  MI: hmg_s_vertical_ell 0.0, hmg_s 22.0, reg_free 25.5, cdm_nfw 34.8, cdm_einasto 40.4, stvg_universal 78.6
-  LW: cdm_einasto 0.0, hmg_s_vertical_ell 38.5, cdm_nfw 38.7, hmg_s 41.8, reg_free 76.0, veg_verlinde_free 82.1
-  B2: hmg_s_vertical_ell 0.0, reg_free 18.3, qumond_mls 52.8, qumond_simple 57.7, cdm_einasto 94.5, hmg_s 107.6
-  MM: hmg_s_vertical_ell 0.0, hmg_s 15.4, cdm_nfw 19.1, cdm_einasto 19.5, reg_free 32.9, veg_verlinde_free 55.7
-  baryonic             Delta BIC 536.8--2936.2
-  fr_bounded           Delta BIC 256.6--1482.8
-  reg_dms              Delta BIC 136.6--1799.1
-  stvg_universal       Delta BIC 78.6--1430.0
-  veg_verlinde         Delta BIC 64.4--450.4
-  veg_verlinde_free    Delta BIC 55.7--339.7
-  VEG (both forms)     Delta BIC 55.7--450.4
-  reg_free parameters: eps0 0.17--0.42, Q 0.14--0.51, log10_rho_c -24.72---23.92
-  stvg_free MI: BIC - best table model 23.0; alpha 1.65, mu 0.300
-  stvg_free LW: BIC - best table model -106.8; alpha 4.05, mu 0.440
-  stvg_free B2: BIC - best table model 108.4; alpha 4.07, mu 0.095
-  stvg_free MM: BIC - best table model -37.1; alpha 2.19, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 1.089373, "x_c": 1000000.0}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.036957, "x_c": 11.421425}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.883812}
-  fr_unbounded B2: {"delta_sc": 3.086028, "x_c": 0.52413}
+  MI: reg_free 0.0, hmg_s_rm 3.2, reg_dms 13.2, hmg_s 17.2, stvg_universal 21.8, cdm_nfw 22.1
+  LW: cdm_einasto 0.0, hmg_s_rm 23.1, cdm_nfw 26.0, reg_free 43.4, hmg_s 48.4, hmg_s_rg 50.0
+  B2: hmg_s_rm 0.0, reg_free 20.6, hmg_s_rg 32.3, hmg_s 43.4, qumond_mls 49.8, cdm_einasto 55.1
+  MM: hmg_s_rm 0.0, reg_free 5.8, hmg_s 11.5, cdm_nfw 14.9, cdm_einasto 18.9, hmg_s_rg 18.9
+  baryonic             Delta BIC 355.7--1359.2
+  fr_bounded           Delta BIC 259.6--1055.6
+  reg_dms              Delta BIC 13.2--444.3
+  stvg_universal       Delta BIC 21.8--446.9
+  veg_verlinde         Delta BIC 76.0--444.2
+  veg_verlinde_free    Delta BIC 62.5--302.9
+  VEG (both forms)     Delta BIC 62.5--444.2
+  reg_free parameters: eps0 0.34--0.58, Q 0.63--1.37, log10_rho_c -24.31---24.18
+  stvg_free MI: BIC - best table model 29.1; alpha 2.95, mu 0.095
+  stvg_free LW: BIC - best table model -0.5; alpha 3.21, mu 0.300
+  stvg_free B2: BIC - best table model 79.3; alpha 10.00, mu 0.044
+  stvg_free MM: BIC - best table model 26.1; alpha 2.09, mu 0.204
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 39.079443}
+  fr_unbounded MI: {"delta_sc": 3.613892, "x_c": 0.338389}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 45.20125}
+  fr_unbounded LW: {"delta_sc": 1.987231, "x_c": 7.756329}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.873539}
+  fr_unbounded B2: {"delta_sc": 3.395352, "x_c": 0.468098}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.336519, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 4.526376, "x_c": 0.287565}
+  fr_unbounded delta_sc 1.99--4.53; coupling beta = (delta_sc / 2)^(1/2) 1.00--1.50
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (reg_free) 1.23, LW (cdm_einasto) 1.09, B2 (hmg_s_rm) 1.12, MM (hmg_s_rm) 1.11
+  hmg_s: MI s 2.62 (1/s 0.38), LW s 1.39 (1/s 0.72), B2 s 0.51 (1/s 1.96), MM s 2.09 (1/s 0.48)
+  hmg_s_rg: MI s 2.59 (1/s 0.39), LW s 1.37 (1/s 0.73), B2 s 0.55 (1/s 1.81), MM s 2.05 (1/s 0.49)
+  hmg_s_rm: MI s 0.41 (1/s 2.42), r_m 45 kpc, LW s 0.73 (1/s 1.36), r_m 19 kpc, B2 s 0.50 (1/s 2.00), r_m 22 kpc, MM s 0.50 (1/s 2.00), r_m 37 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 1359.2), B2 veg_verlinde (thick-disc lower bound, Delta BIC 444.2)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 13.2
 
 == one fit per reconstruction, variant wang_only
-  MI: reg_free 0.0, hmg_s_vertical_ell 2.2, hmg_s 47.1, cdm_einasto 54.4, qumond_mls 60.7, qumond_simple 66.4
-  LW: reg_free 0.0, hmg_s_vertical_ell 24.1, hmg_s 54.7, cdm_einasto 108.8, cdm_nfw 132.7, veg_verlinde_free 145.6
-  B2: hmg_s_vertical_ell 0.0, reg_free 18.0, qumond_mls 34.6, qumond_simple 39.8, qumond_standard 65.6, hmg_s 66.5
-  MM: reg_free 0.0, hmg_s_vertical_ell 9.0, hmg_s 58.4, cdm_einasto 73.0, cdm_nfw 88.9, veg_verlinde 89.5
-  baryonic             Delta BIC 396.9--1073.2
-  fr_bounded           Delta BIC 196.2--577.3
-  reg_dms              Delta BIC 128.4--728.9
-  stvg_universal       Delta BIC 74.7--468.1
-  veg_verlinde         Delta BIC 88.1--178.6
-  veg_verlinde_free    Delta BIC 75.5--145.6
-  VEG (both forms)     Delta BIC 75.5--178.6
-  reg_free parameters: eps0 0.20--0.42, Q 0.37--0.53, log10_rho_c -24.18---23.90
-  stvg_free MI: BIC - best table model 39.0; alpha 1.80, mu 0.300
-  stvg_free LW: BIC - best table model 13.0; alpha 3.81, mu 0.440
-  stvg_free B2: BIC - best table model 81.5; alpha 2.61, mu 0.139
-  stvg_free MM: BIC - best table model 29.6; alpha 2.28, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 2.648335, "x_c": 0.539269}
+  MI: reg_free 0.0, hmg_s_rm 15.5, reg_dms 21.1, stvg_universal 28.0, cdm_einasto 29.9, hmg_s 31.3
+  LW: hmg_s_rm 0.0, reg_free 11.7, hmg_s_rg 33.0, cdm_einasto 43.2, hmg_s 46.0, cdm_nfw 47.7
+  B2: hmg_s_rm 0.0, reg_free 3.2, qumond_standard 20.6, reg_dms 25.2, hmg_s 35.7, cdm_einasto 36.8
+  MM: reg_free 0.0, hmg_s_rm 3.2, cdm_einasto 23.1, hmg_s 23.6, hmg_s_rg 27.6, cdm_nfw 28.3
+  baryonic             Delta BIC 274.8--625.7
+  fr_bounded           Delta BIC 185.1--453.9
+  reg_dms              Delta BIC 21.1--237.0
+  stvg_universal       Delta BIC 28.0--151.2
+  veg_verlinde         Delta BIC 53.1--126.2
+  veg_verlinde_free    Delta BIC 39.4--89.5
+  VEG (both forms)     Delta BIC 39.4--126.2
+  reg_free parameters: eps0 0.31--0.62, Q 0.55--1.40, log10_rho_c -24.34---24.15
+  stvg_free MI: BIC - best table model 35.1; alpha 3.05, mu 0.095
+  stvg_free LW: BIC - best table model 33.0; alpha 3.28, mu 0.204
+  stvg_free B2: BIC - best table model 46.8; alpha 8.37, mu 0.044
+  stvg_free MM: BIC - best table model 24.2; alpha 2.74, mu 0.139
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1.389114}
+  fr_unbounded MI: {"delta_sc": 3.168619, "x_c": 0.400243}
   fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 5.029116, "x_c": 0.328301}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 5.975846}
-  fr_unbounded B2: {"delta_sc": 3.461069, "x_c": 0.507531}
-  fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 3.137725, "x_c": 0.481184}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded LW: {"delta_sc": 5.352847, "x_c": 0.292277}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.261683}
+  fr_unbounded B2: {"delta_sc": 3.688651, "x_c": 0.431928}
+  fr_bounded MM: {"delta_sc": 0.333333, "x_c": 2.15997}
+  fr_unbounded MM: {"delta_sc": 3.832167, "x_c": 0.352824}
+  fr_unbounded delta_sc 3.17--5.35; coupling beta = (delta_sc / 2)^(1/2) 1.26--1.64
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (reg_free) 1.23, LW (hmg_s_rm) 1.01, B2 (hmg_s_rm) 1.29, MM (reg_free) 1.11
+  hmg_s: MI s 0.40 (1/s 2.52), LW s 1.63 (1/s 0.61), B2 s 0.46 (1/s 2.19), MM s 0.46 (1/s 2.20)
+  hmg_s_rg: MI s 2.60 (1/s 0.38), LW s 0.70 (1/s 1.42), B2 s 0.53 (1/s 1.89), MM s 2.18 (1/s 0.46)
+  hmg_s_rm: MI s 0.41 (1/s 2.44), r_m 41 kpc, LW s 0.62 (1/s 1.62), r_m 20 kpc, B2 s 0.47 (1/s 2.15), r_m 27 kpc, MM s 0.48 (1/s 2.10), r_m 33 kpc
+  fits with a disc density at a bound of its range: none
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 20.6
 
 == one fit per reconstruction, variant bird_jeans
-  MI: hmg_s_vertical_ell 0.0, reg_free 11.3, cdm_nfw 18.7, hmg_s 19.8, cdm_einasto 24.0, stvg_universal 69.2
-  LW: cdm_einasto 0.0, cdm_nfw 28.7, veg_verlinde_free 69.6, reg_free 95.2, hmg_s_vertical_ell 120.6, hmg_s 122.6
-  B2: hmg_s_vertical_ell 0.0, reg_free 38.2, qumond_mls 50.4, qumond_simple 56.4, cdm_einasto 99.9, hmg_s 107.6
-  MM: cdm_nfw 0.0, cdm_einasto 3.3, reg_free 18.6, hmg_s_vertical_ell 20.9, veg_verlinde_free 35.6, hmg_s 36.3
-  baryonic             Delta BIC 812.7--3693.2
-  fr_bounded           Delta BIC 403.2--1919.8
-  reg_dms              Delta BIC 159.9--2133.9
-  stvg_universal       Delta BIC 69.2--1587.2
-  veg_verlinde         Delta BIC 47.1--446.9
-  veg_verlinde_free    Delta BIC 35.6--365.7
-  VEG (both forms)     Delta BIC 35.6--446.9
-  reg_free parameters: eps0 0.19--0.38, Q 0.13--0.41, log10_rho_c -24.82---23.88
-  stvg_free MI: BIC - best table model 18.2; alpha 1.95, mu 0.204
-  stvg_free LW: BIC - best table model -113.6; alpha 3.90, mu 0.440
-  stvg_free B2: BIC - best table model 101.0; alpha 3.92, mu 0.095
-  stvg_free MM: BIC - best table model -43.9; alpha 2.21, mu 0.440
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 1.30469, "x_c": 1000000.0}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.337384, "x_c": 7.621461}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.855281}
-  fr_unbounded B2: {"delta_sc": 3.108449, "x_c": 0.52677}
+  MI: hmg_s_rm 0.0, reg_free 11.4, hmg_s 12.5, cdm_nfw 17.2, hmg_s_rg 17.6, cdm_einasto 20.3
+  LW: cdm_einasto 0.0, cdm_nfw 15.3, hmg_s_rm 53.6, veg_verlinde 61.1, reg_free 61.7, veg_verlinde_free 64.9
+  B2: hmg_s_rm 0.0, hmg_s_rg 37.4, hmg_s 43.9, reg_free 47.3, qumond_mls 48.0, cdm_einasto 59.1
+  MM: hmg_s_rm 0.0, cdm_nfw 4.0, cdm_einasto 7.9, hmg_s 8.7, hmg_s_rg 17.4, reg_free 18.8
+  baryonic             Delta BIC 606.9--1838.0
+  fr_bounded           Delta BIC 406.6--1376.8
+  reg_dms              Delta BIC 40.1--496.9
+  stvg_universal       Delta BIC 23.0--455.1
+  veg_verlinde         Delta BIC 61.1--443.0
+  veg_verlinde_free    Delta BIC 58.3--337.2
+  VEG (both forms)     Delta BIC 58.3--443.0
+  reg_free parameters: eps0 0.36--0.48, Q 0.37--0.74, log10_rho_c -24.97---24.18
+  stvg_free MI: BIC - best table model 21.3; alpha 2.91, mu 0.095
+  stvg_free LW: BIC - best table model -1.6; alpha 3.04, mu 0.300
+  stvg_free B2: BIC - best table model 75.8; alpha 5.53, mu 0.065
+  stvg_free MM: BIC - best table model 23.0; alpha 2.06, mu 0.204
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 13.053607}
+  fr_unbounded MI: {"delta_sc": 3.272746, "x_c": 0.365539}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 19.638275}
+  fr_unbounded LW: {"delta_sc": 2.224257, "x_c": 5.568206}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 1.978916}
+  fr_unbounded B2: {"delta_sc": 3.324611, "x_c": 0.478001}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.559938, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 3.992363, "x_c": 0.317313}
+  fr_unbounded delta_sc 2.22--3.99; coupling beta = (delta_sc / 2)^(1/2) 1.05--1.41
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (hmg_s_rm) 1.10, LW (cdm_einasto) 1.10, B2 (hmg_s_rm) 1.16, MM (hmg_s_rm) 1.16
+  hmg_s: MI s 2.69 (1/s 0.37), LW s 1.57 (1/s 0.64), B2 s 0.48 (1/s 2.07), MM s 2.23 (1/s 0.45)
+  hmg_s_rg: MI s 2.66 (1/s 0.38), LW s 1.55 (1/s 0.65), B2 s 0.52 (1/s 1.91), MM s 2.19 (1/s 0.46)
+  hmg_s_rm: MI s 0.39 (1/s 2.54), r_m 49 kpc, LW s 0.66 (1/s 1.53), r_m 23 kpc, B2 s 0.48 (1/s 2.07), r_m 23 kpc, MM s 0.46 (1/s 2.17), r_m 44 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 1838.0), LW reg_dms (thin-disc upper bound, Delta BIC 496.9), B2 veg_verlinde (thick-disc lower bound, Delta BIC 443.0), B2 veg_verlinde_free (thick-disc lower bound, Delta BIC 337.2)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 23.0
 
 == one fit per reconstruction, variant fig2_all
-  MI: cdm_nfw 0.0, cdm_einasto 6.1, reg_free 23.4, hmg_s_vertical_ell 25.9, hmg_s 41.2, veg_verlinde_free 58.4
-  LW: cdm_nfw 0.0, cdm_einasto 15.9, veg_verlinde_free 50.3, veg_verlinde 94.4, reg_free 151.1, hmg_s_vertical_ell 223.7
-  B2: hmg_s_vertical_ell 0.0, qumond_mls 18.5, qumond_simple 23.4, reg_free 74.2, stvg_universal 93.9, cdm_einasto 97.5
-  MM: cdm_nfw 0.0, cdm_einasto 6.3, veg_verlinde_free 31.5, veg_verlinde 46.6, reg_free 47.4, hmg_s_vertical_ell 91.2
-  baryonic             Delta BIC 1119.7--4101.4
-  fr_bounded           Delta BIC 644.5--2241.5
-  reg_dms              Delta BIC 328.7--2413.4
-  stvg_universal       Delta BIC 64.9--1593.1
-  veg_verlinde         Delta BIC 46.6--407.8
-  veg_verlinde_free    Delta BIC 31.5--330.3
-  VEG (both forms)     Delta BIC 31.5--407.8
-  reg_free parameters: eps0 0.12--0.16, Q 0.08--0.20, log10_rho_c -25.10---23.72
-  stvg_free MI: BIC - best table model 54.4; alpha 5.50, mu 0.065
-  stvg_free LW: BIC - best table model -35.8; alpha 4.27, mu 0.440
-  stvg_free B2: BIC - best table model 79.6; alpha 6.17, mu 0.065
-  stvg_free MM: BIC - best table model 75.8; alpha 2.59, mu 0.300
-  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MI: {"delta_sc": 3.767765, "x_c": 0.358949}
-  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded LW: {"delta_sc": 2.645231, "x_c": 6.127748}
-  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.872525}
-  fr_unbounded B2: {"delta_sc": 3.807307, "x_c": 0.458743}
+  MI: cdm_nfw 0.0, cdm_einasto 6.8, hmg_s_rm 9.0, hmg_s 22.1, stvg_universal 22.7, hmg_s_rg 28.3
+  LW: cdm_nfw 0.0, cdm_einasto 12.6, veg_verlinde 46.2, veg_verlinde_free 51.4, hmg_s_rm 114.9, hmg_s 133.6
+  B2: hmg_s_rm 0.0, qumond_mls 24.1, qumond_simple 34.3, hmg_s 43.4, hmg_s_rg 51.4, stvg_universal 53.7
+  MM: cdm_nfw 0.0, cdm_einasto 7.4, hmg_s_rm 33.7, hmg_s 44.1, hmg_s_rg 55.1, veg_verlinde_free 55.6
+  baryonic             Delta BIC 912.1--2225.0
+  fr_bounded           Delta BIC 649.0--1697.7
+  reg_dms              Delta BIC 203.4--683.2
+  stvg_universal       Delta BIC 22.7--451.0
+  veg_verlinde         Delta BIC 46.2--411.4
+  veg_verlinde_free    Delta BIC 51.4--312.7
+  VEG (both forms)     Delta BIC 46.2--411.4
+  reg_free parameters: eps0 0.12--0.32, Q 0.08--0.59, log10_rho_c -26.33---24.19
+  stvg_free MI: BIC - best table model 23.5; alpha 7.30, mu 0.044
+  stvg_free LW: BIC - best table model 88.1; alpha 3.34, mu 0.300
+  stvg_free B2: BIC - best table model 59.3; alpha 5.71, mu 0.065
+  stvg_free MM: BIC - best table model 67.2; alpha 5.72, mu 0.065
+  fr_bounded MI: {"delta_sc": 0.333333, "x_c": 12.923231}
+  fr_unbounded MI: {"delta_sc": 4.050523, "x_c": 0.324746}
+  fr_bounded LW: {"delta_sc": 0.333333, "x_c": 18.967312}
+  fr_unbounded LW: {"delta_sc": 2.401851, "x_c": 4.485025}
+  fr_bounded B2: {"delta_sc": 0.333333, "x_c": 2.001447}
+  fr_unbounded B2: {"delta_sc": 4.013057, "x_c": 0.424434}
   fr_bounded MM: {"delta_sc": 0.333333, "x_c": 1000000.0}
-  fr_unbounded MM: {"delta_sc": 1.793993, "x_c": 1000000.0}
-  c_sun = rho_thin / (z_thin rho_thin,obs): MI 1.28, LW 1.62, B2 0.85, MM 1.47
+  fr_unbounded MM: {"delta_sc": 4.790882, "x_c": 0.288065}
+  fr_unbounded delta_sc 2.40--4.79; coupling beta = (delta_sc / 2)^(1/2) 1.10--1.55
+  local thin-disc density of each reconstruction over the measured mean, rho_thin / (zeta_thin rho_thin,obs): MI 0.75, LW 0.95, B2 0.50, MM 0.86
+  zeta_thin of the preferred model: MI (cdm_nfw) 1.14, LW (cdm_nfw) 1.13, B2 (hmg_s_rm) 1.27, MM (cdm_nfw) 1.13
+  hmg_s: MI s 2.89 (1/s 0.35), LW s 1.72 (1/s 0.58), B2 s 0.43 (1/s 2.30), MM s 2.43 (1/s 0.41)
+  hmg_s_rg: MI s 2.87 (1/s 0.35), LW s 1.69 (1/s 0.59), B2 s 0.48 (1/s 2.10), MM s 2.39 (1/s 0.42)
+  hmg_s_rm: MI s 0.36 (1/s 2.80), r_m 61 kpc, LW s 0.59 (1/s 1.70), r_m 30 kpc, B2 s 0.44 (1/s 2.29), r_m 28 kpc, MM s 0.42 (1/s 2.40), r_m 58 kpc
+  fits with a disc density at a bound of its range: LW baryonic (thin-disc upper bound, Delta BIC 2225.0), LW reg_dms (thin-disc upper bound, Delta BIC 683.2), B2 veg_verlinde (thick-disc lower bound, Delta BIC 411.4), B2 veg_verlinde_free (thick-disc lower bound, Delta BIC 312.7)
+  lowest Delta BIC among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 22.7
 
 == ensembles, variant all
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100
-    median Delta BIC: baryonic 1189.8, qumond_simple 269.9, qumond_standard 350.5, qumond_mls 246.7, veg_verlinde 748.0, veg_verlinde_free 119.9, fr_bounded 360.3, reg_dms 535.7, reg_free 31.8, stvg_universal 118.2, cdm_nfw 36.3, cdm_einasto 41.8, hmg_s 17.4, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 915.8 [914.4, 921.8], qumond_simple 176.8 [175.5, 188.5], qumond_standard 254.0 [252.6, 268.0], qumond_mls 175.4 [174.1, 185.3], veg_verlinde 542.3 [541.2, 544.2], veg_verlinde_free 105.6 [104.8, 106.7], fr_bounded 333.5 [332.3, 336.8], reg_dms 329.5 [328.1, 334.3], reg_free 27.5 [27.0, 28.2], stvg_universal 44.1 [43.1, 45.9], cdm_nfw 27.4 [26.8, 28.0], cdm_einasto 32.9 [32.4, 33.6], hmg_s 12.7 [12.3, 13.3], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 118.2
-  ensemble LW: wins reg_free 3, cdm_einasto 97; two HMG models 0
-    median Delta BIC: baryonic 4168.7, qumond_simple 1058.5, qumond_standard 1884.7, qumond_mls 1118.3, veg_verlinde 92.5, veg_verlinde_free 43.7, fr_bounded 2155.9, reg_dms 2493.1, reg_free 93.4, stvg_universal 2054.3, cdm_nfw 30.6, cdm_einasto 0.0, hmg_s 116.9, hmg_s_vertical_ell 93.5
-    Delta BIC marg [bootstrap p16, p84]: baryonic 3554.7 [3553.4, 3571.1], qumond_simple 1003.5 [1002.3, 1005.9], qumond_standard 1777.0 [1775.5, 1783.5], qumond_mls 1077.0 [1075.7, 1079.1], veg_verlinde 35.1 [34.1, 36.7], veg_verlinde_free 34.7 [34.2, 35.4], fr_bounded 1782.5 [1781.3, 1785.1], reg_dms 2190.7 [2189.6, 2193.2], reg_free 67.5 [66.2, 70.5], stvg_universal 1606.2 [1604.8, 1616.7], cdm_nfw 19.1 [18.5, 19.9], cdm_einasto 0.0 [0.0, 0.0], hmg_s 125.1 [124.1, 126.4], hmg_s_vertical_ell 100.3 [99.4, 101.6]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 43.7
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100
-    median Delta BIC: baryonic 2443.7, qumond_simple 108.1, qumond_standard 812.3, qumond_mls 146.7, veg_verlinde 540.9, veg_verlinde_free 416.6, fr_bounded 918.3, reg_dms 1226.4, reg_free 16.8, stvg_universal 801.5, cdm_nfw 244.9, cdm_einasto 197.4, hmg_s 128.3, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1693.4 [1692.0, 1698.8], qumond_simple 62.3 [61.0, 66.4], qumond_standard 449.3 [448.1, 452.3], qumond_mls 63.1 [61.7, 70.3], veg_verlinde 396.6 [395.2, 417.2], veg_verlinde_free 288.4 [286.9, 301.9], fr_bounded 590.5 [589.0, 597.2], reg_dms 789.3 [787.8, 796.0], reg_free 11.7 [11.1, 12.5], stvg_universal 336.2 [334.7, 347.7], cdm_nfw 128.2 [126.7, 140.3], cdm_einasto 98.5 [97.0, 107.7], hmg_s 80.0 [78.6, 85.5], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 108.1
-  ensemble MM: wins cdm_nfw 30, cdm_einasto 2, hmg_s_vertical_ell 68; two HMG models 68
-    median Delta BIC: baryonic 1904.1, qumond_simple 394.3, qumond_standard 729.0, qumond_mls 404.1, veg_verlinde 278.8, veg_verlinde_free 65.7, fr_bounded 629.7, reg_dms 1010.9, reg_free 30.7, stvg_universal 462.4, cdm_nfw 4.5, cdm_einasto 5.7, hmg_s 15.3, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1379.4 [1377.9, 1397.1], qumond_simple 310.5 [308.9, 327.1], qumond_standard 498.7 [497.0, 522.3], qumond_mls 328.5 [326.9, 342.5], veg_verlinde 137.4 [135.9, 153.3], veg_verlinde_free 52.8 [52.1, 53.6], fr_bounded 503.3 [501.6, 512.6], reg_dms 573.5 [572.0, 585.4], reg_free 19.0 [17.8, 21.1], stvg_universal 197.4 [196.1, 199.5], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 2.6 [2.3, 2.8], hmg_s 11.9 [11.0, 12.9], hmg_s_vertical_ell 2.5 [1.7, 3.2]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 65.7
-  ensemble 4: wins reg_free 3, cdm_einasto 1, hmg_s_vertical_ell 96; two HMG models 96
-    median Delta BIC: baryonic 1888.5, qumond_simple 242.0, qumond_standard 605.8, qumond_mls 246.3, veg_verlinde 416.5, veg_verlinde_free 172.6, fr_bounded 601.2, reg_dms 987.1, reg_free 17.7, stvg_universal 445.1, cdm_nfw 72.0, cdm_einasto 65.9, hmg_s 38.7, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 996.1 [994.7, 1000.4], qumond_simple 113.2 [112.0, 118.1], qumond_standard 214.8 [213.3, 251.9], qumond_mls 90.9 [89.4, 112.0], veg_verlinde 90.4 [89.0, 136.6], veg_verlinde_free 94.5 [93.0, 110.1], fr_bounded 336.4 [334.9, 344.0], reg_dms 367.1 [365.6, 389.4], reg_free 7.0 [6.2, 8.4], stvg_universal 56.9 [55.8, 58.7], cdm_nfw 30.6 [29.5, 32.5], cdm_einasto 33.7 [32.9, 34.9], hmg_s 18.2 [17.4, 19.2], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 172.6
+  ensemble 1: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1191.7, qumond_simple 271.9, qumond_standard 352.4, qumond_mls 248.7, veg_verlinde 750.0, veg_verlinde_free 122.2, fr_bounded 361.9, reg_dms 538.0, reg_free 33.7, stvg_universal 120.1, cdm_nfw 34.2, cdm_einasto 33.3, hmg_s 17.6, hmg_s_rg 37.0, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 917.9 [916.5, 923.9], qumond_simple 179.0 [177.7, 190.6], qumond_standard 256.2 [254.7, 270.2], qumond_mls 177.6 [176.3, 187.5], veg_verlinde 544.4 [543.4, 546.3], veg_verlinde_free 107.7 [107.0, 108.8], fr_bounded 335.6 [334.4, 338.9], reg_dms 331.6 [330.2, 336.4], reg_free 29.7 [29.2, 30.4], stvg_universal 46.3 [45.2, 48.0], cdm_nfw 24.8 [24.2, 25.5], cdm_einasto 23.9 [23.4, 24.6], hmg_s 17.0 [16.8, 17.2], hmg_s_rg 24.7 [24.1, 25.4], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 120.1
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 46.3
+  ensemble LW: wins reg_free 1, cdm_einasto 99; HMG models 0
+    median Delta BIC: baryonic 4175.5, qumond_simple 1065.7, qumond_standard 1892.2, qumond_mls 1125.7, veg_verlinde 99.2, veg_verlinde_free 51.3, fr_bounded 2162.3, reg_dms 2500.2, reg_free 100.4, stvg_universal 2061.2, cdm_nfw 13.7, cdm_einasto 0.0, hmg_s 123.6, hmg_s_rg 116.1, hmg_s_rm 90.6
+    Delta BIC marg [bootstrap p16, p84]: baryonic 3561.4 [3560.0, 3577.8], qumond_simple 1010.2 [1009.0, 1012.6], qumond_standard 1783.7 [1782.2, 1790.2], qumond_mls 1083.7 [1082.4, 1085.8], veg_verlinde 41.8 [40.8, 43.4], veg_verlinde_free 41.4 [40.9, 42.1], fr_bounded 1789.2 [1788.0, 1791.9], reg_dms 2197.4 [2196.2, 2200.0], reg_free 74.2 [72.9, 77.2], stvg_universal 1612.9 [1611.5, 1623.5], cdm_nfw 10.1 [9.7, 10.5], cdm_einasto 0.0 [0.0, 0.0], hmg_s 125.3 [124.4, 126.7], hmg_s_rg 122.4 [121.4, 123.6], hmg_s_rm 97.8 [96.7, 99.4]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 51.3
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 41.8
+  ensemble B2: wins hmg_s_rg 21, hmg_s_rm 79; HMG models 100
+    median Delta BIC: baryonic 2452.4, qumond_simple 121.6, qumond_standard 822.9, qumond_mls 158.0, veg_verlinde 548.3, veg_verlinde_free 427.7, fr_bounded 925.8, reg_dms 1237.3, reg_free 25.7, stvg_universal 811.2, cdm_nfw 261.1, cdm_einasto 208.9, hmg_s 43.6, hmg_s_rg 27.7, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1704.1 [1702.7, 1709.4], qumond_simple 73.0 [71.7, 77.1], qumond_standard 460.0 [458.8, 463.0], qumond_mls 73.8 [72.4, 81.0], veg_verlinde 407.3 [405.9, 427.9], veg_verlinde_free 299.1 [297.6, 312.7], fr_bounded 601.2 [599.7, 607.9], reg_dms 800.0 [798.5, 806.7], reg_free 22.4 [21.6, 23.4], stvg_universal 346.9 [345.4, 358.4], cdm_nfw 149.5 [148.0, 159.6], cdm_einasto 110.8 [109.3, 119.3], hmg_s 39.2 [38.5, 40.1], hmg_s_rg 21.7 [21.3, 22.1], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 121.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 73.0
+  ensemble MM: wins cdm_nfw 5, cdm_einasto 14, hmg_s_rm 81; HMG models 81
+    median Delta BIC: baryonic 1906.9, qumond_simple 397.2, qumond_standard 732.1, qumond_mls 406.4, veg_verlinde 277.5, veg_verlinde_free 68.3, fr_bounded 632.7, reg_dms 1014.6, reg_free 33.0, stvg_universal 465.2, cdm_nfw 10.7, cdm_einasto 7.9, hmg_s 32.1, hmg_s_rg 32.5, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1379.4 [1378.0, 1397.1], qumond_simple 310.5 [309.2, 326.6], qumond_standard 498.7 [497.3, 522.0], qumond_mls 328.5 [327.1, 342.0], veg_verlinde 137.4 [136.0, 153.3], veg_verlinde_free 52.7 [51.9, 53.9], fr_bounded 503.2 [501.9, 512.4], reg_dms 573.5 [572.0, 585.4], reg_free 19.0 [18.2, 21.0], stvg_universal 197.4 [196.3, 199.2], cdm_nfw 2.9 [2.2, 3.8], cdm_einasto 2.0 [1.3, 2.7], hmg_s 15.7 [15.1, 16.6], hmg_s_rg 18.9 [18.4, 19.7], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 68.3
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 137.4
+  ensemble 4: wins reg_free 2, cdm_einasto 1, hmg_s_rm 97; HMG models 97
+    median Delta BIC: baryonic 1891.6, qumond_simple 249.4, qumond_standard 609.7, qumond_mls 247.9, veg_verlinde 419.3, veg_verlinde_free 176.6, fr_bounded 604.3, reg_dms 990.9, reg_free 22.4, stvg_universal 448.9, cdm_nfw 78.4, cdm_einasto 64.1, hmg_s 25.3, hmg_s_rg 55.3, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 999.2 [997.8, 1003.6], qumond_simple 116.4 [115.3, 120.9], qumond_standard 217.9 [216.4, 255.1], qumond_mls 94.1 [92.5, 115.1], veg_verlinde 93.6 [92.1, 139.9], veg_verlinde_free 97.6 [96.2, 113.4], fr_bounded 339.5 [338.0, 347.1], reg_dms 370.2 [368.7, 392.7], reg_free 10.2 [9.2, 11.7], stvg_universal 60.0 [58.8, 61.9], cdm_nfw 34.8 [33.5, 37.6], cdm_einasto 30.1 [29.2, 31.4], hmg_s 16.8 [16.2, 17.4], hmg_s_rg 29.4 [28.0, 33.7], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 176.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 60.0
 
 == ensembles, variant no_eilers
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 883.4, qumond_simple 273.0, qumond_standard 308.0, qumond_mls 248.3, veg_verlinde 656.1, veg_verlinde_free 107.9, fr_bounded 251.6, reg_dms 458.5, stvg_universal 111.7, cdm_nfw 38.3, cdm_einasto 43.8, hmg_s 16.4, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 660.8 [659.4, 666.3], qumond_simple 180.6 [179.3, 191.7], qumond_standard 228.9 [227.4, 238.5], qumond_mls 177.5 [176.2, 188.1], veg_verlinde 478.4 [477.0, 483.2], veg_verlinde_free 92.7 [91.9, 93.8], fr_bounded 239.7 [238.7, 241.3], reg_dms 282.1 [280.8, 285.7], stvg_universal 44.0 [43.0, 45.8], cdm_nfw 30.0 [29.5, 30.7], cdm_einasto 35.3 [34.7, 36.0], hmg_s 14.3 [13.8, 14.8], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 107.9
-  ensemble LW: wins cdm_einasto 100; two HMG models 0; reg_free not fitted
-    median Delta BIC: baryonic 3393.9, qumond_simple 969.0, qumond_standard 1632.7, qumond_mls 1018.5, veg_verlinde 99.9, veg_verlinde_free 51.1, fr_bounded 1708.3, reg_dms 2098.3, stvg_universal 1806.7, cdm_nfw 30.5, cdm_einasto 0.0, hmg_s 72.0, hmg_s_vertical_ell 39.5
-    Delta BIC marg [bootstrap p16, p84]: baryonic 2877.5 [2876.0, 2886.3], qumond_simple 887.8 [886.5, 890.8], qumond_standard 1557.3 [1555.8, 1567.1], qumond_mls 951.0 [949.7, 953.7], veg_verlinde 42.7 [41.6, 44.4], veg_verlinde_free 39.9 [39.3, 40.7], fr_bounded 1408.1 [1406.6, 1416.5], reg_dms 1855.5 [1854.2, 1858.1], stvg_universal 1419.3 [1417.9, 1425.3], cdm_nfw 19.7 [19.1, 20.4], cdm_einasto 0.0 [0.0, 0.0], hmg_s 79.8 [78.7, 81.9], hmg_s_vertical_ell 49.7 [49.0, 50.4]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 51.1
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1911.5, qumond_simple 101.0, qumond_standard 688.3, qumond_mls 122.3, veg_verlinde 524.9, veg_verlinde_free 406.0, fr_bounded 654.2, reg_dms 1017.2, stvg_universal 721.0, cdm_nfw 238.1, cdm_einasto 175.6, hmg_s 117.2, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1283.6 [1282.1, 1290.2], qumond_simple 59.6 [58.2, 63.4], qumond_standard 376.5 [375.3, 378.5], qumond_mls 61.4 [60.1, 64.5], veg_verlinde 394.8 [393.3, 406.1], veg_verlinde_free 273.5 [271.9, 288.6], fr_bounded 410.4 [409.0, 415.5], reg_dms 664.8 [663.4, 669.0], stvg_universal 309.9 [308.4, 321.9], cdm_nfw 126.3 [124.8, 138.4], cdm_einasto 93.3 [91.8, 101.4], hmg_s 78.0 [76.6, 81.6], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 101.0
-  ensemble MM: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1482.5, qumond_simple 398.6, qumond_standard 644.5, qumond_mls 408.0, veg_verlinde 251.4, veg_verlinde_free 74.0, fr_bounded 454.4, reg_dms 863.3, stvg_universal 423.5, cdm_nfw 17.4, cdm_einasto 19.2, hmg_s 12.6, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1044.0 [1042.5, 1055.8], qumond_simple 310.1 [308.8, 316.2], qumond_standard 445.1 [443.6, 470.5], qumond_mls 323.4 [321.9, 338.2], veg_verlinde 133.0 [131.6, 149.6], veg_verlinde_free 57.0 [56.2, 58.1], fr_bounded 377.0 [375.6, 381.6], reg_dms 485.7 [484.3, 493.9], stvg_universal 186.7 [185.6, 189.3], cdm_nfw 8.6 [8.0, 9.5], cdm_einasto 11.2 [10.7, 11.9], hmg_s 11.0 [10.8, 11.4], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 74.0
-  ensemble 4: wins cdm_einasto 1, hmg_s_vertical_ell 99; two HMG models 99; reg_free not fitted
-    median Delta BIC: baryonic 1451.7, qumond_simple 233.3, qumond_standard 522.1, qumond_mls 246.6, veg_verlinde 385.4, veg_verlinde_free 167.2, fr_bounded 413.4, reg_dms 836.8, stvg_universal 405.1, cdm_nfw 74.8, cdm_einasto 66.9, hmg_s 33.0, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 722.9 [721.6, 727.1], qumond_simple 109.1 [107.8, 116.6], qumond_standard 184.2 [182.7, 222.7], qumond_mls 95.4 [93.8, 115.6], veg_verlinde 92.8 [91.3, 138.5], veg_verlinde_free 97.4 [96.0, 106.0], fr_bounded 236.7 [235.4, 239.9], reg_dms 312.9 [311.4, 332.8], stvg_universal 56.9 [55.7, 58.8], cdm_nfw 33.2 [32.3, 34.9], cdm_einasto 36.4 [35.6, 37.5], hmg_s 17.8 [17.0, 18.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 167.2
+  ensemble 1: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 885.3, qumond_simple 274.9, qumond_standard 309.6, qumond_mls 250.3, veg_verlinde 657.9, veg_verlinde_free 109.6, fr_bounded 253.4, reg_dms 460.8, reg_free 35.1, stvg_universal 113.6, cdm_nfw 36.1, cdm_einasto 35.7, hmg_s 18.9, hmg_s_rg 35.8, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 663.0 [661.7, 668.6], qumond_simple 182.8 [181.6, 193.9], qumond_standard 231.1 [229.7, 240.8], qumond_mls 179.8 [178.5, 190.3], veg_verlinde 480.6 [479.2, 485.5], veg_verlinde_free 95.0 [94.2, 96.0], fr_bounded 242.0 [241.0, 243.6], reg_dms 284.3 [283.0, 287.9], reg_free 31.2 [30.6, 32.0], stvg_universal 46.3 [45.3, 48.1], cdm_nfw 27.5 [26.9, 28.2], cdm_einasto 27.7 [27.1, 28.4], hmg_s 18.3 [18.1, 18.5], hmg_s_rg 26.7 [26.1, 27.4], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 109.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 46.3
+  ensemble LW: wins reg_free 3, cdm_einasto 90, hmg_s_rm 7; HMG models 7
+    median Delta BIC: baryonic 3398.3, qumond_simple 973.5, qumond_standard 1638.1, qumond_mls 1022.9, veg_verlinde 104.2, veg_verlinde_free 56.0, fr_bounded 1713.1, reg_dms 2102.9, reg_free 70.4, stvg_universal 1811.1, cdm_nfw 13.3, cdm_einasto 0.0, hmg_s 58.8, hmg_s_rg 50.9, hmg_s_rm 33.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 2882.6 [2881.1, 2891.4], qumond_simple 892.9 [891.6, 895.9], qumond_standard 1562.4 [1560.9, 1572.3], qumond_mls 956.1 [954.8, 958.8], veg_verlinde 47.8 [46.8, 49.5], veg_verlinde_free 45.0 [44.5, 45.8], fr_bounded 1413.2 [1411.7, 1421.7], reg_dms 1860.6 [1859.3, 1863.3], reg_free 54.6 [53.4, 57.0], stvg_universal 1424.4 [1422.9, 1430.5], cdm_nfw 10.1 [9.8, 10.5], cdm_einasto 0.0 [0.0, 0.0], hmg_s 67.9 [67.2, 68.7], hmg_s_rg 64.5 [63.7, 65.2], hmg_s_rm 45.8 [45.0, 46.5]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 56.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 47.8
+  ensemble B2: wins hmg_s_rg 23, hmg_s_rm 77; HMG models 100
+    median Delta BIC: baryonic 1921.1, qumond_simple 106.7, qumond_standard 699.1, qumond_mls 136.4, veg_verlinde 530.2, veg_verlinde_free 413.6, fr_bounded 662.4, reg_dms 1028.0, reg_free 17.2, stvg_universal 730.8, cdm_nfw 254.2, cdm_einasto 182.7, hmg_s 40.1, hmg_s_rg 27.7, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1295.3 [1293.8, 1302.0], qumond_simple 71.2 [69.9, 75.1], qumond_standard 388.2 [387.0, 390.2], qumond_mls 73.1 [71.7, 76.1], veg_verlinde 406.4 [405.0, 417.8], veg_verlinde_free 285.1 [283.6, 300.3], fr_bounded 422.1 [420.7, 427.1], reg_dms 676.5 [675.1, 680.6], reg_free 19.2 [18.5, 20.0], stvg_universal 321.6 [320.1, 333.6], cdm_nfw 148.3 [146.8, 158.4], cdm_einasto 104.5 [103.0, 111.5], hmg_s 36.8 [36.0, 37.9], hmg_s_rg 21.3 [20.9, 21.6], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 106.7
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 71.2
+  ensemble MM: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1485.3, qumond_simple 402.5, qumond_standard 647.6, qumond_mls 410.6, veg_verlinde 253.7, veg_verlinde_free 76.6, fr_bounded 456.7, reg_dms 867.0, reg_free 43.9, stvg_universal 426.4, cdm_nfw 22.7, cdm_einasto 20.6, hmg_s 34.3, hmg_s_rg 30.1, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1046.9 [1045.5, 1058.7], qumond_simple 313.0 [311.8, 319.0], qumond_standard 448.0 [446.5, 473.4], qumond_mls 326.3 [324.9, 341.1], veg_verlinde 135.9 [134.5, 152.4], veg_verlinde_free 59.9 [59.1, 61.0], fr_bounded 379.9 [378.5, 384.5], reg_dms 488.6 [487.3, 496.8], reg_free 24.5 [23.6, 26.5], stvg_universal 189.6 [188.5, 192.3], cdm_nfw 14.0 [13.3, 14.9], cdm_einasto 13.4 [12.8, 14.1], hmg_s 16.8 [16.2, 17.6], hmg_s_rg 20.8 [20.2, 21.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 76.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 135.9
+  ensemble 4: wins cdm_einasto 1, hmg_s_rm 99; HMG models 99
+    median Delta BIC: baryonic 1455.3, qumond_simple 238.5, qumond_standard 525.0, qumond_mls 250.3, veg_verlinde 392.5, veg_verlinde_free 171.6, fr_bounded 417.4, reg_dms 840.8, reg_free 26.1, stvg_universal 409.0, cdm_nfw 81.9, cdm_einasto 69.3, hmg_s 27.0, hmg_s_rg 53.2, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 726.9 [725.6, 731.1], qumond_simple 113.1 [111.8, 120.5], qumond_standard 188.2 [186.6, 226.7], qumond_mls 99.3 [97.8, 119.6], veg_verlinde 96.7 [95.3, 142.5], veg_verlinde_free 101.4 [100.0, 110.0], fr_bounded 240.6 [239.4, 243.9], reg_dms 316.8 [315.3, 336.8], reg_free 12.2 [11.2, 13.9], stvg_universal 60.9 [59.7, 62.8], cdm_nfw 38.1 [36.9, 40.5], cdm_einasto 33.8 [32.9, 35.1], hmg_s 19.2 [18.6, 19.8], hmg_s_rg 22.4 [21.3, 25.8], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 171.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 60.9
 
 == ensembles, variant no_wang
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 874.2, qumond_simple 273.5, qumond_standard 304.7, qumond_mls 250.0, veg_verlinde 675.8, veg_verlinde_free 100.2, fr_bounded 237.6, reg_dms 454.3, stvg_universal 110.0, cdm_nfw 39.4, cdm_einasto 44.8, hmg_s 16.9, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 648.7 [647.4, 654.7], qumond_simple 178.5 [177.2, 189.7], qumond_standard 224.4 [222.9, 233.7], qumond_mls 175.5 [174.2, 186.5], veg_verlinde 492.4 [491.1, 496.6], veg_verlinde_free 84.2 [83.4, 85.2], fr_bounded 225.5 [224.5, 227.2], reg_dms 277.6 [276.4, 280.8], stvg_universal 42.5 [41.4, 44.3], cdm_nfw 30.5 [29.9, 31.2], cdm_einasto 35.5 [34.9, 36.2], hmg_s 13.3 [12.8, 13.8], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 100.2
-  ensemble LW: wins cdm_einasto 100; two HMG models 0; reg_free not fitted
-    median Delta BIC: baryonic 3426.4, qumond_simple 980.8, qumond_standard 1657.7, qumond_mls 1032.6, veg_verlinde 92.1, veg_verlinde_free 44.7, fr_bounded 1719.3, reg_dms 2117.1, stvg_universal 1827.5, cdm_nfw 31.4, cdm_einasto 0.0, hmg_s 82.9, hmg_s_vertical_ell 51.4
-    Delta BIC marg [bootstrap p16, p84]: baryonic 2904.9 [2903.4, 2913.2], qumond_simple 897.0 [895.7, 900.1], qumond_standard 1582.0 [1580.4, 1592.7], qumond_mls 961.9 [960.6, 964.7], veg_verlinde 37.0 [36.0, 38.6], veg_verlinde_free 35.3 [34.7, 36.0], fr_bounded 1414.0 [1412.5, 1422.9], reg_dms 1875.6 [1874.3, 1878.6], stvg_universal 1437.3 [1435.9, 1442.9], cdm_nfw 20.6 [20.0, 21.3], cdm_einasto 0.0 [0.0, 0.0], hmg_s 91.3 [90.1, 93.2], hmg_s_vertical_ell 61.7 [61.0, 62.5]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 44.7
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1902.7, qumond_simple 96.0, qumond_standard 683.1, qumond_mls 115.7, veg_verlinde 528.0, veg_verlinde_free 399.4, fr_bounded 636.0, reg_dms 1010.2, stvg_universal 714.2, cdm_nfw 240.9, cdm_einasto 186.9, hmg_s 120.9, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1269.9 [1268.4, 1275.6], qumond_simple 52.6 [51.2, 56.7], qumond_standard 368.7 [367.6, 370.6], qumond_mls 55.1 [53.9, 57.5], veg_verlinde 391.5 [390.0, 408.0], veg_verlinde_free 265.0 [263.5, 280.2], fr_bounded 392.6 [391.1, 397.7], reg_dms 656.5 [655.2, 659.7], stvg_universal 302.8 [301.3, 314.2], cdm_nfw 127.1 [125.6, 138.8], cdm_einasto 98.6 [97.1, 107.4], hmg_s 79.0 [77.6, 83.2], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 96.0
-  ensemble MM: wins cdm_nfw 7, hmg_s_vertical_ell 93; two HMG models 93; reg_free not fitted
-    median Delta BIC: baryonic 1474.8, qumond_simple 392.0, qumond_standard 640.8, qumond_mls 402.9, veg_verlinde 255.0, veg_verlinde_free 64.2, fr_bounded 436.4, reg_dms 857.0, stvg_universal 418.1, cdm_nfw 13.6, cdm_einasto 15.8, hmg_s 12.6, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1032.4 [1031.0, 1043.9], qumond_simple 303.9 [302.5, 309.4], qumond_standard 439.9 [438.4, 465.8], qumond_mls 317.8 [316.4, 332.9], veg_verlinde 131.8 [130.4, 147.9], veg_verlinde_free 47.8 [47.0, 48.9], fr_bounded 358.5 [357.2, 363.7], reg_dms 478.8 [477.4, 486.4], stvg_universal 181.4 [180.2, 184.4], cdm_nfw 5.2 [4.6, 6.0], cdm_einasto 8.2 [7.7, 8.9], hmg_s 10.5 [10.3, 10.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 64.2
-  ensemble 4: wins cdm_einasto 1, hmg_s_vertical_ell 99; two HMG models 99; reg_free not fitted
-    median Delta BIC: baryonic 1443.9, qumond_simple 229.1, qumond_standard 518.2, qumond_mls 242.4, veg_verlinde 392.0, veg_verlinde_free 158.9, fr_bounded 396.1, reg_dms 830.8, stvg_universal 400.4, cdm_nfw 74.3, cdm_einasto 68.7, hmg_s 34.3, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 708.8 [707.4, 713.4], qumond_simple 104.5 [103.1, 112.2], qumond_standard 177.4 [175.9, 216.7], qumond_mls 92.0 [90.5, 112.1], veg_verlinde 93.2 [91.8, 138.4], veg_verlinde_free 96.2 [95.1, 97.9], fr_bounded 221.0 [219.8, 223.8], reg_dms 306.6 [305.1, 326.2], stvg_universal 53.4 [52.3, 55.3], cdm_nfw 32.9 [31.8, 35.0], cdm_einasto 37.0 [36.2, 38.3], hmg_s 17.7 [17.0, 18.6], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 158.9
+  ensemble 1: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 876.1, qumond_simple 275.5, qumond_standard 306.3, qumond_mls 252.0, veg_verlinde 677.8, veg_verlinde_free 101.9, fr_bounded 239.4, reg_dms 456.6, reg_free 37.4, stvg_universal 111.9, cdm_nfw 35.8, cdm_einasto 36.6, hmg_s 18.1, hmg_s_rg 36.4, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 650.9 [649.6, 656.9], qumond_simple 180.7 [179.4, 191.9], qumond_standard 226.6 [225.1, 235.9], qumond_mls 177.7 [176.4, 188.6], veg_verlinde 494.6 [493.3, 498.8], veg_verlinde_free 86.4 [85.6, 87.4], fr_bounded 227.7 [226.7, 229.4], reg_dms 279.8 [278.5, 283.0], reg_free 34.0 [33.4, 34.6], stvg_universal 44.6 [43.6, 46.5], cdm_nfw 25.9 [25.3, 26.5], cdm_einasto 27.6 [27.1, 28.3], hmg_s 17.6 [17.4, 17.8], hmg_s_rg 25.4 [24.9, 26.1], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 101.9
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 44.6
+  ensemble LW: wins reg_free 1, cdm_einasto 95, hmg_s_rm 4; HMG models 4
+    median Delta BIC: baryonic 3431.8, qumond_simple 986.2, qumond_standard 1663.3, qumond_mls 1037.7, veg_verlinde 97.4, veg_verlinde_free 50.7, fr_bounded 1725.1, reg_dms 2122.8, reg_free 85.3, stvg_universal 1832.9, cdm_nfw 14.2, cdm_einasto 0.0, hmg_s 72.3, hmg_s_rg 66.0, hmg_s_rm 46.4
+    Delta BIC marg [bootstrap p16, p84]: baryonic 2910.6 [2909.1, 2918.9], qumond_simple 902.7 [901.4, 905.8], qumond_standard 1587.7 [1586.1, 1598.5], qumond_mls 967.6 [966.3, 970.4], veg_verlinde 42.7 [41.7, 44.4], veg_verlinde_free 41.0 [40.4, 41.6], fr_bounded 1419.7 [1418.2, 1428.7], reg_dms 1881.3 [1880.0, 1884.3], reg_free 66.5 [65.2, 69.1], stvg_universal 1443.0 [1441.6, 1448.6], cdm_nfw 10.9 [10.5, 11.3], cdm_einasto 0.0 [0.0, 0.0], hmg_s 80.9 [80.2, 81.8], hmg_s_rg 77.7 [76.8, 78.5], hmg_s_rm 58.4 [57.5, 59.1]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 50.7
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 42.7
+  ensemble B2: wins hmg_s_rg 22, hmg_s_rm 78; HMG models 100
+    median Delta BIC: baryonic 1912.0, qumond_simple 102.1, qumond_standard 693.8, qumond_mls 129.5, veg_verlinde 534.6, veg_verlinde_free 406.9, fr_bounded 644.2, reg_dms 1021.0, reg_free 19.1, stvg_universal 723.9, cdm_nfw 256.9, cdm_einasto 194.6, hmg_s 41.5, hmg_s_rg 27.8, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1280.9 [1279.5, 1286.6], qumond_simple 63.6 [62.2, 67.8], qumond_standard 379.8 [378.6, 381.6], qumond_mls 66.2 [64.9, 68.5], veg_verlinde 402.5 [401.0, 419.0], veg_verlinde_free 276.1 [274.5, 291.2], fr_bounded 403.6 [402.2, 408.8], reg_dms 667.5 [666.2, 670.8], reg_free 20.4 [19.7, 21.2], stvg_universal 313.8 [312.3, 325.2], cdm_nfw 148.5 [147.0, 158.2], cdm_einasto 110.5 [109.0, 118.6], hmg_s 38.0 [37.3, 38.8], hmg_s_rg 21.5 [21.1, 21.8], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 102.1
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 63.6
+  ensemble MM: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1477.6, qumond_simple 395.9, qumond_standard 644.0, qumond_mls 406.5, veg_verlinde 257.2, veg_verlinde_free 66.8, fr_bounded 438.6, reg_dms 860.7, reg_free 42.8, stvg_universal 421.0, cdm_nfw 19.3, cdm_einasto 17.4, hmg_s 34.1, hmg_s_rg 30.6, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1035.1 [1033.7, 1046.6], qumond_simple 306.6 [305.3, 312.0], qumond_standard 442.6 [441.2, 468.5], qumond_mls 320.5 [319.2, 335.4], veg_verlinde 134.5 [133.1, 150.7], veg_verlinde_free 50.5 [49.7, 51.7], fr_bounded 361.3 [359.9, 366.4], reg_dms 481.6 [480.2, 489.1], reg_free 25.9 [25.0, 28.0], stvg_universal 184.2 [183.0, 187.1], cdm_nfw 10.3 [9.6, 11.1], cdm_einasto 10.4 [9.8, 11.1], hmg_s 16.4 [15.8, 17.1], hmg_s_rg 20.0 [19.5, 20.8], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 66.8
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 134.5
+  ensemble 4: wins cdm_einasto 1, hmg_s_rm 99; HMG models 99
+    median Delta BIC: baryonic 1447.7, qumond_simple 232.8, qumond_standard 521.1, qumond_mls 246.7, veg_verlinde 394.9, veg_verlinde_free 163.5, fr_bounded 400.2, reg_dms 834.7, reg_free 27.7, stvg_universal 404.2, cdm_nfw 81.3, cdm_einasto 67.5, hmg_s 26.7, hmg_s_rg 54.1, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 711.8 [710.5, 716.4], qumond_simple 107.6 [106.4, 115.1], qumond_standard 180.5 [179.0, 219.8], qumond_mls 95.1 [93.5, 115.2], veg_verlinde 96.3 [94.8, 141.5], veg_verlinde_free 99.2 [98.2, 101.1], fr_bounded 224.0 [222.8, 227.0], reg_dms 309.7 [308.1, 329.4], reg_free 13.3 [12.4, 15.0], stvg_universal 56.5 [55.3, 58.4], cdm_nfw 35.5 [34.2, 38.5], cdm_einasto 33.7 [32.8, 35.1], hmg_s 16.9 [16.4, 17.5], hmg_s_rg 25.2 [23.9, 29.6], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 163.5
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 56.5
 
 == ensembles, variant overlap_correlated
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 884.5, qumond_simple 273.1, qumond_standard 307.1, qumond_mls 248.6, veg_verlinde 678.6, veg_verlinde_free 105.1, fr_bounded 245.9, reg_dms 457.8, stvg_universal 110.8, cdm_nfw 39.6, cdm_einasto 45.2, hmg_s 16.5, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 658.7 [657.3, 664.6], qumond_simple 179.0 [177.7, 190.1], qumond_standard 226.6 [225.2, 236.2], qumond_mls 175.9 [174.6, 186.7], veg_verlinde 495.0 [493.7, 499.5], veg_verlinde_free 89.3 [88.5, 90.4], fr_bounded 233.7 [232.7, 235.4], reg_dms 280.5 [279.2, 283.8], stvg_universal 42.8 [41.8, 44.6], cdm_nfw 30.8 [30.2, 31.5], cdm_einasto 36.2 [35.6, 36.8], hmg_s 13.6 [13.1, 14.1], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 105.1
-  ensemble LW: wins cdm_einasto 100; two HMG models 0; reg_free not fitted
-    median Delta BIC: baryonic 3444.9, qumond_simple 985.3, qumond_standard 1666.8, qumond_mls 1036.6, veg_verlinde 95.3, veg_verlinde_free 47.5, fr_bounded 1733.1, reg_dms 2129.0, stvg_universal 1836.6, cdm_nfw 30.7, cdm_einasto 0.0, hmg_s 78.2, hmg_s_vertical_ell 46.3
-    Delta BIC marg [bootstrap p16, p84]: baryonic 2921.5 [2920.1, 2930.0], qumond_simple 902.1 [900.8, 905.2], qumond_standard 1589.4 [1587.9, 1600.0], qumond_mls 967.2 [965.8, 970.0], veg_verlinde 39.1 [38.0, 40.7], veg_verlinde_free 37.1 [36.5, 37.8], fr_bounded 1426.4 [1424.9, 1435.1], reg_dms 1885.8 [1884.5, 1888.8], stvg_universal 1444.3 [1443.0, 1450.1], cdm_nfw 19.9 [19.2, 20.6], cdm_einasto 0.0 [0.0, 0.0], hmg_s 86.2 [85.0, 88.2], hmg_s_vertical_ell 56.4 [55.7, 57.2]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 47.5
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1916.6, qumond_simple 98.2, qumond_standard 689.1, qumond_mls 118.6, veg_verlinde 533.2, veg_verlinde_free 404.5, fr_bounded 647.6, reg_dms 1017.6, stvg_universal 719.1, cdm_nfw 240.1, cdm_einasto 181.9, hmg_s 119.4, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1282.6 [1281.1, 1288.3], qumond_simple 55.4 [54.0, 59.4], qumond_standard 373.7 [372.6, 375.5], qumond_mls 57.6 [56.3, 60.3], veg_verlinde 395.3 [393.8, 411.6], veg_verlinde_free 270.7 [269.2, 285.9], fr_bounded 403.1 [401.7, 408.2], reg_dms 662.5 [661.2, 665.9], stvg_universal 306.1 [304.6, 317.7], cdm_nfw 127.0 [125.5, 138.9], cdm_einasto 96.4 [94.9, 104.9], hmg_s 78.6 [77.2, 82.5], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 98.2
-  ensemble MM: wins cdm_nfw 3, hmg_s_vertical_ell 97; two HMG models 97; reg_free not fitted
-    median Delta BIC: baryonic 1489.3, qumond_simple 395.4, qumond_standard 647.1, qumond_mls 405.8, veg_verlinde 258.7, veg_verlinde_free 69.8, fr_bounded 447.6, reg_dms 864.9, stvg_universal 422.9, cdm_nfw 15.3, cdm_einasto 17.8, hmg_s 12.4, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1045.2 [1043.7, 1056.8], qumond_simple 306.7 [305.4, 313.1], qumond_standard 444.9 [443.4, 470.8], qumond_mls 320.6 [319.2, 335.6], veg_verlinde 135.0 [133.6, 151.5], veg_verlinde_free 52.9 [52.1, 54.1], fr_bounded 369.2 [367.8, 373.9], reg_dms 485.1 [483.7, 492.8], stvg_universal 184.5 [183.3, 187.3], cdm_nfw 6.9 [6.2, 7.7], cdm_einasto 9.9 [9.4, 10.6], hmg_s 10.6 [10.3, 10.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 69.8
-  ensemble 4: wins cdm_einasto 1, hmg_s_vertical_ell 99; two HMG models 99; reg_free not fitted
-    median Delta BIC: baryonic 1457.2, qumond_simple 230.7, qumond_standard 523.4, qumond_mls 244.0, veg_verlinde 395.4, veg_verlinde_free 163.7, fr_bounded 406.9, reg_dms 837.2, stvg_universal 404.4, cdm_nfw 74.9, cdm_einasto 68.2, hmg_s 33.6, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 719.5 [718.1, 724.0], qumond_simple 106.1 [104.8, 113.7], qumond_standard 180.7 [179.2, 219.6], qumond_mls 93.1 [91.6, 113.1], veg_verlinde 92.8 [91.4, 138.8], veg_verlinde_free 97.2 [95.9, 102.9], fr_bounded 229.7 [228.5, 232.8], reg_dms 310.2 [308.8, 330.1], stvg_universal 54.5 [53.3, 56.3], cdm_nfw 33.3 [32.2, 35.1], cdm_einasto 37.1 [36.4, 38.3], hmg_s 17.5 [16.7, 18.5], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 163.7
+  ensemble 1: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 886.4, qumond_simple 274.9, qumond_standard 308.6, qumond_mls 250.6, veg_verlinde 680.6, veg_verlinde_free 106.8, fr_bounded 247.5, reg_dms 460.1, reg_free 36.9, stvg_universal 112.7, cdm_nfw 36.1, cdm_einasto 36.3, hmg_s 18.2, hmg_s_rg 36.0, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 660.9 [659.6, 666.8], qumond_simple 181.2 [180.0, 192.3], qumond_standard 228.9 [227.4, 238.5], qumond_mls 178.1 [176.9, 188.9], veg_verlinde 497.3 [495.9, 501.7], veg_verlinde_free 91.6 [90.8, 92.6], fr_bounded 235.9 [234.9, 237.6], reg_dms 282.7 [281.4, 286.1], reg_free 33.2 [32.6, 33.9], stvg_universal 45.0 [44.0, 46.9], cdm_nfw 26.7 [26.1, 27.4], cdm_einasto 27.9 [27.3, 28.6], hmg_s 17.7 [17.6, 17.9], hmg_s_rg 25.8 [25.2, 26.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 106.8
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 45.0
+  ensemble LW: wins reg_free 2, cdm_einasto 94, hmg_s_rm 4; HMG models 4
+    median Delta BIC: baryonic 3449.8, qumond_simple 990.1, qumond_standard 1672.2, qumond_mls 1041.6, veg_verlinde 100.1, veg_verlinde_free 52.9, fr_bounded 1738.4, reg_dms 2134.2, reg_free 78.3, stvg_universal 1841.5, cdm_nfw 13.5, cdm_einasto 0.0, hmg_s 66.0, hmg_s_rg 58.5, hmg_s_rm 40.7
+    Delta BIC marg [bootstrap p16, p84]: baryonic 2926.9 [2925.4, 2935.4], qumond_simple 907.5 [906.2, 910.6], qumond_standard 1594.8 [1593.3, 1605.5], qumond_mls 972.6 [971.3, 975.4], veg_verlinde 44.5 [43.4, 46.1], veg_verlinde_free 42.5 [42.0, 43.2], fr_bounded 1431.8 [1430.3, 1440.6], reg_dms 1891.2 [1889.9, 1894.2], reg_free 60.7 [59.4, 63.1], stvg_universal 1449.8 [1448.3, 1455.6], cdm_nfw 10.2 [9.9, 10.6], cdm_einasto 0.0 [0.0, 0.0], hmg_s 75.0 [74.2, 75.8], hmg_s_rg 71.6 [70.7, 72.3], hmg_s_rm 52.8 [52.0, 53.6]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 52.9
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 44.5
+  ensemble B2: wins hmg_s_rg 22, hmg_s_rm 78; HMG models 100
+    median Delta BIC: baryonic 1925.9, qumond_simple 103.7, qumond_standard 699.8, qumond_mls 132.6, veg_verlinde 538.1, veg_verlinde_free 412.0, fr_bounded 655.8, reg_dms 1028.3, reg_free 19.3, stvg_universal 728.8, cdm_nfw 256.1, cdm_einasto 189.1, hmg_s 40.7, hmg_s_rg 27.5, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1293.9 [1292.5, 1299.7], qumond_simple 66.8 [65.4, 70.8], qumond_standard 385.1 [384.0, 386.9], qumond_mls 68.9 [67.7, 71.7], veg_verlinde 406.7 [405.2, 423.0], veg_verlinde_free 282.1 [280.5, 297.3], fr_bounded 414.5 [413.1, 419.6], reg_dms 673.9 [672.6, 677.4], reg_free 20.5 [19.7, 21.3], stvg_universal 317.5 [316.0, 329.1], cdm_nfw 148.8 [147.3, 158.7], cdm_einasto 108.0 [106.5, 115.9], hmg_s 37.4 [36.6, 38.3], hmg_s_rg 21.1 [20.8, 21.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 103.7
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 66.8
+  ensemble MM: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1492.1, qumond_simple 399.4, qumond_standard 650.2, qumond_mls 408.5, veg_verlinde 260.9, veg_verlinde_free 72.4, fr_bounded 449.9, reg_dms 868.7, reg_free 43.4, stvg_universal 425.8, cdm_nfw 21.0, cdm_einasto 19.2, hmg_s 33.9, hmg_s_rg 30.2, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1048.0 [1046.5, 1059.6], qumond_simple 309.5 [308.3, 315.8], qumond_standard 447.7 [446.2, 473.6], qumond_mls 323.4 [322.1, 338.2], veg_verlinde 137.8 [136.4, 154.3], veg_verlinde_free 55.7 [54.9, 56.9], fr_bounded 372.0 [370.6, 376.7], reg_dms 487.9 [486.5, 495.6], reg_free 25.2 [24.3, 27.3], stvg_universal 187.3 [186.1, 190.1], cdm_nfw 12.1 [11.4, 12.9], cdm_einasto 12.0 [11.4, 12.7], hmg_s 16.4 [15.8, 17.1], hmg_s_rg 20.2 [19.6, 20.9], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 72.4
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 137.8
+  ensemble 4: wins cdm_einasto 1, hmg_s_rm 99; HMG models 99
+    median Delta BIC: baryonic 1461.0, qumond_simple 235.3, qumond_standard 526.2, qumond_mls 248.4, veg_verlinde 398.2, veg_verlinde_free 168.9, fr_bounded 410.9, reg_dms 841.1, reg_free 27.0, stvg_universal 408.2, cdm_nfw 81.9, cdm_einasto 68.4, hmg_s 26.5, hmg_s_rg 53.6, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 722.9 [721.6, 727.4], qumond_simple 109.5 [108.3, 116.9], qumond_standard 184.1 [182.6, 223.1], qumond_mls 96.6 [95.0, 116.6], veg_verlinde 96.3 [94.8, 142.3], veg_verlinde_free 100.7 [99.3, 106.4], fr_bounded 233.2 [232.0, 236.3], reg_dms 313.7 [312.2, 333.5], reg_free 13.1 [12.2, 14.9], stvg_universal 58.0 [56.8, 59.8], cdm_nfw 36.6 [35.4, 39.4], cdm_einasto 33.8 [33.0, 35.1], hmg_s 17.7 [17.2, 18.3], hmg_s_rg 23.5 [22.3, 27.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 168.9
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 58.0
 
 == ensembles, variant wang_only
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 419.6, qumond_simple 250.1, qumond_standard 44.2, qumond_mls 203.3, veg_verlinde 100.3, veg_verlinde_free 44.7, fr_bounded 167.9, reg_dms 225.0, stvg_universal 40.5, cdm_nfw 31.5, cdm_einasto 21.5, hmg_s 18.7, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 320.1 [319.0, 322.1], qumond_simple 145.8 [144.7, 149.8], qumond_standard 44.2 [43.7, 44.7], qumond_mls 113.9 [112.7, 118.2], veg_verlinde 85.6 [84.9, 86.8], veg_verlinde_free 39.5 [38.8, 40.2], fr_bounded 159.1 [158.4, 159.9], reg_dms 124.6 [123.4, 126.6], stvg_universal 20.2 [19.5, 20.9], cdm_nfw 24.4 [23.8, 25.1], cdm_einasto 17.6 [17.0, 18.2], hmg_s 17.0 [16.5, 17.6], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 40.5
-  ensemble LW: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 992.3, qumond_simple 311.9, qumond_standard 221.2, qumond_mls 284.3, veg_verlinde 66.5, veg_verlinde_free 55.3, fr_bounded 477.9, reg_dms 666.2, stvg_universal 371.9, cdm_nfw 47.6, cdm_einasto 37.4, hmg_s 18.5, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 781.9 [780.5, 787.3], qumond_simple 213.9 [212.6, 217.2], qumond_standard 211.0 [210.5, 211.5], qumond_mls 200.4 [199.2, 203.5], veg_verlinde 25.3 [24.5, 26.8], veg_verlinde_free 28.9 [28.2, 29.8], fr_bounded 420.8 [419.8, 422.6], reg_dms 489.3 [487.9, 495.3], stvg_universal 228.3 [227.0, 231.8], cdm_nfw 23.6 [23.0, 24.5], cdm_einasto 21.6 [21.1, 22.2], hmg_s 14.3 [14.0, 14.6], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 55.3
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1093.9, qumond_simple 46.1, qumond_standard 256.9, qumond_mls 44.2, veg_verlinde 223.4, veg_verlinde_free 213.3, fr_bounded 431.6, reg_dms 635.9, stvg_universal 458.1, cdm_nfw 195.7, cdm_einasto 152.9, hmg_s 94.7, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 735.8 [734.5, 739.5], qumond_simple 38.2 [37.4, 39.5], qumond_standard 118.2 [117.0, 121.2], qumond_mls 35.3 [34.7, 36.1], veg_verlinde 121.4 [119.9, 131.2], veg_verlinde_free 122.2 [120.7, 131.7], fr_bounded 264.0 [262.6, 268.2], reg_dms 450.4 [448.9, 457.3], stvg_universal 205.6 [204.4, 208.7], cdm_nfw 110.9 [109.5, 120.2], cdm_einasto 87.6 [86.2, 95.3], hmg_s 66.6 [65.3, 70.8], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 44.2
-  ensemble MM: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 568.1, qumond_simple 281.4, qumond_standard 97.9, qumond_mls 240.9, veg_verlinde 60.3, veg_verlinde_free 38.3, fr_bounded 245.1, reg_dms 329.5, stvg_universal 98.7, cdm_nfw 30.8, cdm_einasto 22.6, hmg_s 15.6, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 397.1 [395.9, 399.9], qumond_simple 137.8 [136.6, 144.0], qumond_standard 89.8 [88.8, 91.4], qumond_mls 117.2 [115.9, 122.8], veg_verlinde 47.1 [46.4, 48.3], veg_verlinde_free 29.3 [28.6, 30.2], fr_bounded 225.3 [224.3, 227.2], reg_dms 165.9 [164.7, 168.3], stvg_universal 37.0 [36.1, 38.5], cdm_nfw 21.2 [20.6, 22.0], cdm_einasto 17.5 [16.9, 18.1], hmg_s 14.4 [13.9, 14.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 38.3
-  ensemble 4: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 692.3, qumond_simple 146.9, qumond_standard 101.0, qumond_mls 118.4, veg_verlinde 98.1, veg_verlinde_free 83.3, fr_bounded 249.3, reg_dms 436.5, stvg_universal 179.3, cdm_nfw 73.2, cdm_einasto 55.0, hmg_s 39.4, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 374.8 [373.1, 379.5], qumond_simple 60.5 [59.0, 65.6], qumond_standard 48.1 [46.6, 50.4], qumond_mls 56.6 [54.9, 64.1], veg_verlinde 61.5 [59.9, 65.7], veg_verlinde_free 49.1 [47.7, 50.6], fr_bounded 170.7 [169.2, 172.8], reg_dms 178.1 [176.4, 183.3], stvg_universal 36.4 [34.7, 40.2], cdm_nfw 37.7 [36.3, 39.1], cdm_einasto 29.5 [28.1, 30.8], hmg_s 25.7 [24.3, 26.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 83.3
+  ensemble 1: wins reg_free 99, hmg_s_rm 1; HMG models 1
+    median Delta BIC: baryonic 429.6, qumond_simple 259.8, qumond_standard 55.6, qumond_mls 213.0, veg_verlinde 108.9, veg_verlinde_free 55.0, fr_bounded 177.0, reg_dms 234.5, reg_free 0.0, stvg_universal 50.0, cdm_nfw 43.4, cdm_einasto 31.2, hmg_s 23.9, hmg_s_rg 46.4, hmg_s_rm 7.9
+    Delta BIC marg [bootstrap p16, p84]: baryonic 328.9 [327.8, 330.6], qumond_simple 154.5 [153.2, 158.7], qumond_standard 52.9 [52.5, 53.4], qumond_mls 122.6 [121.3, 127.2], veg_verlinde 94.3 [93.5, 95.7], veg_verlinde_free 48.2 [47.9, 48.7], fr_bounded 167.8 [167.3, 168.5], reg_dms 133.3 [132.1, 135.2], reg_free 0.0 [0.0, 0.0], stvg_universal 28.9 [28.5, 29.4], cdm_nfw 35.0 [34.7, 35.5], cdm_einasto 25.5 [25.3, 25.9], hmg_s 23.1 [22.7, 23.5], hmg_s_rg 35.8 [35.5, 36.3], hmg_s_rm 6.4 [6.0, 6.8]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 50.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 28.9
+  ensemble LW: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1002.9, qumond_simple 324.1, qumond_standard 232.1, qumond_mls 296.1, veg_verlinde 77.5, veg_verlinde_free 66.8, fr_bounded 489.7, reg_dms 676.8, reg_free 10.6, stvg_universal 382.5, cdm_nfw 58.3, cdm_einasto 47.9, hmg_s 53.4, hmg_s_rg 39.9, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 793.0 [791.6, 798.4], qumond_simple 224.9 [223.8, 228.2], qumond_standard 222.0 [221.5, 222.7], qumond_mls 211.5 [210.4, 214.4], veg_verlinde 36.4 [35.6, 37.8], veg_verlinde_free 40.0 [39.3, 40.9], fr_bounded 431.9 [430.9, 433.7], reg_dms 500.4 [499.0, 506.4], reg_free 10.9 [10.7, 11.2], stvg_universal 239.3 [238.1, 242.8], cdm_nfw 34.7 [34.0, 35.6], cdm_einasto 32.3 [31.8, 33.0], hmg_s 42.0 [41.4, 43.1], hmg_s_rg 27.6 [27.0, 28.7], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 66.8
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 36.4
+  ensemble B2: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1105.3, qumond_simple 56.7, qumond_standard 266.3, qumond_mls 54.0, veg_verlinde 232.8, veg_verlinde_free 222.8, fr_bounded 443.0, reg_dms 644.8, reg_free 24.3, stvg_universal 469.4, cdm_nfw 206.6, cdm_einasto 165.1, hmg_s 42.1, hmg_s_rg 28.8, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 745.2 [744.0, 748.9], qumond_simple 47.6 [46.8, 49.1], qumond_standard 127.7 [126.5, 130.7], qumond_mls 44.8 [44.1, 45.7], veg_verlinde 130.8 [129.4, 140.6], veg_verlinde_free 131.6 [130.2, 141.1], fr_bounded 273.4 [272.1, 277.6], reg_dms 459.9 [458.4, 466.7], reg_free 22.6 [22.2, 23.1], stvg_universal 215.1 [213.9, 218.1], cdm_nfw 121.3 [119.8, 129.8], cdm_einasto 98.7 [97.2, 105.9], hmg_s 36.9 [36.3, 37.8], hmg_s_rg 23.3 [23.1, 23.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 54.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 44.8
+  ensemble MM: wins reg_free 60, hmg_s_rm 40; HMG models 40
+    median Delta BIC: baryonic 572.4, qumond_simple 285.4, qumond_standard 105.1, qumond_mls 245.0, veg_verlinde 65.6, veg_verlinde_free 43.0, fr_bounded 249.0, reg_dms 333.8, reg_free 0.0, stvg_universal 103.2, cdm_nfw 35.9, cdm_einasto 27.1, hmg_s 23.2, hmg_s_rg 39.0, hmg_s_rm 1.4
+    Delta BIC marg [bootstrap p16, p84]: baryonic 400.9 [399.8, 403.7], qumond_simple 141.6 [140.4, 147.9], qumond_standard 93.6 [92.7, 95.3], qumond_mls 121.0 [119.7, 126.6], veg_verlinde 50.9 [50.2, 52.2], veg_verlinde_free 33.1 [32.7, 33.9], fr_bounded 229.1 [228.2, 231.1], reg_dms 169.7 [168.6, 172.1], reg_free 0.0 [0.0, 0.2], stvg_universal 40.8 [40.0, 42.3], cdm_nfw 25.5 [25.1, 26.1], cdm_einasto 20.3 [20.0, 20.9], hmg_s 19.8 [19.4, 20.5], hmg_s_rg 27.0 [26.6, 27.7], hmg_s_rm 0.2 [0.0, 0.6]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 43.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 40.8
+  ensemble 4: wins reg_free 24, hmg_s_rm 76; HMG models 76
+    median Delta BIC: baryonic 697.3, qumond_simple 150.7, qumond_standard 105.3, qumond_mls 124.8, veg_verlinde 104.7, veg_verlinde_free 88.1, fr_bounded 252.9, reg_dms 441.9, reg_free 5.0, stvg_universal 184.2, cdm_nfw 79.0, cdm_einasto 60.3, hmg_s 25.3, hmg_s_rg 58.8, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 380.4 [378.9, 384.8], qumond_simple 66.1 [65.0, 70.7], qumond_standard 53.7 [52.5, 56.0], qumond_mls 62.2 [60.6, 69.8], veg_verlinde 67.2 [65.8, 71.0], veg_verlinde_free 54.7 [53.6, 56.1], fr_bounded 176.3 [175.2, 178.5], reg_dms 183.7 [182.3, 188.6], reg_free 5.6 [4.9, 6.2], stvg_universal 42.0 [40.6, 45.6], cdm_nfw 44.6 [43.6, 45.9], cdm_einasto 34.3 [33.3, 35.5], hmg_s 19.0 [18.0, 22.3], hmg_s_rg 23.2 [22.4, 25.3], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 88.1
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 42.0
 
 == ensembles, variant bird_jeans
-  ensemble 1: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 1247.0, qumond_simple 265.8, qumond_standard 344.6, qumond_mls 242.3, veg_verlinde 759.2, veg_verlinde_free 116.4, fr_bounded 394.0, reg_dms 561.5, stvg_universal 114.2, cdm_nfw 31.1, cdm_einasto 36.3, hmg_s 18.1, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 963.3 [962.0, 968.7], qumond_simple 171.8 [170.5, 183.2], qumond_standard 247.8 [246.4, 261.7], qumond_mls 170.0 [168.7, 180.1], veg_verlinde 548.7 [547.7, 550.3], veg_verlinde_free 102.5 [101.7, 103.7], fr_bounded 360.4 [359.2, 363.7], reg_dms 350.8 [349.5, 356.0], stvg_universal 43.7 [42.6, 45.6], cdm_nfw 22.6 [22.0, 23.2], cdm_einasto 27.9 [27.4, 28.6], hmg_s 13.8 [13.3, 14.3], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 114.2
-  ensemble LW: wins cdm_einasto 100; two HMG models 0; reg_free not fitted
-    median Delta BIC: baryonic 4264.7, qumond_simple 1048.1, qumond_standard 1882.2, qumond_mls 1108.1, veg_verlinde 79.9, veg_verlinde_free 34.7, fr_bounded 2218.3, reg_dms 2544.2, stvg_universal 2051.1, cdm_nfw 20.4, cdm_einasto 0.0, hmg_s 131.7, hmg_s_vertical_ell 111.4
-    Delta BIC marg [bootstrap p16, p84]: baryonic 3636.9 [3635.6, 3654.8], qumond_simple 994.6 [993.4, 997.0], qumond_standard 1773.4 [1771.9, 1779.6], qumond_mls 1068.5 [1067.2, 1070.6], veg_verlinde 25.4 [24.5, 26.9], veg_verlinde_free 26.4 [25.8, 27.0], fr_bounded 1832.8 [1831.7, 1834.7], reg_dms 2235.8 [2234.7, 2238.1], stvg_universal 1600.3 [1599.0, 1611.0], cdm_nfw 9.5 [8.9, 10.2], cdm_einasto 0.0 [0.0, 0.0], hmg_s 141.5 [140.4, 142.9], hmg_s_vertical_ell 120.3 [119.1, 122.1]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 34.7
-  ensemble B2: wins hmg_s_vertical_ell 100; two HMG models 100; reg_free not fitted
-    median Delta BIC: baryonic 2519.0, qumond_simple 99.3, qumond_standard 806.8, qumond_mls 138.3, veg_verlinde 536.8, veg_verlinde_free 408.3, fr_bounded 965.3, reg_dms 1265.3, stvg_universal 792.4, cdm_nfw 239.3, cdm_einasto 203.1, hmg_s 134.2, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1752.4 [1751.0, 1758.7], qumond_simple 52.6 [51.2, 56.6], qumond_standard 440.5 [439.3, 443.5], qumond_mls 53.5 [52.1, 60.3], veg_verlinde 388.2 [386.7, 411.5], veg_verlinde_free 280.3 [278.8, 293.4], fr_bounded 622.9 [621.4, 631.2], reg_dms 817.7 [816.2, 825.1], stvg_universal 327.0 [325.5, 338.4], cdm_nfw 122.6 [121.1, 135.3], cdm_einasto 100.0 [98.5, 109.7], hmg_s 84.2 [82.7, 90.9], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 99.3
-  ensemble MM: wins cdm_nfw 64, hmg_s_vertical_ell 36; two HMG models 36; reg_free not fitted
-    median Delta BIC: baryonic 1977.0, qumond_simple 385.6, qumond_standard 727.2, qumond_mls 402.7, veg_verlinde 283.3, veg_verlinde_free 61.7, fr_bounded 669.5, reg_dms 1040.0, stvg_universal 454.8, cdm_nfw 0.0, cdm_einasto 4.4, hmg_s 22.7, hmg_s_vertical_ell 7.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1439.0 [1437.5, 1456.5], qumond_simple 309.4 [307.8, 325.9], qumond_standard 498.1 [496.5, 521.7], qumond_mls 327.2 [325.6, 341.4], veg_verlinde 141.2 [139.7, 156.8], veg_verlinde_free 52.7 [52.1, 53.5], fr_bounded 539.2 [537.5, 547.5], reg_dms 604.8 [603.3, 617.2], stvg_universal 198.7 [197.4, 201.0], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 4.1 [3.9, 4.3], hmg_s 24.3 [23.4, 25.3], hmg_s_vertical_ell 14.6 [13.7, 15.4]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 61.7
-  ensemble 4: wins cdm_einasto 2, hmg_s_vertical_ell 98; two HMG models 98; reg_free not fitted
-    median Delta BIC: baryonic 1953.3, qumond_simple 230.6, qumond_standard 598.0, qumond_mls 237.8, veg_verlinde 414.6, veg_verlinde_free 164.3, fr_bounded 638.1, reg_dms 1017.6, stvg_universal 435.1, cdm_nfw 65.0, cdm_einasto 61.1, hmg_s 40.2, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1044.9 [1043.6, 1048.4], qumond_simple 105.1 [103.9, 110.9], qumond_standard 206.9 [205.3, 244.0], qumond_mls 85.0 [83.5, 105.2], veg_verlinde 84.3 [82.8, 130.4], veg_verlinde_free 87.8 [86.4, 103.0], fr_bounded 363.0 [361.6, 370.0], reg_dms 388.0 [386.4, 410.8], stvg_universal 53.7 [52.5, 55.7], cdm_nfw 24.3 [23.2, 26.3], cdm_einasto 27.6 [26.7, 28.9], hmg_s 18.4 [17.4, 20.0], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 164.3
+  ensemble 1: wins hmg_s_rm 100; HMG models 100
+    median Delta BIC: baryonic 1248.9, qumond_simple 267.9, qumond_standard 346.5, qumond_mls 244.1, veg_verlinde 761.2, veg_verlinde_free 118.6, fr_bounded 395.6, reg_dms 563.8, reg_free 35.6, stvg_universal 116.1, cdm_nfw 29.3, cdm_einasto 30.2, hmg_s 16.8, hmg_s_rg 37.7, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 965.6 [964.2, 971.0], qumond_simple 174.0 [172.7, 185.4], qumond_standard 250.1 [248.6, 264.0], qumond_mls 172.2 [170.9, 182.3], veg_verlinde 551.0 [549.9, 552.6], veg_verlinde_free 104.7 [103.9, 105.9], fr_bounded 362.7 [361.5, 366.0], reg_dms 353.1 [351.7, 358.3], reg_free 32.8 [32.3, 33.4], stvg_universal 45.9 [44.9, 47.8], cdm_nfw 21.0 [20.4, 21.7], cdm_einasto 20.4 [19.9, 21.1], hmg_s 16.5 [16.3, 16.7], hmg_s_rg 25.8 [25.3, 26.5], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 116.1
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 45.9
+  ensemble LW: wins reg_free 1, cdm_einasto 99; HMG models 0
+    median Delta BIC: baryonic 4273.9, qumond_simple 1057.7, qumond_standard 1892.2, qumond_mls 1117.9, veg_verlinde 89.3, veg_verlinde_free 44.7, fr_bounded 2227.2, reg_dms 2553.7, reg_free 103.9, stvg_universal 2060.4, cdm_nfw 6.1, cdm_einasto 0.0, hmg_s 147.6, hmg_s_rg 139.7, hmg_s_rm 110.4
+    Delta BIC marg [bootstrap p16, p84]: baryonic 3646.6 [3645.2, 3664.6], qumond_simple 1004.3 [1003.0, 1006.6], qumond_standard 1783.0 [1781.5, 1789.3], qumond_mls 1078.1 [1076.9, 1080.3], veg_verlinde 35.1 [34.1, 36.6], veg_verlinde_free 36.0 [35.5, 36.7], fr_bounded 1842.4 [1841.3, 1844.5], reg_dms 2245.5 [2244.2, 2247.9], reg_free 78.9 [77.6, 82.1], stvg_universal 1610.0 [1608.6, 1620.8], cdm_nfw 3.4 [3.0, 3.8], cdm_einasto 0.0 [0.0, 0.0], hmg_s 147.6 [146.3, 150.5], hmg_s_rg 142.7 [141.4, 144.9], hmg_s_rm 119.8 [118.5, 121.6]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 44.7
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 35.1
+  ensemble B2: wins hmg_s_rg 20, hmg_s_rm 80; HMG models 100
+    median Delta BIC: baryonic 2527.7, qumond_simple 113.0, qumond_standard 817.3, qumond_mls 148.5, veg_verlinde 544.1, veg_verlinde_free 418.3, fr_bounded 972.9, reg_dms 1276.3, reg_free 34.1, stvg_universal 802.0, cdm_nfw 258.2, cdm_einasto 214.1, hmg_s 46.2, hmg_s_rg 27.9, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1764.5 [1763.1, 1770.8], qumond_simple 64.6 [63.3, 68.8], qumond_standard 452.6 [451.3, 455.5], qumond_mls 65.6 [64.1, 72.5], veg_verlinde 400.3 [398.8, 423.8], veg_verlinde_free 292.4 [290.9, 305.7], fr_bounded 635.0 [633.5, 643.2], reg_dms 829.8 [828.3, 837.2], reg_free 30.4 [29.6, 31.4], stvg_universal 339.1 [337.6, 350.5], cdm_nfw 147.0 [145.5, 158.1], cdm_einasto 113.4 [111.8, 121.6], hmg_s 43.6 [42.7, 44.4], hmg_s_rg 21.2 [20.6, 21.6], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 113.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 64.6
+  ensemble MM: wins cdm_nfw 43, cdm_einasto 9, hmg_s_rm 48; HMG models 48
+    median Delta BIC: baryonic 1973.6, qumond_simple 386.3, qumond_standard 723.8, qumond_mls 399.9, veg_verlinde 282.2, veg_verlinde_free 59.8, fr_bounded 668.9, reg_dms 1042.9, reg_free 32.1, stvg_universal 454.9, cdm_nfw 0.5, cdm_einasto 2.8, hmg_s 32.7, hmg_s_rg 38.2, hmg_s_rm 0.8
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1435.9 [1434.4, 1453.5], qumond_simple 306.3 [304.6, 322.8], qumond_standard 495.0 [493.3, 518.6], qumond_mls 324.1 [322.5, 338.3], veg_verlinde 138.1 [136.5, 153.7], veg_verlinde_free 49.6 [49.0, 50.4], fr_bounded 536.0 [534.4, 544.4], reg_dms 601.7 [600.1, 614.1], reg_free 25.4 [24.2, 26.9], stvg_universal 195.6 [194.3, 197.8], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 1.3 [1.1, 1.6], hmg_s 25.9 [24.9, 27.1], hmg_s_rg 28.9 [27.9, 30.1], hmg_s_rm 8.6 [7.6, 9.5]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 59.8
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 138.1
+  ensemble 4: wins reg_free 2, cdm_nfw 1, hmg_s_rm 97; HMG models 97
+    median Delta BIC: baryonic 1956.4, qumond_simple 237.9, qumond_standard 601.9, qumond_mls 240.1, veg_verlinde 417.4, veg_verlinde_free 168.0, fr_bounded 641.1, reg_dms 1021.4, reg_free 22.8, stvg_universal 438.9, cdm_nfw 71.6, cdm_einasto 62.1, hmg_s 24.9, hmg_s_rg 56.3, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1048.2 [1046.8, 1051.7], qumond_simple 108.4 [107.4, 113.8], qumond_standard 210.1 [208.6, 247.3], qumond_mls 88.3 [86.7, 108.4], veg_verlinde 87.6 [86.1, 133.8], veg_verlinde_free 91.1 [89.6, 106.4], fr_bounded 366.3 [364.8, 373.3], reg_dms 391.2 [389.7, 414.3], reg_free 13.7 [12.8, 14.9], stvg_universal 57.0 [55.7, 59.1], cdm_nfw 29.4 [28.1, 32.1], cdm_einasto 26.8 [25.6, 28.6], hmg_s 16.8 [16.1, 17.5], hmg_s_rg 33.0 [31.7, 35.2], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 168.0
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 57.0
 
 == ensembles, variant fig2_all
-  ensemble 1: wins cdm_nfw 55, hmg_s_vertical_ell 45; two HMG models 45; reg_free not fitted
-    median Delta BIC: baryonic 1553.2, qumond_simple 249.2, qumond_standard 336.6, qumond_mls 226.4, veg_verlinde 754.9, veg_verlinde_free 103.9, fr_bounded 624.8, reg_dms 761.5, stvg_universal 97.0, cdm_nfw 0.0, cdm_einasto 7.3, hmg_s 33.2, hmg_s_vertical_ell 6.5
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1229.8 [1228.4, 1234.3], qumond_simple 161.6 [160.1, 172.9], qumond_standard 244.8 [243.3, 258.5], qumond_mls 160.1 [158.6, 170.6], veg_verlinde 542.7 [541.4, 544.8], veg_verlinde_free 92.0 [90.9, 94.3], fr_bounded 557.2 [556.2, 558.5], reg_dms 545.0 [543.5, 551.0], stvg_universal 37.3 [36.1, 39.6], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 6.7 [6.7, 6.8], hmg_s 32.5 [31.6, 33.5], hmg_s_vertical_ell 3.6 [2.7, 4.4]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 97.0
-  ensemble LW: wins cdm_nfw 100; two HMG models 0; reg_free not fitted
-    median Delta BIC: baryonic 4691.2, qumond_simple 1041.3, qumond_standard 1894.2, qumond_mls 1103.4, veg_verlinde 57.8, veg_verlinde_free 20.8, fr_bounded 2562.4, reg_dms 2854.4, stvg_universal 2077.6, cdm_nfw 0.0, cdm_einasto 13.8, hmg_s 238.1, hmg_s_vertical_ell 222.4
-    Delta BIC marg [bootstrap p16, p84]: baryonic 4017.7 [4016.6, 4034.3], qumond_simple 996.5 [995.2, 998.9], qumond_standard 1790.8 [1789.3, 1796.7], qumond_mls 1071.7 [1070.4, 1073.8], veg_verlinde 14.3 [13.9, 15.1], veg_verlinde_free 17.8 [17.3, 18.3], fr_bounded 2126.0 [2125.1, 2130.7], reg_dms 2534.2 [2533.6, 2535.9], stvg_universal 1621.5 [1620.5, 1632.8], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 11.8 [11.7, 12.1], hmg_s 220.7 [219.4, 223.0], hmg_s_vertical_ell 203.8 [202.4, 206.7]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 20.8
-  ensemble B2: wins qumond_simple 17, qumond_mls 3, hmg_s_vertical_ell 80; two HMG models 80; reg_free not fitted
-    median Delta BIC: baryonic 2856.3, qumond_simple 56.9, qumond_standard 773.6, qumond_mls 92.9, veg_verlinde 488.9, veg_verlinde_free 357.7, fr_bounded 1228.0, reg_dms 1496.0, stvg_universal 758.5, cdm_nfw 183.1, cdm_einasto 184.6, hmg_s 157.7, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 2030.5 [2028.6, 2049.8], qumond_simple 26.2 [24.3, 30.5], qumond_standard 423.5 [421.8, 426.5], qumond_mls 28.6 [26.6, 34.7], veg_verlinde 354.8 [352.9, 382.1], veg_verlinde_free 249.6 [247.6, 261.9], fr_bounded 818.7 [816.8, 842.8], reg_dms 1037.4 [1035.5, 1046.6], stvg_universal 305.0 [303.1, 316.7], cdm_nfw 87.8 [85.8, 101.4], cdm_einasto 90.8 [88.8, 102.6], hmg_s 132.8 [130.8, 138.1], hmg_s_vertical_ell 0.0 [0.0, 0.0]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 56.9
-  ensemble MM: wins cdm_nfw 96, hmg_s_vertical_ell 4; two HMG models 4; reg_free not fitted
-    median Delta BIC: baryonic 2337.8, qumond_simple 394.2, qumond_standard 747.1, qumond_mls 409.6, veg_verlinde 284.9, veg_verlinde_free 59.6, fr_bounded 951.8, reg_dms 1295.0, stvg_universal 462.2, cdm_nfw 0.0, cdm_einasto 7.1, hmg_s 83.4, hmg_s_vertical_ell 71.3
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1746.2 [1744.7, 1752.7], qumond_simple 318.1 [316.5, 334.6], qumond_standard 516.6 [515.0, 540.2], qumond_mls 336.6 [335.1, 351.0], veg_verlinde 145.1 [143.6, 160.3], veg_verlinde_free 52.4 [51.6, 53.7], fr_bounded 770.0 [768.6, 773.9], reg_dms 839.7 [838.2, 853.7], stvg_universal 211.1 [209.8, 213.6], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 6.1 [5.9, 6.3], hmg_s 88.1 [87.2, 89.0], hmg_s_vertical_ell 61.2 [60.1, 62.8]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 59.6
-  ensemble 4: wins cdm_nfw 36, hmg_s_vertical_ell 64; two HMG models 64; reg_free not fitted
-    median Delta BIC: baryonic 2266.3, qumond_simple 195.5, qumond_standard 577.8, qumond_mls 216.4, veg_verlinde 385.4, veg_verlinde_free 124.0, fr_bounded 874.7, reg_dms 1227.6, stvg_universal 396.6, cdm_nfw 11.5, cdm_einasto 19.9, hmg_s 54.9, hmg_s_vertical_ell 0.0
-    Delta BIC marg [bootstrap p16, p84]: baryonic 1316.3 [1314.0, 1326.5], qumond_simple 90.7 [88.3, 97.6], qumond_standard 201.6 [199.2, 239.0], qumond_mls 75.0 [72.7, 93.7], veg_verlinde 63.4 [61.1, 109.8], veg_verlinde_free 65.8 [63.6, 81.1], fr_bounded 562.1 [559.9, 569.0], reg_dms 585.0 [582.7, 610.2], stvg_universal 44.5 [42.3, 47.7], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 7.3 [7.2, 7.5], hmg_s 39.7 [39.2, 44.2], hmg_s_vertical_ell 18.3 [16.1, 20.1]
-    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 124.0
+  ensemble 1: wins cdm_nfw 57, hmg_s_rm 43; HMG models 43
+    median Delta BIC: baryonic 1556.6, qumond_simple 253.3, qumond_standard 339.3, qumond_mls 230.2, veg_verlinde 756.7, veg_verlinde_free 106.1, fr_bounded 628.0, reg_dms 764.7, reg_free 47.1, stvg_universal 100.3, cdm_nfw 0.0, cdm_einasto 7.2, hmg_s 22.3, hmg_s_rg 58.2, hmg_s_rm 7.8
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1233.3 [1231.9, 1237.9], qumond_simple 165.1 [163.5, 176.5], qumond_standard 248.3 [246.7, 262.0], qumond_mls 163.6 [162.1, 174.2], veg_verlinde 546.2 [544.9, 548.4], veg_verlinde_free 95.5 [94.4, 97.8], fr_bounded 560.7 [559.7, 562.0], reg_dms 548.5 [547.0, 554.5], reg_free 49.1 [48.3, 49.9], stvg_universal 40.8 [39.5, 43.2], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 6.3 [6.2, 6.4], hmg_s 21.8 [20.9, 22.6], hmg_s_rg 54.0 [53.1, 55.7], hmg_s_rm 4.4 [3.5, 5.3]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 100.3
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 40.8
+  ensemble LW: wins cdm_nfw 100; HMG models 0
+    median Delta BIC: baryonic 4711.7, qumond_simple 1061.4, qumond_standard 1916.0, qumond_mls 1123.4, veg_verlinde 78.3, veg_verlinde_free 41.8, fr_bounded 2582.8, reg_dms 2875.2, reg_free 203.0, stvg_universal 2098.1, cdm_nfw 0.0, cdm_einasto 12.0, hmg_s 285.8, hmg_s_rg 266.9, hmg_s_rm 231.8
+    Delta BIC marg [bootstrap p16, p84]: baryonic 4033.1 [4031.8, 4050.2], qumond_simple 1012.0 [1010.7, 1014.3], qumond_standard 1806.2 [1804.7, 1812.3], qumond_mls 1087.2 [1085.9, 1089.2], veg_verlinde 29.8 [29.1, 31.0], veg_verlinde_free 33.2 [32.8, 34.0], fr_bounded 2141.5 [2140.3, 2146.5], reg_dms 2549.7 [2548.7, 2551.8], reg_free 184.2 [182.8, 187.9], stvg_universal 1637.0 [1635.7, 1648.6], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 10.6 [10.4, 10.9], hmg_s 231.4 [230.2, 233.5], hmg_s_rg 223.3 [222.0, 226.6], hmg_s_rm 205.2 [203.8, 208.6]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 41.8
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 29.8
+  ensemble B2: wins qumond_simple 10, qumond_mls 1, reg_free 2, hmg_s_rg 12, hmg_s_rm 75; HMG models 87
+    median Delta BIC: baryonic 2865.7, qumond_simple 66.9, qumond_standard 784.0, qumond_mls 102.9, veg_verlinde 499.3, veg_verlinde_free 363.5, fr_bounded 1236.1, reg_dms 1506.7, reg_free 74.5, stvg_universal 767.9, cdm_nfw 199.7, cdm_einasto 198.4, hmg_s 59.4, hmg_s_rg 28.0, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 2048.9 [2047.0, 2068.2], qumond_simple 44.6 [42.7, 49.0], qumond_standard 441.9 [440.2, 444.8], qumond_mls 47.0 [45.1, 53.0], veg_verlinde 373.2 [371.4, 400.5], veg_verlinde_free 268.0 [266.1, 280.3], fr_bounded 837.1 [835.2, 861.2], reg_dms 1055.8 [1053.9, 1065.0], reg_free 66.8 [65.4, 68.2], stvg_universal 323.4 [321.6, 335.1], cdm_nfw 120.4 [118.5, 132.8], cdm_einasto 117.8 [115.9, 127.2], hmg_s 57.5 [55.9, 59.6], hmg_s_rg 20.5 [19.6, 21.4], hmg_s_rm 0.0 [0.0, 0.0]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 66.9
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 44.6
+  ensemble MM: wins cdm_nfw 92, hmg_s_rm 8; HMG models 8
+    median Delta BIC: baryonic 2334.8, qumond_simple 391.7, qumond_standard 744.5, qumond_mls 406.9, veg_verlinde 281.9, veg_verlinde_free 57.6, fr_bounded 949.4, reg_dms 1292.1, reg_free 74.2, stvg_universal 459.2, cdm_nfw 0.0, cdm_einasto 8.2, hmg_s 93.4, hmg_s_rg 103.6, hmg_s_rm 66.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1744.1 [1742.6, 1750.7], qumond_simple 316.0 [314.4, 332.6], qumond_standard 514.5 [512.8, 538.2], qumond_mls 334.6 [332.9, 349.0], veg_verlinde 143.0 [141.5, 158.2], veg_verlinde_free 50.3 [49.5, 51.6], fr_bounded 767.9 [766.4, 771.8], reg_dms 837.6 [836.1, 851.7], reg_free 64.6 [63.1, 70.3], stvg_universal 209.0 [207.6, 211.6], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 7.9 [7.8, 8.0], hmg_s 79.6 [78.5, 80.9], hmg_s_rg 104.4 [103.0, 108.3], hmg_s_rm 54.4 [53.2, 56.2]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 57.6
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 143.0
+  ensemble 4: wins reg_free 14, cdm_nfw 26, hmg_s_rm 60; HMG models 60
+    median Delta BIC: baryonic 2275.4, qumond_simple 197.1, qumond_standard 579.6, qumond_mls 215.7, veg_verlinde 383.0, veg_verlinde_free 125.2, fr_bounded 879.1, reg_dms 1236.8, reg_free 20.0, stvg_universal 405.7, cdm_nfw 21.8, cdm_einasto 28.7, hmg_s 31.0, hmg_s_rg 74.6, hmg_s_rm 0.0
+    Delta BIC marg [bootstrap p16, p84]: baryonic 1314.1 [1311.6, 1324.4], qumond_simple 88.5 [85.9, 95.5], qumond_standard 199.4 [196.8, 236.7], qumond_mls 72.8 [70.3, 91.6], veg_verlinde 61.3 [58.7, 107.7], veg_verlinde_free 63.7 [61.1, 79.0], fr_bounded 560.0 [557.4, 566.9], reg_dms 582.9 [580.3, 608.1], reg_free 27.5 [24.8, 28.9], stvg_universal 42.3 [39.7, 45.6], cdm_nfw 0.0 [0.0, 0.0], cdm_einasto 6.2 [6.0, 6.7], hmg_s 30.4 [27.9, 32.4], hmg_s_rg 53.8 [53.4, 55.7], hmg_s_rm 12.1 [9.5, 14.6]
+    lowest median among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, veg_verlinde_free, fr_bounded, reg_dms, stvg_universal: 125.2
+    lowest Delta BIC marg among qumond_simple, qumond_standard, qumond_mls, veg_verlinde, fr_bounded, reg_dms, stvg_universal: 42.3
+
+== s/r_m-HMG on the ensembles, variant all
+  ensemble 1: median s 0.42 (s^-3 13.6), median r_m 39.1 kpc
+  ensemble LW: median s 0.78 (s^-3 2.1), median r_m 16.3 kpc
+  ensemble B2: median s 0.53 (s^-3 6.6), median r_m 19.8 kpc
+  ensemble MM: median s 0.52 (s^-3 7.0), median r_m 29.3 kpc
+  ensemble 4: median s 0.50 (s^-3 8.1), median r_m 26.1 kpc
+  median rotation curve of ensemble 4: 218 km/s at 50 kpc, 212--213 km/s between 200 and 400 kpc
