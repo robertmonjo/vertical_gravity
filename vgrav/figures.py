@@ -40,10 +40,10 @@ MODEL_STYLES: dict[str, tuple[str, str, float]] = {"baryonic": ("#6baed6", "--",
 
 RECONSTRUCTION_STYLES: dict[str, tuple[str, str]] = {
     "McGaugh2018_Imig2025": ("#d62728", "McGaugh/Imig"),
-    "Wang2026_Lian2022":    ("#ff7f0e", "Wang/Lian"),
+    "Wang2026_Lian2022":    ("#ff7f0e", "Lian/Wang"),
     "McMillan2017":         ("#2ca02c", "McMillan 2017"),
     "deSalas2019_B2":       ("#1f77b4", "de Salas 2019 B2"),
-    "Barros2016_MI":        ("#9467bd", "Barros 2016 MI"),
+    "Barros2016_MI":        ("#9467bd", "Barros 2016"),
 }
 
 # (substring of the dataset name, marker, colour, legend label, model-independent, filled); among the
