@@ -36,6 +36,8 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 | Profile of s/r_m-HMG in r_m (0.3-3 kpc), vicinity ratio and cos(gamma_s)/gamma_s at the vertical data, ensemble of the four reconstructions (Discussion) | `python scripts/hmg_vicinity_profile.py --workers 4` | `outputs/hmg_vicinity_profile.txt`, `.csv` | 12 min |
 | Pointwise field of the f(R) prescription: loop integrals and change of -2 ln L (App. B) | `python scripts/fr_pointwise_field.py --workers 2` | `outputs/fr_pointwise_field.txt`, `.csv` | 2 min |
 | Accuracy of the sphere means and of the two definitions of Phi_z of s/r_m-HMG (App. B) | `python scripts/numerical_accuracy.py` | `outputs/numerical_accuracy.txt` | 1 min |
+| Upper bound of r_m in s/r_m-HMG with r_g = r: change of -2 ln L when it is raised (App. B) | `WORKERS=24 bash scripts/run_rm_bound_sensitivity.sh` (refits in a copy of the package) | `outputs/rm_bound_sensitivity.txt` | 1 h (24 workers) |
+| Radii of the McGaugh blend in the MI reconstruction: McGaugh stellar density at its inner radius, change of the circular speed and of the mass (App. A) | `python scripts/blend_sensitivity.py` | `outputs/blend_sensitivity.txt` | seconds |
 | Refracted gravity with the DiskMass parameters: outer grid, permittivity at the vertical data, radius where the mid-plane density equals rho_c (App. B) | `python scripts/refracted_gravity_field.py` | `outputs/refracted_gravity_field.txt` | 2 min |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
 | Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |

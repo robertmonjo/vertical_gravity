@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "vgrav: Radial--vertical gravity decoupling in the Milky Way"
-version: 2.1.0
+version: 2.1.1
 authors:
   - family-names: Monjo
     given-names: Robert
@@ -42,6 +42,6 @@ preferred-citation:
       given-names: Robert
       orcid: "https://orcid.org/0000-0003-3100-2394"
     - family-names: Sasi
-      given-names: A. E.
+      given-names: Ardra E.
   year: 2026
   notes: "in preparation"

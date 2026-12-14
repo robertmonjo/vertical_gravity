@@ -1,0 +1,4 @@
+s/r_m-HMG with r_g = r, upper bound of r_m raised to 318.617 kpc: change of -2 ln L (raised - adopted)
+reconstructions: 28 fits; largest |change| 0.015 (fig2_all/B2)
+ensembles: 3500 fits; largest decrease 0.070 (fig2_all/ensemble4, draw 85); largest increase 0.220 (wang_only/MM, draw 14: s 0.549 -> s 0.538)
+largest |change| over all fits: 0.220

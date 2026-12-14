@@ -1,0 +1,5 @@
+McGaugh bulge surface density at 25 kpc: 0.0000 Msun pc^-2
+McGaugh stellar disc surface density at 25 kpc: 0.0112 Msun pc^-2
+blend 25-45 kpc (adopted): baryonic mass 7.3617e+10 Msun
+blend 15-35 kpc: max |dv_c| 0.36 km/s within 24.82 kpc (outermost radial point), 0.72 km/s at R = 36.8 kpc (any radius); dM/M +0.0055
+blend 45-65 kpc: max |dv_c| 0.03 km/s within 24.82 kpc (outermost radial point), 0.57 km/s at R = 48.2 kpc (any radius); dM/M -0.0057
