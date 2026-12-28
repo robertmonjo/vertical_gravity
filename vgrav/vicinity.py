@@ -18,9 +18,11 @@ differ in the radial correction added to the Newtonian field in the vertical fie
 The models take the curl-free part of the correction (curl_free_potential). The fits of s/r_m-HMG
 start from the extra vertical force, the correction times z/r, integrated from z = 0 on vertical
 nodes of each radius of the vertical data (vertical_potential, quadrature.hmg_rm_vicinity). g_N
-comes from the Poisson solution of the baryonic density on the grid of the analysis. The sphere
-mean is exact on the grid: each ring (R', z') contributes its mass times the fraction of its
-circumference inside the sphere.
+comes from the Poisson solution of the baryonic density on the grid of the analysis. For r_m of at
+least quadrature.hmg_rm_sphere_quadrature.rm_max, the sphere mean sums over the grid: each ring
+(R', z') contributes its mass times the fraction of its circumference inside the sphere. Smaller
+spheres span few grid rings, and their means are computed by quadrature over finer rings with the
+density interpolated bilinearly from the grid (sphere_quadrature).
 
 s-HMG and s/r_m-HMG with r_g = r use the same vertical field with r_m tied to the Galactocentric
 radius r of each point (TIED_RM).
@@ -77,22 +79,70 @@ def newtonian_field(grid, rho: np.ndarray, operator, fr: np.ndarray, fz: np.ndar
     return interp2(grid, d_r, fr, fz), interp2(grid, d_z, fr, fz)
 
 
+def dense_cells(rhos) -> np.ndarray:
+    """Grid cells whose total density exceeds quadrature.hmg_rm_vicinity.cell_floor times the densest;
+    the other cells carry no mass in the sphere means."""
+    total = np.sum(rhos, axis=0)
+    return total > total.max() * float(value("quadrature.hmg_rm_vicinity")["cell_floor"])
+
+
+def quadrature_radii() -> np.ndarray:
+    """Nodes of log_rm_nodes() whose sphere means are computed by sphere_quadrature."""
+    return 10.0 ** log_rm_nodes() < float(value("quadrature.hmg_rm_sphere_quadrature")["rm_max"])
+
+
+def sphere_quadrature(grid, rhos, r_pts: np.ndarray, z_pts: np.ndarray, radii, chunk: int = 128) -> np.ndarray:
+    """Mean density of each density of rhos (dense_cells only) within the spheres of the given radii
+    centred on (r_pts, z_pts): array (len(rhos), len(radii), len(r_pts)). Each sphere is covered by
+    cells x cells rings in (R, z) (quadrature.hmg_rm_sphere_quadrature) with the density interpolated
+    bilinearly from the grid; the mean is the ratio of their mass to their volume inside the sphere."""
+    cells = int(value("quadrature.hmg_rm_sphere_quadrature")["cells"])
+    keep = dense_cells(rhos)
+    rhos = np.array([np.where(keep, r, 0.0) for r in rhos])
+    r_pts, z_pts = np.asarray(r_pts, dtype=float), np.asarray(z_pts, dtype=float)
+    n_r, n_z = len(grid.R), len(grid.z)
+    u = (np.arange(cells) + 0.5) / cells * 2.0 - 1.0
+    out = np.empty((len(rhos), len(radii), len(r_pts)))
+    for k, r_m in enumerate(radii):
+        du = u * r_m
+        for a in range(0, len(r_pts), chunk):
+            rc, zc = r_pts[a:a + chunk, None, None], z_pts[a:a + chunk, None, None]
+            rr, zz = rc + du[None, :, None], zc + du[None, None, :]
+            a2 = r_m * r_m - (zz - zc) ** 2
+            r0, rp = np.maximum(rc, 1e-6), np.maximum(rr, 1e-9)
+            frac = np.where((a2 > 0) & (rr > 0),
+                            np.arccos(np.clip((rp ** 2 + r0 ** 2 - a2) / (2.0 * rp * r0), -1.0, 1.0)) / math.pi, 0.0)
+            ring = frac * rp
+            fi = np.clip((rr - grid.R[0]) / grid.dR, 0.0, n_r - 1.000001)
+            fj = np.clip((zz - grid.z[0]) / grid.dz, 0.0, n_z - 1.000001)
+            i, j = fi.astype(int), fj.astype(int)
+            wr, wz = fi - i, fj - j
+            i, j, wr, wz = np.broadcast_arrays(i, j, wr, wz)
+            rho = ((1.0 - wr) * (1.0 - wz) * rhos[:, i, j] + wr * (1.0 - wz) * rhos[:, i + 1, j]
+                   + (1.0 - wr) * wz * rhos[:, i, j + 1] + wr * wz * rhos[:, i + 1, j + 1])
+            out[:, k, a:a + chunk] = np.sum(rho * ring, axis=(2, 3)) / np.maximum(np.sum(ring, axis=(1, 2)), 1e-300)
+    return out
+
+
 def sphere_means(grid, rhos, r_pts: np.ndarray, z_pts: np.ndarray) -> np.ndarray:
     """Mean density of each density of rhos within the spheres of radius 10**log_rm_nodes()
     centred on (r_pts, z_pts): array (len(rhos), number of radii, number of points)."""
     log_rm = log_rm_nodes()
+    quad = quadrature_radii()
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
-    total = np.sum(rhos, axis=0)
-    keep = total > total.max() * float(value("quadrature.hmg_rm_vicinity")["cell_floor"])
+    keep = dense_cells(rhos)
     rc, zc = rr[keep], zz[keep]
     weight = 2.0 * math.pi * rr * grid.dR * grid.dz
     mass = np.array([(r * weight)[keep] for r in rhos])
     out = np.empty((len(rhos), len(log_rm), len(r_pts)))
+    out[:, quad] = sphere_quadrature(grid, rhos, r_pts, z_pts, 10.0 ** log_rm[quad])
     for j, (r0, z0) in enumerate(zip(np.asarray(r_pts, float), np.asarray(z_pts, float))):
         dz2 = (zc - z0) ** 2
         base = rc ** 2 + max(r0, 1e-6) ** 2
         den = 2.0 * np.maximum(rc, 1e-9) * max(r0, 1e-6)
         for k, r_m in enumerate(10.0 ** log_rm):
+            if quad[k]:
+                continue
             a2 = r_m * r_m - dz2
             frac = np.where(a2 > 0, np.arccos(np.clip((base - a2) / den, -1.0, 1.0)) / math.pi, 0.0)
             out[:, k, j] = mass @ frac / (4.0 / 3.0 * math.pi * r_m ** 3)
@@ -287,16 +337,20 @@ def coarse_grid():
 def sphere_means_coarse(grid, rhos) -> np.ndarray:
     """Mean density of each density of rhos within the spheres of radius 10**log_rm_nodes() centred on
     the nodes of coarse_grid(): array (len(rhos), number of radii, number of R nodes, number of z nodes).
-    Exact ring fractions over the cells that can intersect each sphere."""
+    Exact ring fractions over the cells that can intersect each sphere; sphere_quadrature for the radii
+    of quadrature_radii()."""
     log_rm = log_rm_nodes()
+    quad = quadrature_radii()
     r_nodes, z_nodes = coarse_grid()
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
-    total = np.sum(rhos, axis=0)
-    keep = total > total.max() * float(value("quadrature.hmg_rm_vicinity")["cell_floor"])
+    keep = dense_cells(rhos)
     rc, zc = rr[keep], zz[keep]
     weight = 2.0 * math.pi * rr * grid.dR * grid.dz
     mass = np.array([(r * weight)[keep] for r in rhos])
     out = np.zeros((len(rhos), len(log_rm), len(r_nodes), len(z_nodes)))
+    rn, zn = np.meshgrid(r_nodes, z_nodes, indexing="ij")
+    out[:, quad] = sphere_quadrature(grid, rhos, rn.ravel(), zn.ravel(), 10.0 ** log_rm[quad]).reshape(
+        len(rhos), int(quad.sum()), len(r_nodes), len(z_nodes))
     rm_values = 10.0 ** log_rm
     for i, r0 in enumerate(r_nodes):
         near_r = np.abs(rc - r0)
@@ -308,7 +362,7 @@ def sphere_means_coarse(grid, rhos) -> np.ndarray:
             rs_o, dz_o, m_o = rc[order], dz[order], mass[:, order]
             for k, r_m in enumerate(rm_values):
                 n = ends[k]
-                if n == 0:
+                if quad[k] or n == 0:
                     continue
                 a2 = r_m * r_m - dz_o[:n] ** 2
                 den = 2.0 * np.maximum(rs_o[:n], 1e-9) * max(r0, 1e-6)

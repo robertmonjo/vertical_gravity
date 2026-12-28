@@ -3,8 +3,8 @@ diagnostics.reference_realisation (paper, App. B, Hyperconical modified gravity)
 
 Prints
   1. the relative error of the sphere means interpolated from the coarse nodes to the grid
-     (vgrav.vicinity.sphere_means_coarse, density_on_grid), against the exact sphere means
-     (vgrav.vicinity.sphere_means) at the vertical integration nodes, for each r_m of
+     (vgrav.vicinity.sphere_means_coarse, density_on_grid), against the sphere means computed at the
+     vertical integration nodes (vgrav.vicinity.sphere_means), for each r_m of
      diagnostics.accuracy_rm, and its largest value for r_m >= diagnostics.accuracy_rm_min;
   2. for a correction that depends on r alone, the largest difference at the vertical data between
      Phi_z from the curl-free part of the correction (vgrav.vicinity.curl_free_potential) and from

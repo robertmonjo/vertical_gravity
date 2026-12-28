@@ -989,7 +989,15 @@
         "cell_floor": 1e-08
       },
       "unit": "nodes, nodes, -",
-      "source": "mean baryonic density within spheres of radius r_m, tabulated at rm_nodes radii evenly spaced in log10 r_m over models.hmg_rm_bounds and interpolated linearly in log10 r_m and ln density; the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/r_m-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
+      "source": "mean baryonic density within spheres of radius r_m, tabulated at rm_nodes radii evenly spaced in log10 r_m over models.hmg_rm_bounds and interpolated linearly in log10 r_m and ln density; for r_m of at least quadrature.hmg_rm_sphere_quadrature.rm_max the sphere mean sums the mass of every grid ring times the fraction of its circumference inside the sphere, over the cells denser than cell_floor times the densest; the extra vertical force of s/r_m-HMG is integrated from z = 0 on vertical_nodes points per radius of the vertical data"
+    },
+    "hmg_rm_sphere_quadrature": {
+      "value": {
+        "rm_max": 1.5,
+        "cells": 48
+      },
+      "unit": "kpc, rings per sphere diameter",
+      "source": "numerical setting (paper, App. B, Hyperconical modified gravity): the mean baryonic density within spheres of radius r_m below rm_max is computed by quadrature, each sphere being covered by cells x cells rings in (R, z) with the density interpolated bilinearly from the grid and the cells of quadrature.hmg_rm_vicinity.cell_floor; below rm_max these rings are narrower than the vertical step of grid.cylindrical"
     },
     "hmg_rm_curl_free": {
       "value": {
@@ -1127,7 +1135,7 @@
         30.0
       ],
       "unit": "kpc",
-      "source": "analysis choice (paper, App. B, Hyperconical modified gravity): radii r_m at which the sphere means interpolated from the coarse nodes are compared with the exact sphere means at the vertical integration nodes"
+      "source": "analysis choice (paper, App. B, Hyperconical modified gravity): radii r_m at which the sphere means interpolated from the coarse nodes are compared with the sphere means computed at the vertical integration nodes"
     },
     "accuracy_rm_min": {
       "value": 1.5,

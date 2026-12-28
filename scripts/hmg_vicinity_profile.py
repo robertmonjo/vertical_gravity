@@ -14,7 +14,7 @@ Method. Each realisation is rebuilt as in scripts/fit_ensembles.py (vgrav.realis
 r_m, -2 ln L of s/r_m-HMG with the curl-free part of its correction is evaluated on the grid of
 log10 s of vgrav.vicinity.start_grid and minimised with Nelder-Mead (optimisers.hmg_rm_curl_free)
 from the best node; the increase is the minimum minus -2 ln L of the fit. x is that of
-vgrav.vicinity.x_vicinity with the exact sphere means at the nodes (vgrav.vicinity.sphere_means).
+vgrav.vicinity.x_vicinity with the sphere means computed at the nodes (vgrav.vicinity.sphere_means).
 The ensemble is diagnostics.hmg_profile_ensemble. Settings of the diagnostics are read from
 data/parameters.json (section diagnostics).
 
