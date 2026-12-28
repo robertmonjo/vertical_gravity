@@ -51,6 +51,7 @@ from vgrav.models import (einasto_density_from_local, einasto_mass, hmg_radial, 
                           nfw_density_from_local, nfw_mass, nu_fr,
                           predict_qumond, predict_refracted_gravity, spherical_vc_and_phi, stvg_grid_kernel)
 from vgrav.observations import RADIAL_VARIANTS, radial_variant_arrays, vertical_arrays  # noqa: E402
+from vgrav.realisations import stored_sphere_means  # noqa: E402
 from vgrav.parameters import a0, a0_verlinde, value  # noqa: E402
 from vgrav.registry import FITTING_METHOD, MODELS, gravity_space  # noqa: E402
 from vgrav.results import ENSEMBLES, ensemble_dir  # noqa: E402
@@ -176,13 +177,7 @@ def vicinity_state(ens, i):
     mass = float(np.sum(rho * 2.0 * math.pi * grid.R[:, None] * grid.dR * grid.dz))
     d_r, d_z = gradients(grid, STATE["poisson"](4.0 * math.pi * G * rho, monopole_boundary(grid, mass)))
     v2_grid = np.maximum(STATE["r_grid_nodes"] * np.hypot(d_r, d_z), 1e-12)
-    cache = OUT.parent / "vicinity_cache" / ensemble_dir(ens["name"]) / f"draw_{i + 1:03d}.npz"
-    if cache.exists():
-        coarse = np.load(cache)["table"]
-    else:
-        coarse = vicinity.sphere_means_coarse(grid, [rho])[0]
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(cache, table=coarse)
+    coarse = stored_sphere_means(ens["name"], i, grid, lambda: rho)
     return nodes, radius, v2, table, v2_grid, coarse
 
 

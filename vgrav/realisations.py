@@ -8,7 +8,8 @@ The realisations are those of scripts/fit_ensembles.py. For realisation i of an 
   v_c,Poisson  circular speed of rho (mc100_baryonic_radial.csv).
 The fits of the models are read from outputs/ensembles/<variant>/<ensemble>/fits.csv, and the
 sphere means of s/r_m-HMG on the coarse nodes of vgrav.vicinity from outputs/vicinity_cache/,
-where scripts/fit_ensembles.py stores them (they are computed and stored if absent).
+where scripts/fit_ensembles.py stores them (they are computed and stored if absent or if they were
+computed with other values of the parameters that fix them).
 """
 from __future__ import annotations
 
@@ -30,6 +31,9 @@ from vgrav.solver import gradients, interp2, make_grid, monopole_boundary
 
 BARYONS = OUTPUTS / "baryons"
 VICINITY_CACHE = OUTPUTS / "vicinity_cache"
+# parameters that fix the sphere means on the coarse nodes
+SPHERE_MEAN_KEYS = ("grid.cylindrical", "models.hmg_rm_bounds", "quadrature.hmg_rm_vicinity",
+                    "quadrature.hmg_rm_sphere_quadrature", "quadrature.hmg_rm_curl_free")
 
 
 def analysis_grid():
@@ -95,15 +99,30 @@ def newtonian_potential(grid, rho: np.ndarray, operator) -> np.ndarray:
     return operator(4.0 * math.pi * G * rho, monopole_boundary(grid, mass))
 
 
-def coarse_sphere_means(ens: Ensemble, i: int, rho: np.ndarray | None = None) -> np.ndarray:
-    """Sphere means of realisation i on the coarse nodes (vgrav.vicinity.sphere_means_coarse)."""
-    cache = VICINITY_CACHE / ensemble_dir(ens.name) / f"draw_{i + 1:03d}.npz"
+def sphere_mean_settings() -> str:
+    """Values of SPHERE_MEAN_KEYS, stored with each table of outputs/vicinity_cache/."""
+    return json.dumps({k: value(k) for k in SPHERE_MEAN_KEYS}, sort_keys=True)
+
+
+def stored_sphere_means(name, i: int, grid, density) -> np.ndarray:
+    """Sphere means on the coarse nodes (vgrav.vicinity.sphere_means_coarse) of realisation i of ensemble
+    name, whose density is density(); stored in outputs/vicinity_cache/ with sphere_mean_settings(), and
+    computed again if the stored table was computed with other settings."""
+    cache = VICINITY_CACHE / ensemble_dir(name) / f"draw_{i + 1:03d}.npz"
+    settings = sphere_mean_settings()
     if cache.exists():
-        return np.load(cache)["table"]
-    table = vicinity.sphere_means_coarse(ens.grid, [ens.density(i) if rho is None else rho])[0]
+        with np.load(cache) as stored:
+            if "settings" in stored.files and str(stored["settings"]) == settings:
+                return stored["table"]
+    table = vicinity.sphere_means_coarse(grid, [density()])[0]
     cache.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(cache, table=table)
+    np.savez_compressed(cache, table=table, settings=np.array(settings))
     return table
+
+
+def coarse_sphere_means(ens: Ensemble, i: int, rho: np.ndarray | None = None) -> np.ndarray:
+    """Sphere means of realisation i on the coarse nodes (stored_sphere_means)."""
+    return stored_sphere_means(ens.name, i, ens.grid, (lambda: ens.density(i)) if rho is None else (lambda: rho))
 
 
 @dataclass
