@@ -1,11 +1,14 @@
 % one fit per reconstruction, variant wang_only: Delta BIC^marg over MI, LW, B2, MM (effective number of reconstructions)
 reg_free                   0.0   (1.11)
 hmg_s_rm                   1.0   (1.89)
+hmg_s_rm_iso              14.1   (1.42)
 cdm_einasto               23.2   (1.01)
 hmg_s                     23.6   (1.00)
+hmg_s_iso                 23.9   (1.00)
 hmg_s_rg                  27.6   (1.13)
 cdm_nfw                   28.4   (1.00)
 reg_dms                   29.0   (1.00)
+hmg_s_rg_iso              30.2   (1.00)
 stvg_universal            34.5   (2.00)
 veg_verlinde_free         39.5   (1.00)
 veg_verlinde              52.9   (1.91)
@@ -19,9 +22,12 @@ baryonic                 282.7   (1.00)
 model                 ensemble 1 ensemble LW ensemble B2 ensemble MM  ensemble 4
 hmg_s_rm                     6.4         0.0         0.0         0.2         0.0
 reg_free                     0.0        10.9        22.6         0.0         5.6
+hmg_s_rm_iso                19.1         9.2        26.3        14.0        18.8
 hmg_s                       23.1        42.0        36.9        19.8        19.0
 hmg_s_rg                    35.8        27.6        23.3        27.0        23.2
+hmg_s_iso                   28.0        38.3        81.2        22.5        31.3
 cdm_einasto                 25.5        32.3        98.7        20.3        34.3
+hmg_s_rg_iso                38.1        40.7        56.9        29.6        36.7
 stvg_universal              28.9       239.3       215.1        40.8        42.0
 cdm_nfw                     35.0        34.7       121.3        25.5        44.6
 qumond_standard             52.9       222.0       127.7        93.6        53.7

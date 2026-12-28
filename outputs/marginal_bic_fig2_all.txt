@@ -2,8 +2,11 @@
 cdm_nfw                    0.0   (1.00)
 cdm_einasto                7.4   (1.00)
 hmg_s_rm                  31.3   (1.85)
+hmg_s_rm_iso              36.1   (2.00)
 hmg_s                     43.2   (1.92)
+hmg_s_iso                 43.8   (1.85)
 stvg_universal            45.7   (1.00)
+hmg_s_rg_iso              50.0   (1.97)
 hmg_s_rg                  51.1   (1.48)
 veg_verlinde_free         55.6   (1.00)
 reg_free                  65.2   (1.01)
@@ -21,8 +24,11 @@ cdm_nfw                      0.0         0.0       120.4         0.0         0.0
 cdm_einasto                  6.3        10.6       117.8         7.9         6.2
 hmg_s_rm                     4.4       205.2         0.0        54.4        12.1
 reg_free                    49.1       184.2        66.8        64.6        27.5
+hmg_s_rm_iso                19.4       211.6        28.0        74.5        28.1
 hmg_s                       21.8       231.4        57.5        79.6        30.4
+hmg_s_iso                   34.0       275.8       140.9        89.3        37.6
 stvg_universal              40.8      1637.0       323.4       209.0        42.3
+hmg_s_rg_iso                37.2       276.4       102.1        88.1        51.2
 hmg_s_rg                    54.0       223.3        20.5       104.4        53.8
 veg_verlinde               546.2        29.8       373.2       143.0        61.3
 veg_verlinde_free           95.5        33.2       268.0        50.3        63.7
