@@ -40,7 +40,7 @@ restarted from its own result while -2 ln L keeps falling (optimisers.refracted_
 
 Usage
 -----
-  python scripts/fit_reconstructions.py --workers 24      (about 7 h with 24 workers)
+  python scripts/fit_reconstructions.py --workers 24      (about 7.5 h with 24 workers)
   python scripts/fit_reconstructions.py --summary         (table from outputs/reconstructions/fits.csv)
   python scripts/fit_reconstructions.py --chi2-by-term > outputs/chi2_by_term.txt
       (radial and vertical chi2 of the best model of each reconstruction, with the systematic

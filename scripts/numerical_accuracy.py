@@ -19,7 +19,7 @@ of the diagnostics are read from data/parameters.json (section diagnostics).
 
 Usage
 -----
-  python scripts/numerical_accuracy.py > outputs/numerical_accuracy.txt   (about 1 min)
+  python scripts/numerical_accuracy.py > outputs/numerical_accuracy.txt   (about 30 s)
 """
 from __future__ import annotations
 

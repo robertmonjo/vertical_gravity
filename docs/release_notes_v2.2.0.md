@@ -1,0 +1,13 @@
+# vgrav 2.2.0
+
+Code, data and outputs that reproduce the tables and figures of *Radial–vertical gravity decoupling in the Milky Way: modified gravity and dark matter tests using Gaia DR3* (R. Monjo and A. E. Sasi, in preparation).
+
+The package fits cold dark matter haloes (NFW, Einasto), QUMOND, STVG, the apparent dark matter of Verlinde's emergent gravity, f(R) gravity, refracted gravity and hyperconical modified gravity (HMG) to 152 model-independent Milky Way rotation-curve points and the 44 vertical-potential measurements of Wang et al. (2026), and ranks them with the Bayesian information criterion. The baryons come from four published mass models, one at a time and through five ensembles of 100 Monte Carlo realisations.
+
+Each of the three HMG models has two versions of its vertical field, both built from the curl-free part of a radial correction to the Newtonian field. The anisotropic version (`hmg_s`, `hmg_s_rg`, `hmg_s_rm`) takes the spatial correction a_s; the isotropic version (`hmg_s_iso`, `hmg_s_rg_iso`, `hmg_s_rm_iso`) takes a_C - a_N, the excess of the circular acceleration of the rotation curve over the Newtonian one. The BIC tables list the two versions under separate heading rows.
+
+The vertical field of the HMG models depends on the mean baryonic density within a sphere of radius r_m centred on each point (`vgrav/vicinity.py`). For r_m of at least 1.5 kpc the mean sums the mass of every grid ring times the fraction of its circumference inside the sphere; smaller spheres span few grid cells and are covered instead by 48 x 48 rings in (R, z), with the density interpolated bilinearly (`quadrature.hmg_rm_sphere_quadrature` in `data/parameters.json`).
+
+`outputs/` contains the fits of every model to the four reconstructions and to the five ensembles for the seven radial data vectors, the model curves at every realisation of the ensembles of MI and of the four reconstructions, the marginalised Delta BIC and the statistics quoted in the paper. `scripts/run_baryonic_ensembles.sh` and `scripts/run_model_comparison.sh` rebuild them from the published inputs, in about 5.3 days with 24 workers.
+
+Changes from 2.1.1: isotropic versions of the three HMG models, fitted in both frameworks with every radial vector and listed in every BIC table; sphere means for r_m below 1.5 kpc computed by quadrature, which moves the fit of s/r_m-HMG to B2 with the 65 large-radius estimates and the disc fitted to r_m = 0.97 kpc and lowers its BIC by 4.8 (Table C7), while -2 ln L of every other anisotropic fit changes by at most 0.03; sphere means of the ensembles stored with the parameters that fix them; `outputs/chi2_by_term.txt` without the run time, so that it is reproduced byte for byte; run times measured with 24 workers.

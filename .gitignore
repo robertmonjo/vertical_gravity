@@ -4,3 +4,4 @@ __pycache__/
 outputs/ensembles/all/LW/model_*
 outputs/ensembles/all/B2/model_*
 outputs/ensembles/all/MM/model_*
+outputs/vicinity_cache/

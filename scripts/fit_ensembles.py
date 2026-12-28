@@ -23,7 +23,7 @@ Output, for each radial data vector V and ensemble n (<label> for a single recon
 
 Usage
 -----
-  python scripts/fit_ensembles.py --workers 24        (about 1 h on 32 cores)
+  python scripts/fit_ensembles.py --workers 24        (about 3.5 h with 24 workers)
   python scripts/fit_ensembles.py --workers 24 --ensembles LW,B2,MM
 """
 from __future__ import annotations

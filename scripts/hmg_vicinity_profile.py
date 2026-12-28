@@ -22,7 +22,7 @@ Output: outputs/hmg_vicinity_profile.csv (one row per realisation).
 
 Usage
 -----
-  python scripts/hmg_vicinity_profile.py --workers 4 > outputs/hmg_vicinity_profile.txt   (about 12 min with 4 workers)
+  python scripts/hmg_vicinity_profile.py --workers 4 > outputs/hmg_vicinity_profile.txt   (about 20 min with 4 workers; 4 min with the sphere means stored in outputs/vicinity_cache/)
 """
 from __future__ import annotations
 

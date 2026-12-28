@@ -32,15 +32,15 @@ pip install -r requirements-lock.txt   # exact environment of the paper (Python 
 | Delta BIC marginalised over the baryons | `python scripts/marginal_bic.py --variant <v>` | `outputs/marginal_bic_<v>.txt` | seconds |
 | Statistics quoted in the text: Delta BIC ranges, realisation counts, fitted parameters (s, r_m, disc factors, f(R), refracted gravity, STVG), fits at the bounds of the disc densities, medians of s/r_m-HMG over the ensembles | `python scripts/results_summary.py` | `outputs/results_summary.txt` | seconds |
 | Analytic scales: a_EG, rho_c of refracted gravity, a_0,s, time-scales at the Sun, v_H^2/(12 v_N^2) | `python scripts/analytic_scales.py` | `outputs/analytic_scales.txt` | seconds |
-| Radial and vertical chi2 of the best model of each reconstruction, with the systematic budget and with statistical errors only (Discussion, statistic scale) | `python scripts/fit_reconstructions.py --chi2-by-term` | `outputs/chi2_by_term.txt` | 5 min |
-| Profile of s/r_m-HMG in r_m (0.3-3 kpc), vicinity ratio and cos(gamma_s)/gamma_s at the vertical data, ensemble of the four reconstructions (Discussion) | `python scripts/hmg_vicinity_profile.py --workers 4` | `outputs/hmg_vicinity_profile.txt`, `.csv` | 12 min |
+| Normalisation c_sun of each reconstruction at the Sun relative to the template and local densities of the template (Sect. 2.2, first line); radial and vertical chi2 of the best model of each reconstruction, with the systematic budget and with statistical errors only (Discussion, statistic scale) | `python scripts/fit_reconstructions.py --chi2-by-term` | `outputs/chi2_by_term.txt` | 6 min |
+| Profile of s/r_m-HMG (anisotropic) in r_m (0.3-3 kpc), vicinity ratio and cos(gamma_s)/gamma_s at the vertical data, ensemble of the four reconstructions (Discussion) | `python scripts/hmg_vicinity_profile.py --workers 4` | `outputs/hmg_vicinity_profile.txt`, `.csv` | 20 min (4 min with the sphere means stored) |
 | Pointwise field of the f(R) prescription: loop integrals and change of -2 ln L (App. B) | `python scripts/fr_pointwise_field.py --workers 2` | `outputs/fr_pointwise_field.txt`, `.csv` | 2 min |
-| Accuracy of the sphere means and of the two definitions of Phi_z of s/r_m-HMG (App. B) | `python scripts/numerical_accuracy.py` | `outputs/numerical_accuracy.txt` | 1 min |
+| Accuracy of the sphere means and of the two definitions of Phi_z of s/r_m-HMG (App. B) | `python scripts/numerical_accuracy.py` | `outputs/numerical_accuracy.txt` | 30 s |
 | Upper bound of r_m in s/r_m-HMG with r_g = r: change of -2 ln L when it is raised (App. B) | `WORKERS=24 bash scripts/run_rm_bound_sensitivity.sh` (refits in a copy of the package) | `outputs/rm_bound_sensitivity.txt` | 1 h (24 workers) |
 | Radii of the McGaugh blend in the MI reconstruction: McGaugh stellar density at its inner radius, change of the circular speed and of the mass (App. A) | `python scripts/blend_sensitivity.py` | `outputs/blend_sensitivity.txt` | seconds |
 | Refracted gravity with the DiskMass parameters: outer grid, permittivity at the vertical data, radius where the mid-plane density equals rho_c (App. B) | `python scripts/refracted_gravity_field.py` | `outputs/refracted_gravity_field.txt` | 2 min |
 | Fig. 1 | `python scripts/fig1.py` | `figs/fig1_baryonic_density_spiral_tracers.png` | 1 min |
-| Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | 20 s |
+| Fig. 2 | `python scripts/fig2.py` | `figs/fig2_physical_models.png` | seconds |
 
 These commands read the fits bundled in `outputs/`. The whole analysis is rebuilt in two steps:
 
@@ -109,6 +109,8 @@ with `sigma_eff^2 = sigma_Phi^2 + (K_z sigma_z)^2` and `K_z` the vertical force 
 
 The equations are in Appendix B of the paper and in `vgrav/models.py`; labels and numbers of parameters are in `vgrav/registry.py`. Every fit starts from a grid of points at 1/4, 1/2 and 3/4 of the range of each parameter (`vgrav/fitting.py`) and uses L-BFGS-B, except the HMG models (`vgrav/vicinity.py`), fitted in the same way in both versions: s-HMG and s/r_m-HMG with r_g = r are fitted separately for s < 1 and s > 1 from the best point of a grid in log10 s (bounded Brent with the disc fixed; with the disc fitted, a profile in log10 s with the disc factors minimised at each node, then Nelder–Mead over the disc factors and log10 s), and s/r_m-HMG starts from the best point of a grid in (log10 s, log10 r_m) and is refined with Nelder–Mead.
 
+The vertical field of the HMG models uses the mean baryonic density within a sphere of radius r_m centred on each point (`vgrav/vicinity.py`). For r_m of at least 1.5 kpc the mean sums the mass of every grid ring times the fraction of its circumference inside the sphere; smaller spheres span few grid cells and are covered instead by 48 x 48 rings in (R, z), with the density interpolated bilinearly (`quadrature.hmg_rm_sphere_quadrature`). For the ensembles, these means are stored in `outputs/vicinity_cache/` with the parameters that fix them and computed again when those parameters change.
+
 ### Parameters
 
 Every number of the analysis that is not a universal constant (`vgrav/_constants.py`) is in `data/parameters.json`, with its unit and its source: the reference for values from the literature (mass models, local densities, systematic errors, the STVG and refracted-gravity parameters, the solar radius, a0, H0 and the age of the Universe) and the section of the paper for analysis choices (kernel and uncertainties of the bands, Monte Carlo settings, calibration of the density, ranges of the fitted parameters, grids).
@@ -130,19 +132,21 @@ Every number of the analysis that is not a universal constant (`vgrav/_constants
 ```
 data/       observational data, published mass models, parameters.json
 vgrav/      library: parameters, observations, likelihood, reconstructions, baryonic,
-            solver, models, registry, fitting, marginal, results, figures
+            realisations, solver, models, vicinity, registry, fitting, marginal,
+            results, figures
 scripts/    the commands above
 outputs/    baryons/ (reconstructions, bands, realisations), reconstructions/ and
             ensembles/ (fits), marginal_bic_<variant>.txt
 tables/     rows of the BIC tables of the paper
 figs/       Figs. 1 and 2
+docs/       release notes
 ```
 
 ## Citation
 
 ```bibtex
 @article{monjosasi2026vertical,
-  author = {Monjo, Robert and Sasi, A. E.},
+  author = {Monjo, Robert and Sasi, Ardra E.},
   title  = {Radial--vertical gravity decoupling in the {Milky Way}: modified gravity and dark matter tests using {Gaia DR3}},
   year   = {2026},
   note   = {in preparation},
