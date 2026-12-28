@@ -139,8 +139,8 @@ def build_state(configs):
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
     STATE["r_grid_nodes"] = np.maximum(np.hypot(rr, zz), 1e-6)
     STATE["vicinity_parts"] = {c: vicinity_parts(c) for c in configs}
-    print(f"State built in {time.time() - t0:.0f} s; c_sun "
-          + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs)
+    print(f"State built in {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
+    print("c_sun " + ", ".join(f"{RECONSTRUCTIONS[c][1]} {prior[c][2]:.3f}" for c in configs)
           + f"; template local densities {tt:.4f}, {tk:.5f} Msun pc^-3", flush=True)
 
 
