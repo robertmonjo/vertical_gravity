@@ -16,6 +16,9 @@ The last column of Table C1 gives Delta BIC^marg of the ensemble of the four
 reconstructions with the 16th-84th percentiles of its bootstrap over the realisations
 (vgrav.marginal.delta_marginal_bootstrap).
 
+The anisotropic and isotropic versions of the HMG models follow heading rows
+(vgrav.registry.TABLE_GROUPS).
+
 Usage
 -----
   python scripts/bic_tables.py [--variant all] [--rows-dir tables] > tables/bic_tables.tex
@@ -34,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from vgrav.marginal import delta_marginal_bootstrap, marginal_bic  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
-from vgrav.registry import MODELS, RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
+from vgrav.registry import HMG, MODELS, RECONSTRUCTIONS, TABLE_GROUPS, TABLE_RECONSTRUCTIONS  # noqa: E402
 from vgrav.results import (ensemble_bic, ensemble_chi2_nu, ensemble_models, ensemble_reconstructions,  # noqa: E402
                            reconstruction_fits)
 
@@ -50,6 +53,14 @@ def bic_cell(d: float) -> str:
 def relative(marg: dict[str, float]) -> dict[str, float]:
     best = min(marg.values())
     return {m: v - best for m, v in marg.items()}
+
+
+def with_heading(model: str, row: str) -> list[str]:
+    """The row of a model, preceded by the heading row of the group it opens (TABLE_GROUPS), spanning
+    all the columns of the row."""
+    if model not in TABLE_GROUPS:
+        return [row]
+    return [rf"\multicolumn{{{row.count('&') + 1}}}{{l}}{{\textit{{{TABLE_GROUPS[model]}}}}} \\", row]
 
 
 def table_ensembles_names() -> dict[str, object]:
@@ -97,16 +108,18 @@ def table_reconstructions(variant: str) -> list[str]:
         cells.append(bic_cell(combined[model]))
         cells_m = ["-- & --" if model not in marg[c] else f"{marg[c][model][1]:.1f} & " + bic_cell(marg[c][model][0][0])
                    for c in labels + ["all"]]
-        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells_m) + " &   & "
-                   + f"{MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
+        out += with_heading(model, f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells_m)
+                            + " &   & " + f"{MODELS[model]['k'] + 2} & " + " & ".join(cells) + r" \\")
         if model == "baryonic":
             out.append(r"\hline")
-    s = {c: json.loads(next(r for r in rows if r["reconstruction"] == c and r["model"] == "hmg_s")["parameters"])["s"]
-         for c in labels}
     print(f"% reconstructions, variant {variant}: disc fixed, chi2_nu & Delta BIC^marg over the ensemble of each of "
           + ", ".join(labels) + " and of the four; then disc fitted, chi2_nu & Delta BIC for each, Delta BIC^marg over the four")
     print("\n".join(out))
-    print("% s-HMG best-fitting s (disc fitted): " + ", ".join(f"{c} {v:.2f}" for c, v in s.items()))
+    for model in HMG:
+        pars = {c: json.loads(next(r for r in rows if r["reconstruction"] == c and r["model"] == model)["parameters"])
+                for c in labels}
+        print(f"% {model} best-fitting vicinity scales (disc fitted): " + ", ".join(
+            f"{c} s {p['s']:.2f}" + (f" r_m {p['r_m']:.0f} kpc" if "r_m" in p else "") for c, p in pars.items()))
     return out
 
 
@@ -140,7 +153,7 @@ def table_ensembles(variant: str) -> list[str]:
             cell = r"\textbf{0}" if p84 == 0 else f"${centre}^{{+{fmt(p84 - p50)}}}_{{-{fmt(p50 - p16)}}}$"
             cells.append(cell + (rf"\ ({wins[model]})" if wins[model] else ""))
         cells += [" ", interval_cell(*all_marg[model][0]) if model in all_marg else "--"]
-        out.append(f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells) + r" \\")
+        out += with_heading(model, f"{MODELS[model]['label']} & {MODELS[model]['k']} & " + " & ".join(cells) + r" \\")
         if model == "baryonic":
             out.append(r"\hline")
     print(f"% ensembles, variant {variant}: median Delta BIC (p16, p84) and wins for " + ", ".join(table_ensembles_names())

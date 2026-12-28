@@ -60,14 +60,14 @@ BARYONS = ROOT / "outputs" / "baryons"
 OUT = ROOT / "outputs" / "ensembles"
 QUMOND = {"qumond_simple": "simple", "qumond_standard": "standard", "qumond_mls": "mls"}
 FITTED = ("veg_verlinde_free", "fr_bounded", "cdm_nfw", "cdm_einasto")
-# s-HMG and s/r_m-HMG with r_g = r: vertical field of s/r_m-HMG with the sphere radius tied to r
-# (vgrav.vicinity.TIED_RM), s fitted by vgrav.vicinity.fit_tied
+# s-HMG and s/r_m-HMG with r_g = r, in their anisotropic and isotropic versions: vertical field of
+# s/r_m-HMG with the sphere radius tied to r (vgrav.vicinity.TIED_RM), s fitted by vgrav.vicinity.fit_tied
 TIED = tuple(vicinity.TIED_RM)
-# s/r_m-HMG: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting points, then
-# Nelder-Mead), refined with Nelder-Mead with the curl-free part of its spatial correction
+# s/r_m-HMG, in both versions: vgrav.vicinity.fit with the vertical integral at fixed R (grid of starting
+# points, then Nelder-Mead), refined with Nelder-Mead with the curl-free part of its correction
 # (vgrav.vicinity.curl_free_potential), which defines the model, from that point and from the best
 # start of the other intervals of r_m (vgrav.vicinity.refine)
-VICINITY = ("hmg_s_rm",)
+VICINITY = vicinity.FITTED_RM
 FIXED = ("baryonic", *QUMOND, "stvg_universal", "reg_dms", "veg_verlinde")
 # refracted gravity with free parameters solves its field equation at every step of the
 # minimisation and is fitted only on request (--models reg_free)
@@ -186,24 +186,25 @@ def vicinity_state(ens, i):
     return nodes, radius, v2, table, v2_grid, coarse
 
 
-def predict_vicinity(ens, i, vstate, p):
-    """s/r_m-HMG for p = (log10 s, log10 r_m)."""
+def predict_vicinity(ens, i, vstate, p, isotropic=False):
+    """s/r_m-HMG for p = (log10 s, log10 r_m), with the vertical integral at fixed R."""
     nodes, radius, v2, table = vstate[:4]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
     x = vicinity.x_vicinity(v2, radius, vicinity.density_at(table, p[1]), s)
     return (hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s),
-            vicinity.vertical_potential(ens["phi_n"][i], x, nodes, rv, zv))
+            vicinity.vertical_potential(ens["phi_n"][i], x, nodes, rv, zv, v2 / radius if isotropic else None))
 
 
-def predict_curl_free(ens, i, vstate, p):
-    """s/r_m-HMG with the curl-free part of its spatial correction, for p = (log10 s, log10 r_m)."""
+def predict_curl_free(ens, i, vstate, p, isotropic=False):
+    """s/r_m-HMG with the curl-free part of its correction, for p = (log10 s, log10 r_m)."""
     grid = STATE["grid"]
     v2_grid, coarse = vstate[4], vstate[5]
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** p[0]
     rho_l = vicinity.density_on_grid(coarse, p[1], STATE["coarse_interp"], grid.shape)
-    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"],
+                                       vicinity.correction_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s, isotropic))
     return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.curl_free_vertical(ens["phi_n"][i], psi, grid, rv, zv)
 
 
@@ -214,7 +215,8 @@ def predict_tied(model, ens, i, vstate, log10_s):
     rv, zv = STATE["vertical"][0], STATE["vertical"][1]
     s = 10.0 ** log10_s
     rho_l = vicinity.tied_density(coarse, model, s, STATE["coarse_interp"], grid.shape)
-    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.correction_grid(
+        v2_grid, STATE["r_grid_nodes"], rho_l, s, model in vicinity.ISOTROPIC))
     return hmg_radial(ens["v_n"][i] ** 2, ens["r_grid"], s), vicinity.curl_free_vertical(ens["phi_n"][i], psi, grid, rv, zv)
 
 
@@ -325,24 +327,26 @@ def fit_draw(task):
             results[variant][model] = m2(pred) + (gravity_space(model)[1]([x]),)
             if variant == "all":
                 curves[model] = pred
-        if "hmg_s_rm" in models:
+        for model in (m for m in VICINITY if m in models):
+            isotropic = model in vicinity.ISOTROPIC
+
             def objective(p):
                 with np.errstate(all="ignore"):
-                    t = m2(predict_vicinity(ens, i, vstate, p))[0]
+                    t = m2(predict_vicinity(ens, i, vstate, p, isotropic))[0]
                 return t if np.isfinite(t) else 1e12
 
             x0, _, starts = vicinity.fit(objective, with_starts=True)
 
             def objective_curl_free(p):
                 with np.errstate(all="ignore"):
-                    t = m2(predict_curl_free(ens, i, vstate, p))[0]
+                    t = m2(predict_curl_free(ens, i, vstate, p, isotropic))[0]
                 return t if np.isfinite(t) else 1e12
 
             x, _ = vicinity.refine(objective_curl_free, x0, starts)
-            pred = predict_curl_free(ens, i, vstate, x)
-            results[variant]["hmg_s_rm"] = m2(pred) + (vicinity.to_params(x),)
+            pred = predict_curl_free(ens, i, vstate, x, isotropic)
+            results[variant][model] = m2(pred) + (vicinity.to_params(x),)
             if variant == "all":
-                curves["hmg_s_rm"] = pred
+                curves[model] = pred
     return n, i, results, curves
 
 

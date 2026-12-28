@@ -61,7 +61,8 @@ def epsilon_from_s(v2_n: np.ndarray, radius: np.ndarray, s: float) -> np.ndarray
 
 
 def hmg_radial(v2_n: np.ndarray, radius: np.ndarray, s: float) -> np.ndarray:
-    """s-HMG circular speed: v_c^2 = sqrt(1 + a_s / g_N) v_N^2, a_s = (2c/t0) cos(gamma)/gamma."""
+    """s-HMG circular speed: v_c^2 = r a_C = sqrt(1 + 2 a_s / g_N) v_N^2, with a_C = sqrt(g_N (g_N + 2 a_s))
+    and a_s = (c/t0) cos(gamma)/gamma."""
     v2_n = np.asarray(v2_n, dtype=float)
     radius = np.asarray(radius, dtype=float)
     g_n = np.maximum(v2_n / np.maximum(radius, 1e-12), 1e-12)

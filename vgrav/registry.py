@@ -24,16 +24,25 @@ MODELS: dict[str, dict] = {
     "stvg_free":         {"label": "STVG free", "k": 2},
     "cdm_nfw":           {"label": "CDM-NFW", "k": 2},
     "cdm_einasto":       {"label": "CDM-Einasto", "k": 3},
-    "hmg_s":             {"label": r"$s\text{-}$HMG (This Work)", "k": 1},
-    "hmg_s_rg":          {"label": r"$s/r_m\text{-}$HMG, $r_g=r$ (This Work)", "k": 1},
-    "hmg_s_rm": {"label": r"$s/r_m\text{-}$HMG (This Work)", "k": 2},
+    # anisotropic and isotropic versions of the HMG models (vgrav.vicinity)
+    "hmg_s":             {"label": r"$s\text{-}$HMG", "k": 1},
+    "hmg_s_rg":          {"label": r"$s/r_m\text{-}$HMG, $r_g=r$", "k": 1},
+    "hmg_s_rm":          {"label": r"$s/r_m\text{-}$HMG", "k": 2},
+    "hmg_s_iso":         {"label": r"$s\text{-}$HMG", "k": 1},
+    "hmg_s_rg_iso":      {"label": r"$s/r_m\text{-}$HMG, $r_g=r$", "k": 1},
+    "hmg_s_rm_iso":      {"label": r"$s/r_m\text{-}$HMG", "k": 2},
 }
+HMG_ANISOTROPIC = ("hmg_s", "hmg_s_rg", "hmg_s_rm")
+HMG_ISOTROPIC = tuple(vicinity.ISOTROPIC)
+HMG = HMG_ANISOTROPIC + HMG_ISOTROPIC
 
 # rows of the two BIC tables of the paper, in order (STVG free and the unbounded f(R)-like
 # prescription are discussed in the text)
 TABLE_RECONSTRUCTIONS = ["baryonic", "qumond_simple", "qumond_standard", "qumond_mls", "veg_verlinde",
                          "veg_verlinde_free", "fr_bounded", "reg_dms", "reg_free", "stvg_universal", "cdm_nfw",
-                         "cdm_einasto", "hmg_s", "hmg_s_rg", "hmg_s_rm"]
+                         "cdm_einasto", *HMG]
+# heading rows of the BIC tables, before the first model of each group
+TABLE_GROUPS = {HMG_ANISOTROPIC[0]: "HMG (This Work), anisotropic", HMG_ISOTROPIC[0]: "HMG (This Work), isotropic"}
 
 RECONSTRUCTIONS = {"mcgaugh_imig": ("McGaugh2018_Imig2025", "MI"), "lian_wang": ("Wang2026_Lian2022", "LW"),
                    "de_salas": ("deSalas2019_B2", "B2"), "mcmillan": ("McMillan2017", "MM")}
@@ -44,7 +53,7 @@ def gravity_space(model: str, r_data_max: dict | None = None):
 
     s-HMG and s/r_m-HMG with r_g = r are fitted in log10 s by vgrav.vicinity.fit_tied; s/r_m-HMG,
     whose every evaluation integrates the vertical field on fine nodes, by vgrav.vicinity.fit in
-    (log10 s, log10 r_m).
+    (log10 s, log10 r_m); each in its anisotropic and isotropic versions.
     """
     ln = math.log
     cdm = value("models.cdm_bounds")
@@ -64,7 +73,7 @@ def gravity_space(model: str, r_data_max: dict | None = None):
                 lambda p: {"log10_rho_sun_GeV": p[0], "log10_r_s": p[1], "alpha": p[2]})
     if model in vicinity.TIED_RM:
         return [tuple(math.log10(x) for x in value("models.hmg_s_bounds"))], lambda p: {"s": 10.0 ** p[-1]}
-    if model == "hmg_s_rm":
+    if model in vicinity.FITTED_RM:
         return vicinity.bounds(), vicinity.to_params
     raise ValueError(f"no free gravity parameters for {model!r}")
 

@@ -7,10 +7,18 @@ of the three models is that of vgrav.models.hmg_radial.
     rho_rm(R, z) = M_b(sphere of radius r_m centred on (R, z)) / (4 pi r_m^3 / 3).
 
 For a uniform sphere, with rho_rm replaced by the mean density within r, eps^2 is that of
-s-HMG (vgrav.models.epsilon_from_s). The extra vertical force (c/t0) q(x) z/r, with
-x = sqrt(2 v^2) / (eps r / t0) and v^2 = r |grad Phi_N(R, z)|, is integrated from z = 0 on
-vertical nodes of each radius of the vertical data (quadrature.hmg_rm_vicinity); g_N comes
-from the Poisson solution of the baryonic density on the grid of the analysis. The sphere
+s-HMG (vgrav.models.epsilon_from_s). The spatial correction is a_s = (c/t0) q(x), with
+x = sqrt(2 v^2) / (eps r / t0) and v^2 = r |grad Phi_N(R, z)|. Each model has two versions, which
+differ in the radial correction added to the Newtonian field in the vertical field (correction_grid):
+  anisotropic  a_s, the correction of the space-like component a_N + a_s of the centrifugal
+               acceleration (a_N = |grad Phi_N|), whose Lorentzian norm with the time-like component
+               a_s, a_C = sqrt(a_N (a_N + 2 a_s)), gives the rotation curve;
+  isotropic    a_C - a_N (circular_excess), the same function of a_N and a_s as the correction of
+               the rotation curve (ISOTROPIC).
+The models take the curl-free part of the correction (curl_free_potential). The fits of s/r_m-HMG
+start from the extra vertical force, the correction times z/r, integrated from z = 0 on vertical
+nodes of each radius of the vertical data (vertical_potential, quadrature.hmg_rm_vicinity). g_N
+comes from the Poisson solution of the baryonic density on the grid of the analysis. The sphere
 mean is exact on the grid: each ring (R', z') contributes its mass times the fraction of its
 circumference inside the sphere.
 
@@ -28,6 +36,18 @@ from vgrav._constants import C_KMS, G
 from vgrav.models import hmg_angular_q_from_x
 from vgrav.parameters import t0, value
 from vgrav.solver import gradients, interp2, monopole_boundary
+
+# isotropic version of each HMG model, with the vicinity of the anisotropic model it is paired with
+ISOTROPIC = {"hmg_s_iso": "hmg_s", "hmg_s_rg_iso": "hmg_s_rg", "hmg_s_rm_iso": "hmg_s_rm"}
+# models whose sphere radius r_m is a fitted constant (fit, refine)
+FITTED_RM = ("hmg_s_rm", "hmg_s_rm_iso")
+
+
+def circular_excess(a_n: np.ndarray, a_s: np.ndarray) -> np.ndarray:
+    """a_C - a_N, with a_C = sqrt(a_N (a_N + 2 a_s)), written as 2 a_N a_s / (a_C + a_N) to avoid the
+    cancellation of the difference."""
+    den = np.sqrt(a_n * (a_n + 2.0 * a_s)) + a_n
+    return np.where(den > 0, 2.0 * a_n * a_s / np.maximum(den, 1e-300), 0.0)
 
 
 def log_rm_nodes() -> np.ndarray:
@@ -93,11 +113,16 @@ def x_vicinity(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float) 
     return np.sqrt(2.0 * np.maximum(v2, 1e-12)) / (np.sqrt(eps2) * np.maximum(radius, 1e-12) / t0())
 
 
-def vertical_potential(phi_n: np.ndarray, x: np.ndarray, nodes, rv: np.ndarray, zv: np.ndarray) -> np.ndarray:
-    """Phi_N at the data points plus the integral over z of (c/t0) q(x) z/r on the vertical nodes."""
+def vertical_potential(phi_n: np.ndarray, x: np.ndarray, nodes, rv: np.ndarray, zv: np.ndarray,
+                       a_n: np.ndarray | None = None) -> np.ndarray:
+    """Phi_N at the data points plus the integral over z of the correction times z/r on the vertical nodes:
+    a_s = (c/t0) q(x) or, given a_n = |grad Phi_N| at the nodes, a_C - a_N (isotropic models)."""
     radii, fr, fz = nodes
     n = len(fz) // len(radii)
-    extra = C_KMS / t0() * hmg_angular_q_from_x(x) * fz / np.maximum(np.hypot(fr, fz), 1e-12)
+    correction = C_KMS / t0() * hmg_angular_q_from_x(x)
+    if a_n is not None:
+        correction = circular_excess(np.asarray(a_n, dtype=float), correction)
+    extra = correction * fz / np.maximum(np.hypot(fr, fz), 1e-12)
     out = np.array(phi_n, dtype=float)
     for k, r0 in enumerate(radii):
         z, e = fz[k * n:(k + 1) * n], extra[k * n:(k + 1) * n]
@@ -191,9 +216,11 @@ def to_params(p) -> dict:
 # diluted over the radius r_g. Two one-parameter models fix one of the two radii to r:
 #     hmg_s      s-HMG,               r_m = r
 #     hmg_s_rg   s/r_m-HMG, r_g = r   r_m = r / s
+# and their isotropic versions (ISOTROPIC) tie it in the same way.
 # For every realisation (disc fixed) or reconstruction (disc fitted), s is fitted separately in
 # s < 1 and s > 1 (tied_branches) and the lower of the two minima is kept.
 TIED_RM = {"hmg_s": lambda s, r: r, "hmg_s_rg": lambda s, r: r / s}
+TIED_RM |= {iso: TIED_RM[aniso] for iso, aniso in ISOTROPIC.items() if aniso in TIED_RM}
 
 
 def tied_density(table, model: str, s: float, interp, shape) -> np.ndarray:
@@ -243,7 +270,8 @@ def fit_tied(objective) -> tuple[float, float]:
 # as QUMOND takes the curl-free part of nu g_N (Milgrom 2010). On the boundary of the grid, Psi is
 # the potential of the spherical part of the correction, Psi_b(r) = int_0^r <a_s>(r') dr', with
 # <a_s> the mean of a_s over the sphere of radius r; a_s need not vanish at the boundary. For
-# a_s = a_s(r), dPsi/dr = a_s everywhere and Psi is the potential Psi_s of s-HMG.
+# a_s = a_s(r), dPsi/dr = a_s everywhere and Psi is the potential Psi_s of s-HMG. The isotropic
+# models take a_C - a_N in place of a_s (correction_grid).
 
 def coarse_grid():
     """Nodes (R, |z|) on which the sphere means are computed (quadrature.hmg_rm_curl_free)."""
@@ -317,19 +345,19 @@ def density_on_grid(table, log10_r_m: float, interp, shape) -> np.ndarray:
     return (interp @ np.exp(log_t).ravel()).reshape(shape)
 
 
-def curl_free_potential(grid, operator, a_s: np.ndarray) -> np.ndarray:
-    """Psi on the grid: nabla^2 Psi = div(a_s r_hat), with Psi on the boundary equal to the potential
-    of the spherical part of a_s r_hat."""
+def curl_free_potential(grid, operator, correction: np.ndarray) -> np.ndarray:
+    """Psi on the grid: nabla^2 Psi = div(correction r_hat), with Psi on the boundary equal to the
+    potential of the spherical part of correction r_hat (correction_grid)."""
     from vgrav.solver import cylindrical_divergence
     rr, zz = np.meshgrid(grid.R, grid.z, indexing="ij")
     r = np.hypot(rr, zz)
     inv = np.where(r > 0, 1.0 / np.maximum(r, 1e-12), 0.0)
-    source = cylindrical_divergence(grid, a_s * rr * inv, a_s * zz * inv)
+    source = cylindrical_divergence(grid, correction * rr * inv, correction * zz * inv)
     weight = (2.0 * math.pi * rr * grid.dR * grid.dz).ravel()
     edges = np.linspace(0.0, float(r.max()) + 1e-9, int(value("quadrature.hmg_rm_curl_free")["shells"]) + 1)
     shell = np.clip(np.searchsorted(edges, r.ravel()) - 1, 0, len(edges) - 2)
     w_sum = np.bincount(shell, weights=weight, minlength=len(edges) - 1)
-    a_mean = np.bincount(shell, weights=weight * a_s.ravel(), minlength=len(edges) - 1) / np.maximum(w_sum, 1e-300)
+    a_mean = np.bincount(shell, weights=weight * correction.ravel(), minlength=len(edges) - 1) / np.maximum(w_sum, 1e-300)
     filled = w_sum > 0
     centres = 0.5 * (edges[1:] + edges[:-1])
     r_prof = np.concatenate([[0.0], centres[filled]])
@@ -348,3 +376,11 @@ def curl_free_vertical(phi_n: np.ndarray, psi: np.ndarray, grid, rv: np.ndarray,
 def a_s_grid(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float) -> np.ndarray:
     """a_s = (c/t0) cos(gamma)/gamma of s/r_m-HMG on the grid."""
     return C_KMS / t0() * hmg_angular_q_from_x(x_vicinity(v2, radius, rho_v, s))
+
+
+def correction_grid(v2: np.ndarray, radius: np.ndarray, rho_v: np.ndarray, s: float,
+                    isotropic: bool = False) -> np.ndarray:
+    """Radial correction of the vertical field on the grid: a_s (anisotropic models) or a_C - a_N with
+    a_N = v2 / radius (isotropic models)."""
+    a_s = a_s_grid(v2, radius, rho_v, s)
+    return circular_excess(v2 / np.maximum(radius, 1e-12), a_s) if isotropic else a_s

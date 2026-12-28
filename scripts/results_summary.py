@@ -19,7 +19,8 @@ sys.path.insert(0, str(ROOT))
 from vgrav.marginal import delta_marginal_bootstrap  # noqa: E402
 from vgrav.observations import RADIAL_VARIANTS  # noqa: E402
 from vgrav.parameters import value  # noqa: E402
-from vgrav.registry import RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
+from vgrav.registry import HMG, HMG_ANISOTROPIC, HMG_ISOTROPIC, RECONSTRUCTIONS, TABLE_RECONSTRUCTIONS  # noqa: E402
+from vgrav.vicinity import FITTED_RM  # noqa: E402
 from vgrav.results import (ENSEMBLES, OUTPUTS, ensemble_bic, ensemble_dir, ensemble_models, ensemble_rows,  # noqa: E402
                            reconstruction_fits)
 
@@ -68,7 +69,7 @@ def reconstructions(variant: str) -> None:
     preferred = {c: min(TABLE_RECONSTRUCTIONS, key=lambda m: delta[(c, m)]) for c in LABELS}
     print("  zeta_thin of the preferred model: "
           + ", ".join(f"{c} ({preferred[c]}) {float(get[(c, preferred[c])]['z_thin']):.2f}" for c in LABELS))
-    for m in ("hmg_s", "hmg_s_rg", "hmg_s_rm"):
+    for m in HMG:
         pars = {c: json.loads(get[(c, m)]["parameters"]) for c in LABELS}
         print(f"  {m}: " + ", ".join(f"{c} s {p['s']:.2f} (1/s {1.0 / p['s']:.2f})" + (f", r_m {p['r_m']:.0f} kpc" if "r_m" in p else "")
                                      for c, p in pars.items()))
@@ -108,9 +109,11 @@ def ensembles(variant: str) -> None:
         marg = delta_marginal_bootstrap(bic)
         wins = {m: int(np.sum(arg == models.index(m))) for m in models}
         med = {m: float(np.median(bic[m] - low)) for m in models}
-        hmg = sum(wins[m] for m in ("hmg_s", "hmg_s_rg", "hmg_s_rm") if m in wins)
+        hmg_a = sum(wins.get(m, 0) for m in HMG_ANISOTROPIC)
+        hmg_i = sum(wins.get(m, 0) for m in HMG_ISOTROPIC)
         print(f"  ensemble {n}: wins " + ", ".join(f"{m} {w}" for m, w in wins.items() if w)
-              + f"; HMG models {hmg}" + ("" if "reg_free" in models else "; reg_free not fitted"))
+              + f"; HMG models {hmg_a + hmg_i} (anisotropic {hmg_a}, isotropic {hmg_i})"
+              + ("" if "reg_free" in models else "; reg_free not fitted"))
         print("    median Delta BIC: " + ", ".join(f"{m} {med[m]:.1f}" for m in models))
         print("    Delta BIC marg [bootstrap p16, p84]: "
               + ", ".join(f"{m} {d:.1f} [{lo:.1f}, {hi:.1f}]" for m, (d, lo, hi) in marg.items()))
@@ -119,22 +122,24 @@ def ensembles(variant: str) -> None:
 
 
 def hmg_ensembles(variant: str) -> None:
-    """Median s and r_m of s/r_m-HMG over the realisations of each ensemble, and the median rotation curve of
-    the ensemble of the four reconstructions at the radii of reporting.hmg_rotation_curve_radii."""
-    print(f"\n== s/r_m-HMG on the ensembles, variant {variant}")
-    for n in ENSEMBLES:
-        pars = [json.loads(r["parameters"]) for r in ensemble_rows(variant, n) if r["model"] == "hmg_s_rm"]
-        s, r_m = np.median([p["s"] for p in pars]), np.median([p["r_m"] for p in pars])
-        print(f"  ensemble {n}: median s {s:.2f} (s^-3 {s ** -3:.1f}), median r_m {r_m:.1f} kpc")
-    path = OUTPUTS / "ensembles" / variant / ensemble_dir(ENSEMBLES[-1]) / "model_hmg_s_rm_radial.csv"
-    with open(path, newline="", encoding="utf-8") as fh:
-        rows = list(csv.reader(fh))
-    r = np.array([float(x[0]) for x in rows[1:]])
-    median = np.median(np.array([[float(v) for v in x[1:]] for x in rows[1:]]), axis=1)
-    r1, r2, r3 = value("reporting.hmg_rotation_curve_radii")
-    inside = (r >= r2) & (r <= r3)
-    print(f"  median rotation curve of ensemble {ENSEMBLES[-1]}: {np.interp(r1, r, median):.0f} km/s at {r1:g} kpc, "
-          f"{median[inside].min():.0f}--{median[inside].max():.0f} km/s between {r2:g} and {r3:g} kpc")
+    """Median s and r_m of s/r_m-HMG (anisotropic and isotropic) over the realisations of each ensemble, and the
+    median rotation curve of the ensemble of the four reconstructions at the radii of
+    reporting.hmg_rotation_curve_radii."""
+    for model in FITTED_RM:
+        print(f"\n== {model} on the ensembles, variant {variant}")
+        for n in ENSEMBLES:
+            pars = [json.loads(r["parameters"]) for r in ensemble_rows(variant, n) if r["model"] == model]
+            s, r_m = np.median([p["s"] for p in pars]), np.median([p["r_m"] for p in pars])
+            print(f"  ensemble {n}: median s {s:.2f} (s^-3 {s ** -3:.1f}), median r_m {r_m:.1f} kpc")
+        path = OUTPUTS / "ensembles" / variant / ensemble_dir(ENSEMBLES[-1]) / f"model_{model}_radial.csv"
+        with open(path, newline="", encoding="utf-8") as fh:
+            rows = list(csv.reader(fh))
+        r = np.array([float(x[0]) for x in rows[1:]])
+        median = np.median(np.array([[float(v) for v in x[1:]] for x in rows[1:]]), axis=1)
+        r1, r2, r3 = value("reporting.hmg_rotation_curve_radii")
+        inside = (r >= r2) & (r <= r3)
+        print(f"  median rotation curve of ensemble {ENSEMBLES[-1]}: {np.interp(r1, r, median):.0f} km/s at {r1:g} kpc, "
+              f"{median[inside].min():.0f}--{median[inside].max():.0f} km/s between {r2:g} and {r3:g} kpc")
 
 
 def main() -> None:

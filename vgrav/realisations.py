@@ -135,12 +135,14 @@ def vicinity_inputs(ens: Ensemble, i: int, operator, vertical) -> VicinityInputs
 
 
 def curl_free_prediction(ens: Ensemble, i: int, inputs: VicinityInputs, operator, coarse_interp, vertical,
-                         log10_s: float, log10_r_m: float):
-    """s/r_m-HMG with the curl-free part of its spatial correction (vgrav.vicinity.curl_free_potential):
-    v_c on ens.r_grid and Phi_z at the vertical data. coarse_interp: vgrav.vicinity.coarse_to_grid(grid)."""
+                         log10_s: float, log10_r_m: float, isotropic: bool = False):
+    """s/r_m-HMG with the curl-free part of its correction (vgrav.vicinity.curl_free_potential), anisotropic
+    or isotropic: v_c on ens.r_grid and Phi_z at the vertical data. coarse_interp:
+    vgrav.vicinity.coarse_to_grid(grid)."""
     grid = ens.grid
     s = 10.0 ** log10_s
     rho_m = vicinity.density_on_grid(inputs.coarse, log10_r_m, coarse_interp, grid.shape)
-    psi = vicinity.curl_free_potential(grid, operator, vicinity.a_s_grid(inputs.v2_grid, inputs.r_grid_nodes, rho_m, s))
+    psi = vicinity.curl_free_potential(grid, operator, vicinity.correction_grid(inputs.v2_grid, inputs.r_grid_nodes,
+                                                                                rho_m, s, isotropic))
     return (hmg_radial(ens.v_n[i] ** 2, ens.r_grid, s),
             vicinity.curl_free_vertical(ens.phi_n[i], psi, grid, vertical[0], vertical[1]))

@@ -27,7 +27,8 @@ below at that s; s/r_m-HMG by
 vgrav.vicinity.fit over the disc factors, log10 s and log10 r_m with the vertical integral at fixed
 R, refined with the curl-free part of its spatial correction (vgrav.vicinity.curl_free_potential),
 with the Newtonian field and the sphere means combined linearly from those of the three parts of the
-density; STVG uses
+density; the isotropic versions of the three HMG models (vgrav.vicinity.ISOTROPIC) are fitted in the
+same way; STVG uses
 kernels linear in the density (vgrav.models.stvg_grid_kernel), so that its fits cost
 only linear combinations; alpha and mu free: mu is profiled on a logarithmic grid.
 The other fits start from the disc factors of the priors, from those displaced by one prior width,
@@ -261,8 +262,8 @@ def vicinity_parts(config):
                 coarse=vicinity.sphere_means_coarse(grid, parts))
 
 
-def predict_vicinity(config, p):
-    """s/r_m-HMG for p = (z_thin, z_thick, log10 s, log10 r_m)."""
+def predict_vicinity(config, p, isotropic=False):
+    """s/r_m-HMG for p = (z_thin, z_thick, log10 s, log10 r_m), with the vertical integral at fixed R."""
     parts = STATE["vicinity_parts"][config]
     nodes = STATE["vicinity_nodes"]
     _, fr, fz = nodes
@@ -274,10 +275,11 @@ def predict_vicinity(config, p):
     table = np.log(np.maximum(np.tensordot(w, parts["means"], axes=1), 1e-30))
     s = 10.0 ** p[2]
     x = vicinity.x_vicinity(v2, radius, vicinity.density_at(table, p[3]), s)
-    return hmg_radial(v2_rad, r_line, s), vicinity.vertical_potential(phi_sc, x, nodes, rv, zv)
+    return hmg_radial(v2_rad, r_line, s), vicinity.vertical_potential(phi_sc, x, nodes, rv, zv,
+                                                                       v2 / radius if isotropic else None)
 
 
-def predict_curl_free(config, p):
+def predict_curl_free(config, p, isotropic=False):
     """s/r_m-HMG with the curl-free part of its spatial correction, for p = (z_thin, z_thick, log10 s, log10 r_m)."""
     grid = STATE["grid"]
     parts = STATE["vicinity_parts"][config]
@@ -291,7 +293,8 @@ def predict_curl_free(config, p):
     rho_l = vicinity.density_on_grid(coarse, p[3], STATE["coarse_interp"], grid.shape)
     if "poisson" not in STATE:
         STATE["poisson"] = axisymmetric_operator(grid)
-    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"],
+                                       vicinity.correction_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s, isotropic))
     return hmg_radial(v2_rad, r_line, s), vicinity.curl_free_vertical(phi_sc, psi, grid, rv, zv)
 
 
@@ -310,7 +313,8 @@ def predict_tied(config, model, p):
     rho_l = vicinity.tied_density(coarse, model, s, STATE["coarse_interp"], grid.shape)
     if "poisson" not in STATE:
         STATE["poisson"] = axisymmetric_operator(grid)
-    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.a_s_grid(v2_grid, STATE["r_grid_nodes"], rho_l, s))
+    psi = vicinity.curl_free_potential(grid, STATE["poisson"], vicinity.correction_grid(
+        v2_grid, STATE["r_grid_nodes"], rho_l, s, model in vicinity.ISOTROPIC))
     return hmg_radial(v2_rad, r_line, s), vicinity.curl_free_vertical(phi_sc, psi, grid, rv, zv)
 
 
@@ -351,13 +355,14 @@ def fit_tied(task):
 
 
 def fit_vicinity(task):
-    """s/r_m-HMG with the disc factors free: vgrav.vicinity.fit from each disc start."""
-    config, variant = task
+    """s/r_m-HMG (either version) with the disc factors free: vgrav.vicinity.fit from each disc start."""
+    config, variant, model = task
+    isotropic = model in vicinity.ISOTROPIC
     c_sun = STATE["prior"][config][2]
 
     def objective(p):
         with np.errstate(all="ignore"):
-            vc, phi = predict_vicinity(config, p)
+            vc, phi = predict_vicinity(config, p, isotropic)
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
@@ -368,14 +373,14 @@ def fit_vicinity(task):
 
     def objective_curl_free(p):
         with np.errstate(all="ignore"):
-            vc, phi = predict_curl_free(config, p)
+            vc, phi = predict_curl_free(config, p, isotropic)
             t = score(config, variant, vc, phi)[0] + prior_term(p[0], p[1], c_sun)
         return t if np.isfinite(t) else 1e12
 
     x, _ = vicinity.refine(objective_curl_free, x0, starts, extra_bounds=disc_bounds(config))
-    vc, phi = predict_curl_free(config, x)
+    vc, phi = predict_curl_free(config, x, isotropic)
     m2, chi2 = score(config, variant, vc, phi)
-    return [row(variant, config, "hmg_s_rm", m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
+    return [row(variant, config, model, m2 + prior_term(x[0], x[1], c_sun), chi2, x[0], x[1],
                 vicinity.to_params(x))]
 
 
@@ -656,11 +661,11 @@ def run(pool_map, configs, models):
     for out in pool_map(fit_tied, [(c, v, m) for c in configs for v in RADIAL_VARIANTS for m in tied]):
         rows += out
         print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} {out[0]['model']} {out[0]['variant']}", flush=True)
-    if "hmg_s_rm" in models:
-        for out in pool_map(fit_vicinity, [(c, v) for c in configs for v in RADIAL_VARIANTS]):
-            rows += out
-            print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} hmg_s_rm {out[0]['variant']}",
-                  flush=True)
+    fitted_rm = [m for m in vicinity.FITTED_RM if m in models]
+    for out in pool_map(fit_vicinity, [(c, v, m) for c in configs for v in RADIAL_VARIANTS for m in fitted_rm]):
+        rows += out
+        print(f"  [{time.time() - t0:7.0f} s] {out[0]['reconstruction']} {out[0]['model']} {out[0]['variant']}",
+              flush=True)
     if "reg_free" in models:
         dms_rows = [r for r in rows if r["model"] == "reg_dms"]
         if not dms_rows and OUT_CSV.exists():
@@ -705,9 +710,10 @@ def statistical_radial():
 
 
 def prediction(key, model, zt, zk, par):
-    if model == "hmg_s_rm":
-        return predict_curl_free(key, [zt, zk, math.log10(par["s"]), math.log10(par["r_m"])])
-    if model in ("hmg_s", "hmg_s_rg"):
+    if model in vicinity.FITTED_RM:
+        return predict_curl_free(key, [zt, zk, math.log10(par["s"]), math.log10(par["r_m"])],
+                                 model in vicinity.ISOTROPIC)
+    if model in vicinity.TIED_RM:
         return predict_tied(key, model, [zt, zk, math.log10(par["s"])])
     return predict(model, key, list(par.values()), zt, zk)
 
